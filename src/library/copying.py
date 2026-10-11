@@ -35,9 +35,9 @@ from library.presets import ALL_SYSTEMS, SystemPresetCatalogue, SystemPresetErro
 # this is mostly preventative -- it stops them spreading if a source tree is ever touched from
 # macOS -- and on the clean side it is what Finder has already written to the cards.
 #
-# `adb.py:290` keeps its own two names and is deliberately not unified with this: it deletes
-# droppings off an *Android device*, which never has a Spotlight index or a `.Trashes`. One list
-# per place the files can actually occur, rather than one list in the repo.
+# retro-emulation-scripts' `adb.py:390` keeps its own two names and is deliberately not unified
+# with this: it deletes droppings off an *Android device*, which never has a Spotlight index or a
+# `.Trashes`. One list per place the files can actually occur, rather than one list in the repo.
 MACOS_DROPPINGS = (
     "._*", ".DS_Store", ".apdisk",                        # files, anywhere
     ".Spotlight-V100", ".fseventsd", ".Trashes",          # directories, usually the volume root
@@ -546,16 +546,16 @@ class CardClean:
     """Remove what macOS left on a card.
 
     Excluding these on copy does not help with the ones already there: Finder writes them every
-    time a card is mounted to copy onto, and nothing in this repo removed them. `adb.py:290`
-    deletes them on a *device* after seeding, but a card mounted on macOS is not a device.
+    time a card is mounted to copy onto, and nothing in this repo removed them. The provisioner's
+    `adb.py:390` deletes them on a *device* after seeding, but a card mounted on macOS is not a device.
 
     It deletes exactly `MACOS_DROPPINGS` -- the same nine patterns the copier excludes and `check`
     ignores -- because the owner's rule is that copying and cleaning must agree about what an
     Apple dropping is. `systeminfo.txt` is deliberately not in that list and is never deleted: it
     is a platform's own metadata, not Apple's.
 
-    Lists by default and is refused without `--yes`, the shape `provisioning/launch.py:119-142`
-    uses for `reset`: the safe default is the one you get by not thinking about it.
+    Lists by default and is refused without `--yes`, the shape the provisioner's
+    `provisioning/launch.py:118-142` uses for `reset`: the safe default is the one you get by not thinking about it.
     """
 
     @staticmethod

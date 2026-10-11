@@ -4,8 +4,6 @@ What `copy-library` and the provisioner (retro-emulation-scripts) read: `documen
 `discovered/library_layouts/`) and `library_layout` (`LibraryLayout`, asked per System), whose
 classes are exported here. The command that wrote the JSON, `discover-library-layout`, stayed in
 retro-emulation-scripts.
-
-`docs/library-layouts.md` is the guide.
 """
 
 from library.library_layouts.library_layout import (

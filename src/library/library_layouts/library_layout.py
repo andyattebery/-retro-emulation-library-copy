@@ -44,8 +44,8 @@ class _SystemDirs:
     """`ROMS_SUBDIRS` on the class as well as on an instance: System -> its ROM dir names.
 
     A plain `@property` would serve `EsDeLibraryLayout("/card").ROMS_SUBDIRS` and hand back a
-    property object for `EsDeLibraryLayout.ROMS_SUBDIRS` — and the class form is the one this repo
-    uses: `adopt.match_system_presets` scores a card's folders against
+    property object for `EsDeLibraryLayout.ROMS_SUBDIRS` — and the class form is the one the
+    provisioner uses: its `adopt.match_system_presets` scores a card's folders against
     `EsDeLibraryLayout.ROMS_SUBDIRS` without instantiating anything, and three tests read it the
     same way. It was a class constant until the tables moved into the store, so a descriptor is
     what keeps that spelling honest while the document stays the single source.
@@ -171,8 +171,8 @@ class EsDeLibraryLayout(LibraryLayout):
     NAME = "esde"
 
     # System -> ES-DE ROM dirs. Upper-case, and readable on the class, because it was a class
-    # constant until the tables moved into the store and `adopt.py` plus four tests read it that
-    # way. Backed by the document, so nothing can hold a stale copy.
+    # constant until the tables moved into the store and the provisioner's `adopt.py` plus four tests
+    # read it that way. Backed by the document, so nothing can hold a stale copy.
     ROMS_SUBDIRS = _SystemDirs()
 
     @property

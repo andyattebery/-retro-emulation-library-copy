@@ -7,7 +7,7 @@ empty source directory copies nothing *successfully*. So every refusal here is a
 the system and what was actually on offer, not merely to be raised.
 
 The case set these were written against is the real NAS listing of 2026-09-21, recorded in
-`tasks/source-dir-variants.md`: two roots, 42 systems, 30 of them with more than one directory,
+retro-emulation-scripts' `tasks/source-dir-variants.md`: two roots, 42 systems, 30 of them with more than one directory,
 and nine directories that exist and are empty.
 """
 

@@ -58,7 +58,7 @@ def variants_for(
 def build_parser() -> argparse.ArgumentParser:
     """The CLI, split out so tests exercise the real parser rather than a copy of it.
 
-    Matching `provision_handheld.py`, which does the same. A test that rebuilt
+    Matching retro-emulation-scripts' `provision_handheld.py`, which does the same. A test that rebuilt
     the arguments would keep passing if `--only` reverted to argparse's default
     `store`, which is the exact regression it is there to catch.
     """
