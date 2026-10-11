@@ -1,0 +1,154 @@
+# Curated system sets, shared by copy-library and provision-handheld.
+#
+# `system_presets`, not `presets`: libretro calls a .slangp a shader preset, and an
+# unqualified `preset` in a message or a variable name could mean either.
+#
+# One system preset names the systems you want. copy-library uses it to decide which BIOS,
+# ROM and scraped-media directories to copy; provision-handheld uses the same preset to
+# decide which emulators to install. Sharing one file is the point: if the two drifted,
+# you would get ROM folders with no emulator, or emulators with nothing to run.
+#
+# `extends:` composes presets. A preset's systems are its parent's, then its own, in that
+# order — which is load-bearing, because copy-library copies in the order given. Two
+# parents naming the same system is fine; it is de-duplicated, keeping the first position.
+#
+# Every key under `systems:` must be a System enum value (`uv run copy-library systems`
+# lists them). An unknown name, an unknown `extends:` target, or a cycle is a load error
+# naming the offending value — never a silently smaller set.
+#
+# Preset names may not contain a colon: copy-library decides whether the *source* is
+# remote by looking for one in its destination argument, so a colon in a selector would
+# flip that.
+#
+# `rom_variants:` chooses *which* source directory a system is copied from, where
+# source_config.yaml offers more than one -- GameCube's best set or its minimal one, say. The
+# key is a system, the value a variant name from that system's `variants:` block. A preset that
+# says nothing about a system gets that system's `default:`.
+#
+# Unlike `systems:`, which de-duplicates keeping the first position, `rom_variants:` merges
+# parent-then-own with the *child* winning, so a preset extending another can change its mind.
+# That difference is why this is its own block rather than something written inline in
+# `systems:`.
+#
+# A preset may carry only: description, extends, systems, rom_variants. Anything else is a load
+# error -- a misspelled `rom_variant:` used to be read by nobody and refused by nobody.
+
+system_presets:
+
+  # --- the cumulative curated levels ---------------------------------------------
+  #
+  # These five reproduce the ROM pack levels exactly, including order. Levels 1-4 are
+  # fully mapped to ES-DE directories; level 5 adds sony_playstation_3, which has no
+  # ES-DE directory and no source ROMs, so copy-library reports and skips it.
+
+  level-1:
+    description: Essential 2D consoles, handhelds and arcade
+    systems:
+      - arcade_finalburnneo
+      - arcade_mame2003plus
+      - pico_8
+      - nec_turbografx_16
+      - nec_turbografx_cd
+      - nintendo_game_boy
+      - nintendo_game_boy_advance
+      - nintendo_game_boy_color
+      - nintendo_nes
+      - nintendo_snes
+      - nintendo_super_game_boy
+      - sega_32x
+      - sega_cd
+      - sega_game_gear
+      - sega_genesis
+      - snk_neo_geo_pocket_color
+
+  level-2:
+    description: Level 1 plus the PlayStation
+    extends: level-1
+    systems:
+      - sony_playstation
+
+  level-3:
+    description: Level 2 plus the fifth/sixth-generation 3D systems
+    extends: level-2
+    systems:
+      - nintendo_64
+      - sega_dreamcast
+      - sega_saturn
+      - snk_neo_geo_cd
+      - sony_playstation_portable
+
+  level-4:
+    description: Level 3 plus GameCube, Wii and PlayStation 2
+    extends: level-3
+    systems:
+      - nintendo_gamecube
+      - nintendo_wii
+      - sony_playstation_2
+
+  level-5:
+    description: Everything, including systems that need a powerful device
+    extends: level-4
+    systems:
+      - nintendo_switch
+      - nintendo_wiiu
+      - sony_playstation_3   # no ES-DE directory and no source ROMs; reported, not copied
+
+  # --- sized to a card -------------------------------------------------------------
+  #
+  # The levels are pack levels, not card sizes, and the two do not line up: measured on
+  # 2026-09-21 level-2 is 126.5 GB (a 128 GB card holds ~115 usable), level-3 is 309.8 GB and
+  # level-4 is 572.9 GB (a 512 GB card holds ~480). Each of these three fits, with the ROM,
+  # BIOS and ES-DE artwork a card actually receives counted together.
+  #
+  # Declared *after* the levels on purpose: `adopt` scores every preset against a card's ROM
+  # folders and ranks them with a stable sort over declaration order, so `256gb` -- which holds
+  # exactly level-3's systems -- ties level-3 and loses, which is the suggestion a person wants.
+  #
+  # The totals are a measurement and they rot. `uv run copy-library sizes 256gb` is the live
+  # check.
+
+  128gb:
+    description: Fits a 128 GB card — level 2 plus the affordable 3D systems
+    extends: level-2
+    systems:
+      - nintendo_64
+      - sega_dreamcast
+      - sega_saturn
+    rom_variants:
+      sony_playstation: minimal
+      sega_dreamcast: minimal
+    # 103.0 GB measured (85.5 ROMs + 0.33 BIOS + 17.2 artwork), 12.0 GB spare.
+    # Drops level-3's Neo Geo CD (33.8 GB) and PSP (82.1 GB): neither has a smaller variant
+    # and either one alone overruns the card. The same systems at their defaults: 193.4 GB.
+
+  256gb:
+    description: Fits a 256 GB card — all of level 3, PlayStation and Dreamcast at minimal sets
+    extends: level-3
+    rom_variants:
+      sony_playstation: minimal
+      sega_dreamcast: minimal
+    # 219.5 GB measured, 15.5 GB spare. The same systems at their defaults: 310.0 GB.
+
+  512gb:
+    description: Fits a 512 GB card — all of level 4, PlayStation and GameCube at minimal sets
+    extends: level-4
+    rom_variants:
+      sony_playstation: minimal
+      nintendo_gamecube: minimal
+    # 466.7 GB measured, 13.3 GB spare. The same systems at their defaults: 573.1 GB.
+    # Saturn and Dreamcast stay at their best sets here; the budget reaches.
+
+  # --- add your own below ---------------------------------------------------------
+  #
+  # A preset does not have to extend a level. This one is an example of a shape the
+  # levels cannot express — a slice across generations rather than a floor.
+  #
+  # handhelds:
+  #   description: Handheld systems only
+  #   systems:
+  #     - nintendo_game_boy
+  #     - nintendo_game_boy_color
+  #     - nintendo_game_boy_advance
+  #     - sega_game_gear
+  #     - snk_neo_geo_pocket_color
+  #     - atari_lynx

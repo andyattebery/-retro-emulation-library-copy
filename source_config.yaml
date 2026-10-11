@@ -1,0 +1,285 @@
+# Where this machine's BIOS, ROMs and scraped media come from. The owner's file: it
+# describes one person's NAS, and nothing in it is a decision about what a card should get.
+# That decision is `config/system_presets.yaml`, which chooses between the variants below.
+#
+# ROOTS. `source_roms_dir` is the default root. `source_roms_roots` names any others, and a
+# variant may sit under one of them. Everything else resolves against the default root.
+#
+# VARIANTS. A `roms_subdirs:` entry is either
+#
+#   atari_lynx: "Atari - Lynx"              one directory under the default root
+#
+# or a mapping naming several, one of which is marked `default:`
+#
+#   sega_saturn:
+#     default: best
+#     variants:
+#       best:     "Sega - Saturn (Retro ROMs Best Set)"
+#       minimal:  "Sega - Saturn (Minimal)"
+#       complete: {root: complete, dir: "Sega - Saturn"}
+#
+# `default:` is what a selector that names no variant takes -- `all`, a bare system name, or a
+# preset with no `rom_variants:` for that system. It is written out rather than inferred from
+# position, so reordering this file cannot silently change what a card receives.
+#
+# A preset overrides it (`rom_variants:` in config/system_presets.yaml), and
+# `--rom-variant <system>=<name>` overrides the preset for one run.
+#
+# BIOS has no variants -- every system has at most one BIOS directory -- so `bios_subdirs:`
+# values stay plain strings.
+#
+# THE COUNTS BELOW ARE A MEASUREMENT, taken 2026-09-21 with `find -type f` (excluding
+# .DS_Store and systeminfo.txt) and `du -sh`. They rot. `uv run copy-library check` re-takes
+# them and reports anything missing or empty.
+
+source_bios_dir: "/mnt/storage/Games/BIOS Files"
+source_roms_dir: "/mnt/storage/Games/ROMs/Curated"
+source_roms_roots:
+  complete: "/mnt/storage/Games/ROMs/Complete"
+source_batocera_artwork_dir: "/mnt/storage/Games/Artwork/Batocera/roms/"
+source_esde_artwork_dir: "/mnt/storage/Games/Artwork/ES-DE/downloaded_media"
+remote_hostname: "nas-01"
+
+bios_subdirs:
+  arcade_finalburnneo: "Arcade - Final Burn Neo"
+  arcade_mame2003plus: "Arcade - MAME 2003 Plus"
+  microsoft_xbox: "Microsoft - Xbox"
+  nec_turbografx_16: "NEC - PC Engine - TurboGrafx 16"
+  nec_turbografx_cd: "NEC - PC Engine CD - TurboGrafx-CD"
+  nintendo_3ds: "Nintendo - 3DS"
+  nintendo_ds: "Nintendo - DS"
+  nintendo_famicom_disk_system: "Nintendo - Famicom Disk System"
+  nintendo_game_boy_advance: "Nintendo - Game Boy Advance"
+  nintendo_game_boy_color: "Nintendo - Game Boy Color"
+  nintendo_game_boy: "Nintendo - Game Boy"
+  nintendo_gamecube: "Nintendo - GameCube"
+  nintendo_super_game_boy: "Nintendo - Super Game Boy"
+  # Holds cemu/keys.txt, which is where Cemu expects its keys.
+  nintendo_wiiu: "Nintendo - WiiU"
+  pico_8: "Lexaloffle - PICO-8"
+  sega_cd: "Sega - Sega CD"
+  sega_dreamcast: "Sega - Dreamcast"
+  sega_saturn: "Sega - Saturn"
+  snk_neo_geo: "SNK - Neo Geo"
+  snk_neo_geo_cd: "SNK - Neo Geo CD"
+  sony_playstation: "Sony - Playstation"
+  sony_playstation_2: "Sony - Playstation 2"
+  # A single 197MB PS3UPDAT.PUP — nearly all of the BIOS set by size, and it can be
+  # staged but never seeded into place: PS3 firmware is a signed PUP the emulator
+  # installs itself (ARMSX2/ARMSX3 SetupRepository.kt:13-19), the same constraint
+  # Vita3K has. The pack does ship PS3 emulators — aPS3e and ARMSX3 — but neither has
+  # an adapter, so nothing here can hand them the file. Worth excluding from a card
+  # build until one of those changes.
+  sony_playstation_3: "Sony - Playstation 3"
+  nintendo_switch: "Nintendo - Switch"
+  sony_playstation_vita: "Sony - Playstation Vita"
+
+roms_subdirs:
+  arcade_finalburnneo:
+    default: best
+    variants:
+      best:     "Arcade - Final Burn Neo (1.0.0.3 Best Set)"  # 586 files, 4.3G
+      complete: {root: complete, dir: "Arcade - FinalBurn Neo (1.0.0.3 Non-Merged)"}  # 7642 files, 43G
+  arcade_mame2003plus:
+    default: tiny
+    variants:
+      tiny:     "Arcade - MAME 2003 Plus (Tiny Best Set)"  # 377 files, 1.2G
+      complete: {root: complete, dir: "Arcade - MAME 2003 Plus"}  # 5032 files, 30G
+  atari_2600:
+    default: curated
+    variants:
+      curated:  "Atari - 2600"  # 457 files, 3.0M
+      complete: {root: complete, dir: "Atari - 2600"}  # 6610 files, 46M
+  atari_5200:
+    default: curated
+    variants:
+      curated:  "Atari - 5200"  # 70 files, 1.2M
+      complete: {root: complete, dir: "Atari - 5200"}  # 508 files, 10M
+  atari_7800:
+    default: curated
+    variants:
+      curated:  "Atari - 7800"  # 60 files, 5.3M
+      complete: {root: complete, dir: "Atari - 7800"}  # 1096 files, 66M
+  atari_jaguar:
+    default: curated
+    variants:
+      curated:  "Atari - Jaguar"  # 126 files, 162M
+      complete: {root: complete, dir: "Atari - Jaguar"}  # 1155 files, 9.9G
+  atari_lynx:
+    default: curated
+    variants:
+      curated:  "Atari - Lynx"  # 75 files, 16M
+      complete: {root: complete, dir: "Atari - Lynx"}  # 1426 files, 105M
+  cbs_colecovision:
+    default: curated
+    variants:
+      curated:  "CBS - \u202DColecovision"  # 139 files, 2.4M
+      complete: {root: complete, dir: "CBS - \u202DColecovision"}  # 1174 files, 37M
+  commodore_64:
+    default: complete
+    variants:
+      complete: {root: complete, dir: "Commodore - 64"}  # 327 files, 7.3M
+      pp:       {root: complete, dir: "Commodore - 64 (PP)"}  # 1665 files, 230M
+      tapes:    {root: complete, dir: "Commodore - 64 (Tapes)"}  # 1684 files, 107M
+  nec_supergrafx: "NEC - SuperGrafx"  # 26 files, 16M
+  nec_turbografx_16:
+    default: curated
+    variants:
+      curated:  "NEC - TurboGrafx 16"  # 99 files, 38M
+      complete: {root: complete, dir: "NEC - PC Engine - TurboGrafx 16"}  # 1539 files, 620M
+  nec_turbografx_cd:
+    default: tiny
+    variants:
+      tiny:     "NEC - TurboGrafx-CD (Tiny Best Set)"  # 26 files, 7.6G
+      complete: {root: complete, dir: "NEC - PC Engine CD - TurboGrafx-CD"}  # 528 files, 101G
+  nintendo_3ds:
+    default: usa
+    variants:
+      usa: "Nintendo - Nintendo 3DS (USA)"  # 570 files, 330G
+  nintendo_64:
+    default: curated
+    variants:
+      curated:  "Nintendo - Nintendo 64"  # 297 files, 4.6G
+      complete: {root: complete, dir: "Nintendo - Nintendo 64"}  # 3002 files, 53G
+  nintendo_ds:
+    default: best
+    variants:
+      best: "Nintendo - Nintendo DS (Retro ROMs Best Set)"  # 100 files, 5.5G
+      usa:  "Nintendo - Nintendo DS (USA)"  # 6864 files, 203G
+  nintendo_famicom_disk_system:
+    default: complete
+    variants:
+      complete: {root: complete, dir: "Nintendo - Famicom Disk System"}  # 1051 files, 128M
+  nintendo_game_boy:
+    default: curated
+    variants:
+      curated:  "Nintendo - Game Boy"  # 511 files, 99M
+      complete: {root: complete, dir: "Nintendo - Game Boy"}  # 3360 files, 1.8G
+  nintendo_game_boy_advance:
+    default: curated
+    variants:
+      curated:  "Nintendo - Game Boy Advance"  # 989 files, 7.5G
+      complete: {root: complete, dir: "Nintendo - Game Boy Advance"}  # 6115 files, 52G
+  nintendo_game_boy_color:
+    default: curated
+    variants:
+      curated:  "Nintendo - Game Boy Color"  # 450 files, 577M
+      complete: {root: complete, dir: "Nintendo - Game Boy Color"}  # 2187 files, 3.0G
+  nintendo_gamecube:
+    default: best
+    variants:
+      best:    "Nintendo - GameCube (Retro ROMs Best Set)"  # 117 files, 86G
+      minimal: "Nintendo - GameCube (Minimal)"  # 50 files, 39G
+  nintendo_nes:
+    default: curated
+    variants:
+      curated:  "Nintendo - Nintendo Entertainment System"  # 691 files, 144M
+      complete: {root: complete, dir: "Nintendo - Nintendo Entertainment System"}  # 13816 files, 3.0G
+  nintendo_snes:
+    default: curated
+    variants:
+      curated:  "Nintendo - Super Nintendo Entertainment System"  # 749 files, 1001M
+      complete: {root: complete, dir: "Nintendo - Super Nintendo Entertainment System"}  # 13786 files, 24G
+  nintendo_super_game_boy: "Nintendo - Super Game Boy"  # 146 files, 104M
+  nintendo_switch: "Nintendo - Nintendo Switch"  # 47 files, 155G
+  nintendo_wii:
+    default: minimal
+    variants:
+      minimal: "Nintendo - Wii (Minimal)"  # 27 files, 57G
+  nintendo_wiiu:
+    default: minimal
+    variants:
+      minimal: "Nintendo - WiiU (Minimal)"  # 33 files, 148G
+  pico_8: "Lexaloffle - PICO-8"  # 1 files, 4.0K
+  sega_32x:
+    default: curated
+    variants:
+      curated:  "Sega - Sega 32X"  # 33 files, 93M
+      complete: {root: complete, dir: "Sega - Sega 32X"}  # 280 files, 715M
+  sega_cd:
+    default: tiny
+    variants:
+      tiny:     "Sega - Sega CD (Tiny Best Set)"  # 25 files, 6.0G
+      curated:  "Sega - Sega CD"  # 168 files, 39G
+      complete: {root: complete, dir: "Sega - Sega CD"}  # 303 files, 52G
+  sega_dreamcast:
+    default: best
+    variants:
+      best:    "Sega - Dreamcast (Retro ROMs Best Set)"  # 95 files, 39G
+      minimal: "Sega - Dreamcast (Minimal)"  # 17 files, 6.8G
+  sega_game_gear:
+    default: curated
+    variants:
+      curated:  "Sega - Game Gear"  # 236 files, 79M
+      complete: {root: complete, dir: "Sega - Game Gear"}  # 2092 files, 739M
+  sega_genesis:
+    default: curated
+    variants:
+      curated:  "Sega - Genesis"  # 709 files, 941M
+      complete: {root: complete, dir: "Sega - Genesis"}  # 8498 files, 12G
+  sega_master_system:
+    default: curated
+    variants:
+      curated:  "Sega - Master System"  # 121 files, 24M
+      complete: {root: complete, dir: "Sega - Master System"}  # 3024 files, 738M
+  sega_saturn:
+    default: best
+    variants:
+      best:     "Sega - Saturn (Retro ROMs Best Set)"  # 65 files, 17G
+      minimal:  "Sega - Saturn (Minimal)"  # 17 files, 4.9G
+      complete: {root: complete, dir: "Sega - Saturn"}  # 318 files, 82G
+  sega_sg_1000:
+    default: curated
+    variants:
+      curated:  "Sega - SG-1000"  # 76 files, 2.1M
+      complete: {root: complete, dir: "Sega - SG-1000"}  # 349 files, 13M
+  snk_neo_geo:
+    default: curated
+    variants:
+      curated:  "SNK - Neo Geo"  # 162 files, 1.7G
+      complete: {root: complete, dir: "SNK - Neo Geo"}  # 298 files, 14G
+  snk_neo_geo_cd:
+    default: curated
+    variants:
+      curated:  "SNK - Neo Geo CD"  # 114 files, 32G
+      complete: {root: complete, dir: "SNK - Neo Geo CD"}  # 111 files, 32G
+  snk_neo_geo_pocket: "SNK - Neo Geo Pocket"  # 11 files, 9.6M
+  snk_neo_geo_pocket_color: "SNK - Neo Geo Pocket Color"  # 35 files, 53M
+  sony_playstation:
+    default: tiny
+    variants:
+      tiny:    "Sony - Playstation (Tiny Best Set)"  # 266 files, 75G
+      minimal: "Sony - Playstation (Minimal)"  # 73 files, 23G
+  sony_playstation_2:
+    default: top100
+    variants:
+      top100: "Sony - Playstation 2 (Top 100)"  # 50 files, 102G
+  sony_playstation_portable:
+    default: best
+    variants:
+      best: "Sony - Playstation Portable (Retro ROMs Best Set)"  # 120 files, 77G
+
+# Directories that exist on the NAS and are deliberately absent above (measured 2026-09-21):
+#
+#   EMPTY -- present but holding nothing, so an entry would name a directory with no ROMs:
+#     Curated/Microsoft - Xbox, Curated/Microsoft - Xbox 360, Curated/Sony - Playstation 3,
+#     Complete/Nintendo - GameCube, Complete/Nintendo - Nintendo Switch, Complete/Nintendo - Wii,
+#     Complete/Nintendo - WiiU, Complete/Sega - Dreamcast, Complete/Sony - Playstation.
+#     This is why sony_playstation_3 has no entry, and why gamecube, switch, wii, wiiu,
+#     dreamcast and playstation have no `complete` variant.
+#
+#   UNNAMEABLE -- real content, but no single `System` member names them:
+#     Complete/Arcade - MAME (0.274 Non-Merged)   42205 files, 142G -- no arcade_mame member
+#     Complete/Commodore - Amiga (20181009-...)    3162 files, 3.4G -- no member
+#     Complete/SNK - Neo Geo Pocket (Color)         513 files, 679M -- one directory, two members
+#                                                   (snk_neo_geo_pocket and _pocket_color)
+#
+#   NOT ON THE NAS AT ALL -- these System members have no directory in either root:
+#     nintendo_pokemon_mini, nintendo_virtual_boy, sega_naomi, sony_playstation_vita
+#
+# And one BIOS directory nothing copies: BIOS Files/retroarch_system (499M) is named by no
+# `bios_subdirs:` entry, so no card has ever received it.
+#
+# cbs_colecovision's directory name really does carry U+202D (LEFT-TO-RIGHT OVERRIDE) after the
+# dash, in both roots. It is written as a YAML escape above so it is visible and greppable; this
+# file named it with a plain space until 2026-09-21, so Colecovision had never copied.

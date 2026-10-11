@@ -1,0 +1,1578 @@
+{
+  "bios_dirs": {
+    "$HOME/.var/app/org.DolphinEmu.dolphin-emu/data/dolphin-emu/GC": {
+      "basis": "Dolphin's flatpak data directory, a literal `$HOME` path this repo does not expand -- preserved as it has always behaved. EmuDeck's functions/createFolders.sh (at main) makes only `$biosPath`'s yuzu, HdPacks and Mupen64plus/cache (:10-12) and the repository carries no bios tree, so nothing upstream has checked this path.",
+      "from": "owner"
+    },
+    "{dst}/Emulation/bios": {
+      "at": "functions/checkBIOS.sh:7",
+      "from": "source",
+      "label": "checkBIOS",
+      "read": "check-bios"
+    },
+    "{dst}/Emulation/bios/HdPacks": {
+      "at": "functions/EmuScripts/emuDeckRetroArch.sh:2593",
+      "from": "source",
+      "label": "emuDeckRetroArch",
+      "read": "emu-scripts"
+    },
+    "{dst}/Emulation/bios/HdPacks/HdPacks": {
+      "at": "functions/EmuScripts/emuDeckRetroArch.sh:2592",
+      "from": "source",
+      "label": "emuDeckRetroArch",
+      "read": "emu-scripts"
+    },
+    "{dst}/Emulation/bios/Mupen64plus/cache": {
+      "at": "functions/EmuScripts/emuDeckRetroArch.sh:2564",
+      "from": "source",
+      "label": "emuDeckRetroArch",
+      "read": "emu-scripts"
+    },
+    "{dst}/Emulation/bios/Mupen64plus/cache/cache": {
+      "at": "functions/EmuScripts/emuDeckRetroArch.sh:2563",
+      "from": "source",
+      "label": "emuDeckRetroArch",
+      "read": "emu-scripts"
+    },
+    "{dst}/Emulation/bios/PPSSPP": {
+      "at": "functions/EmuScripts/emuDeckRetroArch.sh:278",
+      "from": "source",
+      "label": "emuDeckRetroArch",
+      "read": "emu-scripts"
+    },
+    "{dst}/Emulation/bios/azahar": {
+      "at": "functions/EmuScripts/emuDeckAzahar.sh:201",
+      "from": "source",
+      "label": "emuDeckAzahar",
+      "read": "emu-scripts"
+    },
+    "{dst}/Emulation/bios/azahar/keys": {
+      "at": "functions/EmuScripts/emuDeckAzahar.sh:203",
+      "from": "source",
+      "label": "emuDeckAzahar",
+      "read": "emu-scripts"
+    },
+    "{dst}/Emulation/bios/citra/keys": {
+      "at": "docs/tables/nintendo-cheat-sheet.csv:3",
+      "from": "docs",
+      "label": "nintendo-cheat-sheet",
+      "quote": "**Nintendo 3DS (Standalone)**,`3ds` or `n3ds`,**[Citra (Standalone)](https://citra-emu.org/)**,.3ds .3dsx .app .axf cci .cxi .elf   <br/> .cia is incompatible with ES-DE and Steam ROM Manager  <br/> .cia can only be used if installed and played through Citra's GUI,Place `aes_keys.txt` (for encrypted ROMs) in: `Emulation/bios/citra/keys`",
+      "read": "docs"
+    },
+    "{dst}/Emulation/bios/citron": {
+      "at": "functions/checkBIOS.sh:70",
+      "from": "source",
+      "label": "checkBIOS",
+      "read": "check-bios"
+    },
+    "{dst}/Emulation/bios/citron/firmware": {
+      "at": "functions/EmuScripts/emuDeckCitron.sh:149",
+      "from": "source",
+      "label": "emuDeckCitron",
+      "read": "emu-scripts"
+    },
+    "{dst}/Emulation/bios/citron/keys": {
+      "at": "functions/EmuScripts/emuDeckCitron.sh:148",
+      "from": "source",
+      "label": "emuDeckCitron",
+      "read": "emu-scripts"
+    },
+    "{dst}/Emulation/bios/dc": {
+      "at": "functions/checkBIOS.sh:184",
+      "from": "source",
+      "label": "checkBIOS",
+      "read": "check-bios"
+    },
+    "{dst}/Emulation/bios/eden": {
+      "at": "functions/checkBIOS.sh:105",
+      "from": "source",
+      "label": "checkBIOS",
+      "read": "check-bios"
+    },
+    "{dst}/Emulation/bios/eden/firmware": {
+      "at": "functions/EmuScripts/emuDeckEden.sh:149",
+      "from": "source",
+      "label": "emuDeckEden",
+      "read": "emu-scripts"
+    },
+    "{dst}/Emulation/bios/eden/keys": {
+      "at": "functions/EmuScripts/emuDeckEden.sh:148",
+      "from": "source",
+      "label": "emuDeckEden",
+      "read": "emu-scripts"
+    },
+    "{dst}/Emulation/bios/flycast": {
+      "at": "functions/EmuScripts/emuDeckFlycast.sh:57",
+      "from": "source",
+      "label": "emuDeckFlycast",
+      "read": "emu-scripts"
+    },
+    "{dst}/Emulation/bios/flycast/bios": {
+      "at": "functions/EmuScripts/emuDeckFlycast.sh:59",
+      "from": "source",
+      "label": "emuDeckFlycast",
+      "read": "emu-scripts"
+    },
+    "{dst}/Emulation/bios/hdpacks/nes": {
+      "at": "functions/EmuScripts/emuDeckRetroArch.sh:2597",
+      "from": "source",
+      "label": "emuDeckRetroArch",
+      "read": "emu-scripts"
+    },
+    "{dst}/Emulation/bios/hdpacks/nes/HdPacks/HdPacks": {
+      "at": "functions/EmuScripts/emuDeckRetroArch.sh:2596",
+      "from": "source",
+      "label": "emuDeckRetroArch",
+      "read": "emu-scripts"
+    },
+    "{dst}/Emulation/bios/kronos": {
+      "at": "functions/EmuScripts/emuDeckRetroArch.sh:1489",
+      "from": "source",
+      "label": "emuDeckRetroArch",
+      "read": "emu-scripts"
+    },
+    "{dst}/Emulation/bios/mame": {
+      "at": "functions/EmuScripts/emuDeckMAME.sh:67",
+      "from": "source",
+      "label": "emuDeckMAME",
+      "read": "emu-scripts"
+    },
+    "{dst}/Emulation/bios/mame/bios": {
+      "at": "functions/EmuScripts/emuDeckRetroArch.sh:81",
+      "from": "source",
+      "label": "emuDeckRetroArch",
+      "read": "emu-scripts"
+    },
+    "{dst}/Emulation/bios/neocd": {
+      "at": "functions/EmuScripts/emuDeckRetroArch.sh:83",
+      "from": "source",
+      "label": "emuDeckRetroArch",
+      "read": "emu-scripts"
+    },
+    "{dst}/Emulation/bios/rtp": {
+      "at": "functions/EmuScripts/emuDeckRetroArch.sh:2403",
+      "from": "source",
+      "label": "emuDeckRetroArch",
+      "read": "emu-scripts"
+    },
+    "{dst}/Emulation/bios/ryujinx": {
+      "at": "functions/EmuScripts/emuDeckRyujinx.sh:127",
+      "from": "source",
+      "label": "emuDeckRyujinx",
+      "read": "emu-scripts"
+    },
+    "{dst}/Emulation/bios/ryujinx/keys": {
+      "at": "functions/EmuScripts/emuDeckRyujinx.sh:125",
+      "from": "source",
+      "label": "emuDeckRyujinx",
+      "read": "emu-scripts"
+    },
+    "{dst}/Emulation/bios/same_cdi/bios": {
+      "at": "functions/EmuScripts/emuDeckRetroArch.sh:2201",
+      "from": "source",
+      "label": "emuDeckRetroArch",
+      "read": "emu-scripts"
+    },
+    "{dst}/Emulation/bios/shadps4": {
+      "at": "functions/EmuScripts/emuDeckShadPS4.sh:76",
+      "from": "source",
+      "label": "emuDeckShadPS4",
+      "read": "emu-scripts"
+    },
+    "{dst}/Emulation/bios/shadps4/sys_modules": {
+      "at": "functions/EmuScripts/emuDeckShadPS4.sh:78",
+      "from": "source",
+      "label": "emuDeckShadPS4",
+      "read": "emu-scripts"
+    },
+    "{dst}/Emulation/bios/suyu": {
+      "at": "functions/EmuScripts/emuDeckSuyu.sh:140",
+      "from": "source",
+      "label": "emuDeckSuyu",
+      "read": "emu-scripts"
+    },
+    "{dst}/Emulation/bios/suyu/firmware": {
+      "at": "functions/EmuScripts/emuDeckSuyu.sh:139",
+      "from": "source",
+      "label": "emuDeckSuyu",
+      "read": "emu-scripts"
+    },
+    "{dst}/Emulation/bios/suyu/keys": {
+      "at": "functions/EmuScripts/emuDeckSuyu.sh:138",
+      "from": "source",
+      "label": "emuDeckSuyu",
+      "read": "emu-scripts"
+    },
+    "{dst}/Emulation/bios/yuzu": {
+      "at": "functions/checkBIOS.sh:92",
+      "from": "source",
+      "label": "checkBIOS",
+      "read": "check-bios"
+    },
+    "{dst}/Emulation/roms/arcade": {
+      "at": "functions/EmuScripts/emuDeckMAME.sh:67",
+      "from": "source",
+      "label": "emuDeckMAME",
+      "read": "emu-scripts"
+    },
+    "{dst}/Emulation/roms/cdimono": {
+      "at": "docs/tables/arcade-and-mame-related-emulation-cheat-sheet.csv:8",
+      "from": "docs",
+      "label": "arcade-and-mame-related-emulation-cheat-sheet",
+      "quote": "**Philips CD-i (Standalone)**,cdimono1,**[MAME (Standalone)](https://www.mamedev.org/)**,.chd .iso,Place `cdimono1.zip` in `Emulation/roms/cdimono` or `Emulation/bios` <br/> ES-DE will only work with the BIOS in `Emulation/roms/cdimono`",
+      "read": "docs"
+    },
+    "{dst}/Emulation/roms/gamecom": {
+      "at": "docs/tables/arcade-and-mame-related-emulation-cheat-sheet.csv:9",
+      "from": "docs",
+      "label": "arcade-and-mame-related-emulation-cheat-sheet",
+      "quote": "**Tiger Electronics Game.com (Standalone)**,gamecom,**[MAME (Standalone)](https://www.mamedev.org/)**,.zip,Place `gamecom.zip` in `Emulation/roms/gamecom` or `Emulation/bios` <br/> ES-DE will only work with the BIOS in `Emulation/roms/gamecom`",
+      "read": "docs"
+    },
+    "{dst}/Emulation/roms/neogeocd": {
+      "at": "docs/tables/snk-cheat-sheet.csv:4",
+      "from": "docs",
+      "label": "snk-cheat-sheet",
+      "quote": "**SNK Neo Geo CD (Standalone)**,`neogeocd` or `neogeocdjp`,**[MAME (Standalone)](https://www.mamedev.org/)**,.chd,Place `neocdz.zip` in `Emulation/roms/neogeocd` or `Emulation/roms/neogeocdjp` (matching the location of your ROMs)",
+      "read": "docs"
+    },
+    "{dst}/Emulation/roms/neogeocdjp": {
+      "at": "docs/tables/snk-cheat-sheet.csv:4",
+      "from": "docs",
+      "label": "snk-cheat-sheet",
+      "quote": "**SNK Neo Geo CD (Standalone)**,`neogeocd` or `neogeocdjp`,**[MAME (Standalone)](https://www.mamedev.org/)**,.chd,Place `neocdz.zip` in `Emulation/roms/neogeocd` or `Emulation/roms/neogeocdjp` (matching the location of your ROMs)",
+      "read": "docs"
+    },
+    "{dst}/Emulation/roms/vsmile": {
+      "at": "docs/tables/arcade-and-mame-related-emulation-cheat-sheet.csv:10",
+      "from": "docs",
+      "label": "arcade-and-mame-related-emulation-cheat-sheet",
+      "quote": "**VTech V.Smile (Standalone)**,vsmile,**[MAME (Standalone)](https://www.mamedev.org/)**,.zip,Place `vsmile.zip` in `Emulation/roms/vsmile` or `Emulation/bios` <br/> ES-DE will only work with the BIOS in `Emulation/roms/vsmile`",
+      "read": "docs"
+    },
+    "{dst}/Emulation/roms/wiiu": {
+      "at": "functions/EmuScripts/emuDeckCemu.sh:96",
+      "from": "source",
+      "label": "emuDeckCemu",
+      "read": "emu-scripts"
+    }
+  },
+  "default_bios_dir": "{dst}/Emulation/bios",
+  "format": 6,
+  "label": "EmuDeck",
+  "media": "",
+  "media_source": "",
+  "rom_dirs": {
+    "3do": {
+      "at": "roms/3do",
+      "label": "3do",
+      "read": "roms-listing"
+    },
+    "ags": {
+      "at": "roms/ags",
+      "label": "ags",
+      "read": "roms-listing"
+    },
+    "amiga": {
+      "at": "roms/amiga",
+      "label": "amiga",
+      "read": "roms-listing"
+    },
+    "amiga1200": {
+      "at": "roms/amiga1200",
+      "label": "amiga1200",
+      "read": "roms-listing"
+    },
+    "amiga600": {
+      "at": "roms/amiga600",
+      "label": "amiga600",
+      "read": "roms-listing"
+    },
+    "amigacd32": {
+      "at": "roms/amigacd32",
+      "label": "amigacd32",
+      "read": "roms-listing"
+    },
+    "amstradcpc": {
+      "at": "roms/amstradcpc",
+      "label": "amstradcpc",
+      "read": "roms-listing"
+    },
+    "android": {
+      "at": "roms/android",
+      "label": "android",
+      "read": "roms-listing"
+    },
+    "apple2": {
+      "at": "roms/apple2",
+      "label": "apple2",
+      "read": "roms-listing"
+    },
+    "apple2gs": {
+      "at": "roms/apple2gs",
+      "label": "apple2gs",
+      "read": "roms-listing"
+    },
+    "arcade": {
+      "at": "roms/arcade",
+      "label": "arcade",
+      "read": "roms-listing"
+    },
+    "arcadia": {
+      "at": "roms/arcadia",
+      "label": "arcadia",
+      "read": "roms-listing"
+    },
+    "arduboy": {
+      "at": "roms/arduboy",
+      "label": "arduboy",
+      "read": "roms-listing"
+    },
+    "astrocde": {
+      "at": "roms/astrocde",
+      "label": "astrocde",
+      "read": "roms-listing"
+    },
+    "atari2600": {
+      "at": "roms/atari2600",
+      "label": "atari2600",
+      "read": "roms-listing"
+    },
+    "atari5200": {
+      "at": "roms/atari5200",
+      "label": "atari5200",
+      "read": "roms-listing"
+    },
+    "atari7800": {
+      "at": "roms/atari7800",
+      "label": "atari7800",
+      "read": "roms-listing"
+    },
+    "atari800": {
+      "at": "roms/atari800",
+      "label": "atari800",
+      "read": "roms-listing"
+    },
+    "atarijaguar": {
+      "at": "roms/atarijaguar",
+      "label": "atarijaguar",
+      "read": "roms-listing"
+    },
+    "atarijaguarcd": {
+      "at": "roms/atarijaguarcd",
+      "label": "atarijaguarcd",
+      "read": "roms-listing"
+    },
+    "atarilynx": {
+      "at": "roms/atarilynx",
+      "label": "atarilynx",
+      "read": "roms-listing"
+    },
+    "atarist": {
+      "at": "roms/atarist",
+      "label": "atarist",
+      "read": "roms-listing"
+    },
+    "atarixe": {
+      "at": "roms/atarixe",
+      "label": "atarixe",
+      "read": "roms-listing"
+    },
+    "atomiswave": {
+      "at": "roms/atomiswave",
+      "label": "atomiswave",
+      "read": "roms-listing"
+    },
+    "bbcmicro": {
+      "at": "roms/bbcmicro",
+      "label": "bbcmicro",
+      "read": "roms-listing"
+    },
+    "c16": {
+      "at": "roms/c16",
+      "label": "c16",
+      "read": "roms-listing"
+    },
+    "c64": {
+      "at": "roms/c64",
+      "label": "c64",
+      "read": "roms-listing"
+    },
+    "cavestory": {
+      "at": "roms/cavestory",
+      "label": "cavestory",
+      "read": "roms-listing"
+    },
+    "cdimono1": {
+      "at": "roms/cdimono1",
+      "label": "cdimono1",
+      "read": "roms-listing"
+    },
+    "cdtv": {
+      "at": "roms/cdtv",
+      "label": "cdtv",
+      "read": "roms-listing"
+    },
+    "chailove": {
+      "at": "roms/chailove",
+      "label": "chailove",
+      "read": "roms-listing"
+    },
+    "channelf": {
+      "at": "roms/channelf",
+      "label": "channelf",
+      "read": "roms-listing"
+    },
+    "cloud": {
+      "at": "roms/cloud",
+      "label": "cloud",
+      "read": "roms-listing"
+    },
+    "coco": {
+      "at": "roms/coco",
+      "label": "coco",
+      "read": "roms-listing"
+    },
+    "colecovision": {
+      "at": "roms/colecovision",
+      "label": "colecovision",
+      "read": "roms-listing"
+    },
+    "cps": {
+      "at": "roms/cps",
+      "label": "cps",
+      "read": "roms-listing"
+    },
+    "cps1": {
+      "at": "roms/cps1",
+      "label": "cps1",
+      "read": "roms-listing"
+    },
+    "cps2": {
+      "at": "roms/cps2",
+      "label": "cps2",
+      "read": "roms-listing"
+    },
+    "cps3": {
+      "at": "roms/cps3",
+      "label": "cps3",
+      "read": "roms-listing"
+    },
+    "crvision": {
+      "at": "roms/crvision",
+      "label": "crvision",
+      "read": "roms-listing"
+    },
+    "daphne": {
+      "at": "roms/daphne",
+      "label": "daphne",
+      "read": "roms-listing"
+    },
+    "desktop": {
+      "at": "roms/desktop",
+      "label": "desktop",
+      "read": "roms-listing"
+    },
+    "doom": {
+      "at": "roms/doom",
+      "label": "doom",
+      "read": "roms-listing"
+    },
+    "dos": {
+      "at": "roms/dos",
+      "label": "dos",
+      "read": "roms-listing"
+    },
+    "dragon32": {
+      "at": "roms/dragon32",
+      "label": "dragon32",
+      "read": "roms-listing"
+    },
+    "dreamcast": {
+      "at": "roms/dreamcast",
+      "label": "dreamcast",
+      "read": "roms-listing"
+    },
+    "easyrpg": {
+      "at": "roms/easyrpg",
+      "label": "easyrpg",
+      "read": "roms-listing"
+    },
+    "emulators": {
+      "at": "roms/emulators",
+      "label": "emulators",
+      "read": "roms-listing"
+    },
+    "epic": {
+      "at": "roms/epic",
+      "label": "epic",
+      "read": "roms-listing"
+    },
+    "famicom": {
+      "at": "roms/famicom",
+      "label": "famicom",
+      "read": "roms-listing"
+    },
+    "fba": {
+      "at": "roms/fba",
+      "label": "fba",
+      "read": "roms-listing"
+    },
+    "fbneo": {
+      "at": "roms/fbneo",
+      "label": "fbneo",
+      "read": "roms-listing"
+    },
+    "fds": {
+      "at": "roms/fds",
+      "label": "fds",
+      "read": "roms-listing"
+    },
+    "flash": {
+      "at": "roms/flash",
+      "label": "flash",
+      "read": "roms-listing"
+    },
+    "fmtowns": {
+      "at": "roms/fmtowns",
+      "label": "fmtowns",
+      "read": "roms-listing"
+    },
+    "gameandwatch": {
+      "at": "roms/gameandwatch",
+      "label": "gameandwatch",
+      "read": "roms-listing"
+    },
+    "gamecom": {
+      "at": "roms/gamecom",
+      "label": "gamecom",
+      "read": "roms-listing"
+    },
+    "gamegear": {
+      "at": "roms/gamegear",
+      "label": "gamegear",
+      "read": "roms-listing"
+    },
+    "gb": {
+      "at": "roms/gb",
+      "label": "gb",
+      "read": "roms-listing"
+    },
+    "gba": {
+      "at": "roms/gba",
+      "label": "gba",
+      "read": "roms-listing"
+    },
+    "gbc": {
+      "at": "roms/gbc",
+      "label": "gbc",
+      "read": "roms-listing"
+    },
+    "gc": {
+      "at": "roms/gc",
+      "label": "gc",
+      "read": "roms-listing"
+    },
+    "generic-applications": {
+      "at": "roms/generic-applications",
+      "label": "generic-applications",
+      "read": "roms-listing"
+    },
+    "genesis": {
+      "at": "roms/genesis",
+      "label": "genesis",
+      "read": "roms-listing"
+    },
+    "genesiswide": {
+      "at": "roms/genesiswide",
+      "label": "genesiswide",
+      "read": "roms-listing"
+    },
+    "gx4000": {
+      "at": "roms/gx4000",
+      "label": "gx4000",
+      "read": "roms-listing"
+    },
+    "intellivision": {
+      "at": "roms/intellivision",
+      "label": "intellivision",
+      "read": "roms-listing"
+    },
+    "j2me": {
+      "at": "roms/j2me",
+      "label": "j2me",
+      "read": "roms-listing"
+    },
+    "kodi": {
+      "at": "roms/kodi",
+      "label": "kodi",
+      "read": "roms-listing"
+    },
+    "lcdgames": {
+      "at": "roms/lcdgames",
+      "label": "lcdgames",
+      "read": "roms-listing"
+    },
+    "lutris": {
+      "at": "roms/lutris",
+      "label": "lutris",
+      "read": "roms-listing"
+    },
+    "lutro": {
+      "at": "roms/lutro",
+      "label": "lutro",
+      "read": "roms-listing"
+    },
+    "lynx": {
+      "at": "docs/tables/atari-cheat-sheet.csv:5",
+      "label": "atari-cheat-sheet",
+      "quote": "Atari Lynx,lynx,[RetroArch Beetle Lynx](https://docs.libretro.com/library/beetle_lynx/),.7z .bin .lnx .zip,`lynxboot.img`",
+      "read": "docs"
+    },
+    "macintosh": {
+      "at": "roms/macintosh",
+      "label": "macintosh",
+      "read": "roms-listing"
+    },
+    "mame": {
+      "at": "roms/mame",
+      "label": "mame",
+      "read": "roms-listing"
+    },
+    "mame-advmame": {
+      "at": "roms/mame-advmame",
+      "label": "mame-advmame",
+      "read": "roms-listing"
+    },
+    "mame-mame4all": {
+      "at": "roms/mame-mame4all",
+      "label": "mame-mame4all",
+      "read": "roms-listing"
+    },
+    "mame2003": {
+      "at": "docs/tables/arcade-and-mame-related-emulation-cheat-sheet.csv:3",
+      "label": "arcade-and-mame-related-emulation-cheat-sheet",
+      "quote": "MAME 2003 Plus,mame2003,[RetroArch MAME 2003 Plus](https://docs.libretro.com/library/mame2003_plus/),.zip,Not Required",
+      "read": "docs"
+    },
+    "mame2010": {
+      "at": "docs/tables/arcade-and-mame-related-emulation-cheat-sheet.csv:4",
+      "label": "arcade-and-mame-related-emulation-cheat-sheet",
+      "quote": "MAME 2010,mame2010,[RetroArch MAME 2010](https://docs.libretro.com/library/mame_2010/),.zip,Not Required",
+      "read": "docs"
+    },
+    "mastersystem": {
+      "at": "roms/mastersystem",
+      "label": "mastersystem",
+      "read": "roms-listing"
+    },
+    "megacd": {
+      "at": "roms/megacd",
+      "label": "megacd",
+      "read": "roms-listing"
+    },
+    "megacdjp": {
+      "at": "roms/megacdjp",
+      "label": "megacdjp",
+      "read": "roms-listing"
+    },
+    "megadrive": {
+      "at": "roms/megadrive",
+      "label": "megadrive",
+      "read": "roms-listing"
+    },
+    "megadrivejp": {
+      "at": "roms/megadrivejp",
+      "label": "megadrivejp",
+      "read": "roms-listing"
+    },
+    "megaduck": {
+      "at": "roms/megaduck",
+      "label": "megaduck",
+      "read": "roms-listing"
+    },
+    "mess": {
+      "at": "roms/mess",
+      "label": "mess",
+      "read": "roms-listing"
+    },
+    "model2": {
+      "at": "roms/model2",
+      "label": "model2",
+      "read": "roms-listing"
+    },
+    "model3": {
+      "at": "roms/model3",
+      "label": "model3",
+      "read": "roms-listing"
+    },
+    "moonlight": {
+      "at": "roms/moonlight",
+      "label": "moonlight",
+      "read": "roms-listing"
+    },
+    "moto": {
+      "at": "roms/moto",
+      "label": "moto",
+      "read": "roms-listing"
+    },
+    "msx": {
+      "at": "roms/msx",
+      "label": "msx",
+      "read": "roms-listing"
+    },
+    "msx1": {
+      "at": "roms/msx1",
+      "label": "msx1",
+      "read": "roms-listing"
+    },
+    "msx2": {
+      "at": "roms/msx2",
+      "label": "msx2",
+      "read": "roms-listing"
+    },
+    "msxturbor": {
+      "at": "roms/msxturbor",
+      "label": "msxturbor",
+      "read": "roms-listing"
+    },
+    "mugen": {
+      "at": "roms/mugen",
+      "label": "mugen",
+      "read": "roms-listing"
+    },
+    "multivision": {
+      "at": "roms/multivision",
+      "label": "multivision",
+      "read": "roms-listing"
+    },
+    "n3ds": {
+      "at": "roms/n3ds",
+      "label": "n3ds",
+      "read": "roms-listing"
+    },
+    "n64": {
+      "at": "roms/n64",
+      "label": "n64",
+      "read": "roms-listing"
+    },
+    "n64dd": {
+      "at": "roms/n64dd",
+      "label": "n64dd",
+      "read": "roms-listing"
+    },
+    "naomi": {
+      "at": "roms/naomi",
+      "label": "naomi",
+      "read": "roms-listing"
+    },
+    "naomi2": {
+      "at": "roms/naomi2",
+      "label": "naomi2",
+      "read": "roms-listing"
+    },
+    "naomigd": {
+      "at": "roms/naomigd",
+      "label": "naomigd",
+      "read": "roms-listing"
+    },
+    "nds": {
+      "at": "roms/nds",
+      "label": "nds",
+      "read": "roms-listing"
+    },
+    "neogeo": {
+      "at": "roms/neogeo",
+      "label": "neogeo",
+      "read": "roms-listing"
+    },
+    "neogeocd": {
+      "at": "roms/neogeocd",
+      "label": "neogeocd",
+      "read": "roms-listing"
+    },
+    "neogeocdjp": {
+      "at": "roms/neogeocdjp",
+      "label": "neogeocdjp",
+      "read": "roms-listing"
+    },
+    "nes": {
+      "at": "roms/nes",
+      "label": "nes",
+      "read": "roms-listing"
+    },
+    "ngp": {
+      "at": "roms/ngp",
+      "label": "ngp",
+      "read": "roms-listing"
+    },
+    "ngpc": {
+      "at": "roms/ngpc",
+      "label": "ngpc",
+      "read": "roms-listing"
+    },
+    "odyssey2": {
+      "at": "roms/odyssey2",
+      "label": "odyssey2",
+      "read": "roms-listing"
+    },
+    "openbor": {
+      "at": "roms/openbor",
+      "label": "openbor",
+      "read": "roms-listing"
+    },
+    "oric": {
+      "at": "roms/oric",
+      "label": "oric",
+      "read": "roms-listing"
+    },
+    "palm": {
+      "at": "roms/palm",
+      "label": "palm",
+      "read": "roms-listing"
+    },
+    "pc": {
+      "at": "roms/pc",
+      "label": "pc",
+      "read": "roms-listing"
+    },
+    "pc88": {
+      "at": "roms/pc88",
+      "label": "pc88",
+      "read": "roms-listing"
+    },
+    "pc98": {
+      "at": "roms/pc98",
+      "label": "pc98",
+      "read": "roms-listing"
+    },
+    "pcengine": {
+      "at": "roms/pcengine",
+      "label": "pcengine",
+      "read": "roms-listing"
+    },
+    "pcenginecd": {
+      "at": "roms/pcenginecd",
+      "label": "pcenginecd",
+      "read": "roms-listing"
+    },
+    "pcfx": {
+      "at": "roms/pcfx",
+      "label": "pcfx",
+      "read": "roms-listing"
+    },
+    "pico8": {
+      "at": "roms/pico8",
+      "label": "pico8",
+      "read": "roms-listing"
+    },
+    "pokemini": {
+      "at": "roms/pokemini",
+      "label": "pokemini",
+      "read": "roms-listing"
+    },
+    "ports": {
+      "at": "roms/ports",
+      "label": "ports",
+      "read": "roms-listing"
+    },
+    "primehacks": {
+      "at": "roms/primehacks",
+      "label": "primehacks",
+      "read": "roms-listing"
+    },
+    "ps2": {
+      "at": "roms/ps2",
+      "label": "ps2",
+      "read": "roms-listing"
+    },
+    "ps3": {
+      "at": "roms/ps3",
+      "label": "ps3",
+      "read": "roms-listing"
+    },
+    "ps4": {
+      "at": "roms/ps4",
+      "label": "ps4",
+      "read": "roms-listing"
+    },
+    "psp": {
+      "at": "roms/psp",
+      "label": "psp",
+      "read": "roms-listing"
+    },
+    "psvita": {
+      "at": "roms/psvita",
+      "label": "psvita",
+      "read": "roms-listing"
+    },
+    "psx": {
+      "at": "roms/psx",
+      "label": "psx",
+      "read": "roms-listing"
+    },
+    "pv1000": {
+      "at": "roms/pv1000",
+      "label": "pv1000",
+      "read": "roms-listing"
+    },
+    "quake": {
+      "at": "roms/quake",
+      "label": "quake",
+      "read": "roms-listing"
+    },
+    "remoteplay": {
+      "at": "roms/remoteplay",
+      "label": "remoteplay",
+      "read": "roms-listing"
+    },
+    "samcoupe": {
+      "at": "roms/samcoupe",
+      "label": "samcoupe",
+      "read": "roms-listing"
+    },
+    "satellaview": {
+      "at": "roms/satellaview",
+      "label": "satellaview",
+      "read": "roms-listing"
+    },
+    "saturn": {
+      "at": "roms/saturn",
+      "label": "saturn",
+      "read": "roms-listing"
+    },
+    "saturnjp": {
+      "at": "roms/saturnjp",
+      "label": "saturnjp",
+      "read": "roms-listing"
+    },
+    "scummvm": {
+      "at": "roms/scummvm",
+      "label": "scummvm",
+      "read": "roms-listing"
+    },
+    "sega32x": {
+      "at": "roms/sega32x",
+      "label": "sega32x",
+      "read": "roms-listing"
+    },
+    "sega32xjp": {
+      "at": "roms/sega32xjp",
+      "label": "sega32xjp",
+      "read": "roms-listing"
+    },
+    "sega32xna": {
+      "at": "roms/sega32xna",
+      "label": "sega32xna",
+      "read": "roms-listing"
+    },
+    "segacd": {
+      "at": "roms/segacd",
+      "label": "segacd",
+      "read": "roms-listing"
+    },
+    "sfc": {
+      "at": "roms/sfc",
+      "label": "sfc",
+      "read": "roms-listing"
+    },
+    "sg-1000": {
+      "at": "roms/sg-1000",
+      "label": "sg-1000",
+      "read": "roms-listing"
+    },
+    "sgb": {
+      "at": "roms/sgb",
+      "label": "sgb",
+      "read": "roms-listing"
+    },
+    "snes": {
+      "at": "roms/snes",
+      "label": "snes",
+      "read": "roms-listing"
+    },
+    "sneshd": {
+      "at": "roms/sneshd",
+      "label": "sneshd",
+      "read": "roms-listing"
+    },
+    "snesna": {
+      "at": "roms/snesna",
+      "label": "snesna",
+      "read": "roms-listing"
+    },
+    "solarus": {
+      "at": "roms/solarus",
+      "label": "solarus",
+      "read": "roms-listing"
+    },
+    "spectravideo": {
+      "at": "roms/spectravideo",
+      "label": "spectravideo",
+      "read": "roms-listing"
+    },
+    "steam": {
+      "at": "roms/steam",
+      "label": "steam",
+      "read": "roms-listing"
+    },
+    "stratagus": {
+      "at": "roms/stratagus",
+      "label": "stratagus",
+      "read": "roms-listing"
+    },
+    "sufami": {
+      "at": "roms/sufami",
+      "label": "sufami",
+      "read": "roms-listing"
+    },
+    "supergrafx": {
+      "at": "roms/supergrafx",
+      "label": "supergrafx",
+      "read": "roms-listing"
+    },
+    "supervision": {
+      "at": "roms/supervision",
+      "label": "supervision",
+      "read": "roms-listing"
+    },
+    "switch": {
+      "at": "roms/switch",
+      "label": "switch",
+      "read": "roms-listing"
+    },
+    "symbian": {
+      "at": "roms/symbian",
+      "label": "symbian",
+      "read": "roms-listing"
+    },
+    "tanodragon": {
+      "at": "roms/tanodragon",
+      "label": "tanodragon",
+      "read": "roms-listing"
+    },
+    "tg-cd": {
+      "at": "roms/tg-cd",
+      "label": "tg-cd",
+      "read": "roms-listing"
+    },
+    "tg16": {
+      "at": "roms/tg16",
+      "label": "tg16",
+      "read": "roms-listing"
+    },
+    "ti99": {
+      "at": "roms/ti99",
+      "label": "ti99",
+      "read": "roms-listing"
+    },
+    "tic80": {
+      "at": "roms/tic80",
+      "label": "tic80",
+      "read": "roms-listing"
+    },
+    "to8": {
+      "at": "roms/to8",
+      "label": "to8",
+      "read": "roms-listing"
+    },
+    "trs-80": {
+      "at": "roms/trs-80",
+      "label": "trs-80",
+      "read": "roms-listing"
+    },
+    "uzebox": {
+      "at": "roms/uzebox",
+      "label": "uzebox",
+      "read": "roms-listing"
+    },
+    "vectrex": {
+      "at": "roms/vectrex",
+      "label": "vectrex",
+      "read": "roms-listing"
+    },
+    "vic20": {
+      "at": "roms/vic20",
+      "label": "vic20",
+      "read": "roms-listing"
+    },
+    "videopac": {
+      "at": "roms/videopac",
+      "label": "videopac",
+      "read": "roms-listing"
+    },
+    "virtualboy": {
+      "at": "roms/virtualboy",
+      "label": "virtualboy",
+      "read": "roms-listing"
+    },
+    "vsmile": {
+      "at": "roms/vsmile",
+      "label": "vsmile",
+      "read": "roms-listing"
+    },
+    "wasm4": {
+      "at": "roms/wasm4",
+      "label": "wasm4",
+      "read": "roms-listing"
+    },
+    "wii": {
+      "at": "roms/wii",
+      "label": "wii",
+      "read": "roms-listing"
+    },
+    "wiiu": {
+      "at": "roms/wiiu",
+      "label": "wiiu",
+      "read": "roms-listing"
+    },
+    "wonderswan": {
+      "at": "roms/wonderswan",
+      "label": "wonderswan",
+      "read": "roms-listing"
+    },
+    "wonderswancolor": {
+      "at": "roms/wonderswancolor",
+      "label": "wonderswancolor",
+      "read": "roms-listing"
+    },
+    "x1": {
+      "at": "roms/x1",
+      "label": "x1",
+      "read": "roms-listing"
+    },
+    "x68000": {
+      "at": "roms/x68000",
+      "label": "x68000",
+      "read": "roms-listing"
+    },
+    "xbox": {
+      "at": "roms/xbox",
+      "label": "xbox",
+      "read": "roms-listing"
+    },
+    "xbox360": {
+      "at": "roms/xbox360",
+      "label": "xbox360",
+      "read": "roms-listing"
+    },
+    "zmachine": {
+      "at": "roms/zmachine",
+      "label": "zmachine",
+      "read": "roms-listing"
+    },
+    "zx81": {
+      "at": "roms/zx81",
+      "label": "zx81",
+      "read": "roms-listing"
+    },
+    "zxspectrum": {
+      "at": "roms/zxspectrum",
+      "label": "zxspectrum",
+      "read": "roms-listing"
+    }
+  },
+  "roms": "{dst}/Emulation/roms/{dir}",
+  "source": {
+    "commit": "dddb30229adbbd54d5ff7283cfd70e11c4322c26",
+    "host": "github.com",
+    "note": "ref is main, a branch, because main is what EmuDeck installs: its installer (EmuDeck/emudeck-electron src/main/main.ts) clones this repo, checks out the branch src/data/branch.json names, main, and updates by fetching it. The release tags are early-access builds behind main (2.7EA, \"2.7 released for EA\"). Every read but docs is at main's commit. roms-listing: functions/createFolders.sh rsyncs roms/ onto the card wholesale, so its directory names are the dirs a card gets. check-bios: functions/checkBIOS.sh, the BIOS checker, which looks in $biosPath (the card's Emulation/bios) and its dc, citron, yuzu and eden folders. configs: the emulator configs EmuDeck installs (configs/, text files only: its overlays and textures are most of its 72 MB), which point emulators at /run/media/mmcblk0p1/Emulation/bios, the root and no folder under it. emu-scripts: functions/EmuScripts/, each emulator's installer, which makes or links its folders under $biosPath (azahar/keys, eden/keys and firmware, flycast/bios, shadps4/sys_modules, ...), gives MAME a rompath of ${romsPath}/arcade;${biosPath};${biosPath}/mame, and takes Cemu's keys.txt from ${romsPath}/wiiu; comment lines are not read. docs: EmuDeck/emudeck.github.io, the docs site that replaced the GitHub wiki (whose Cheat-Sheet.md says \"THIS WIKI IS NO LONGER MAINTAINED\", so the wiki is not read), read at e24050bb (2025-01-22), its last commit before main's (2026-10-05): the cheat-sheet tables' ROM folder column, and the Emulation/bios and Emulation/roms folders their BIOS column names. Its cdimono is not the ROM dir cdimono1; it is read as written.",
+    "reads": [
+      {
+        "kind": "config",
+        "name": "roms-listing",
+        "rom_reader": "folder_listing",
+        "trees": [
+          "roms/"
+        ]
+      },
+      {
+        "kind": "config",
+        "name": "check-bios",
+        "paths": [
+          "functions/checkBIOS.sh"
+        ],
+        "patterns": [
+          {
+            "dir": "{dst}/Emulation/bios/{1}",
+            "for": "bios",
+            "regex": "\\$\\{?biosPath\\}?/((?:[\\w.-]+/)*[\\w-]+)(?=/|[\"'\\s;,)]|$)"
+          },
+          {
+            "dir": "{dst}/Emulation/bios",
+            "for": "bios",
+            "regex": "\"\\$\\{?biosPath\\}?/\"\\*"
+          }
+        ]
+      },
+      {
+        "exclude": "^(?!.*\\.(?:ini|cfg|toml|bml|json|xml|yml|yaml|conf|txt)$)",
+        "kind": "config",
+        "name": "configs",
+        "patterns": [
+          {
+            "dir": "{dst}/Emulation/bios",
+            "for": "bios",
+            "regex": "/Emulation/bios/?(?=[\"'\\s;,)]|$)"
+          }
+        ],
+        "tree_prefix": "configs/"
+      },
+      {
+        "kind": "code",
+        "name": "emu-scripts",
+        "patterns": [
+          {
+            "dir": "{dst}/Emulation/bios/{1}",
+            "for": "bios",
+            "regex": "^(?!\\s*#).*?\\$\\{?biosPath\\}?/((?:[\\w.-]+/)*[\\w-]+)(?=/|[\"'\\s;,)]|$)"
+          },
+          {
+            "dir": "{dst}/Emulation/roms/{1}",
+            "for": "bios",
+            "regex": "^(?!\\s*#).*?\\$\\{?romsPath\\}?/([\\w-]+);\\$\\{?biosPath\\}?"
+          },
+          {
+            "dir": "{dst}/Emulation/roms/{1}",
+            "for": "bios",
+            "regex": "^(?!\\s*#).*?\\$\\{?romsPath\\}?/([\\w-]+)/keys\\.txt"
+          }
+        ],
+        "tree_prefix": "functions/EmuScripts/",
+        "tree_suffix": ".sh"
+      },
+      {
+        "commit": "e24050bb9e7aeaabd2efb3fc3516b5a54af81b00",
+        "kind": "docs",
+        "name": "docs",
+        "patterns": [
+          {
+            "dir": "{1}",
+            "for": "rom",
+            "regex": "^[^,]+,([a-z0-9][a-z0-9_-]*),"
+          },
+          {
+            "dir": "{dst}/Emulation/bios/{1}",
+            "for": "bios",
+            "regex": "`Emulation/bios/((?:[\\w-]+/)*[\\w-]+)/?`"
+          },
+          {
+            "dir": "{dst}/Emulation/bios",
+            "for": "bios",
+            "regex": "`Emulation/bios/?`"
+          },
+          {
+            "dir": "{dst}/Emulation/roms/{1}",
+            "for": "bios",
+            "regex": "(?:Place `[^`]+`[^`]*?in:?|or) `Emulation/roms/([\\w-]+)/?`"
+          },
+          {
+            "dir": "{dst}/Emulation/roms/{1}",
+            "for": "bios",
+            "regex": "BIOS will be searched[^\\n]*?`Emulation/roms/([\\w-]+)/?`"
+          }
+        ],
+        "ref": "e24050bb9e7aeaabd2efb3fc3516b5a54af81b00",
+        "repo": "EmuDeck/emudeck.github.io",
+        "tree_prefix": "docs/tables/",
+        "tree_suffix": "-cheat-sheet.csv"
+      }
+    ],
+    "ref": "main",
+    "repo": "dragoonDorise/EmuDeck"
+  },
+  "systems": {
+    "arcade_finalburnneo": {
+      "bios_dirs": [
+        "{dst}/Emulation/bios",
+        "{dst}/Emulation/bios/mame",
+        "{dst}/Emulation/roms/arcade"
+      ],
+      "rom_dirs": [
+        "fbneo"
+      ]
+    },
+    "arcade_mame2003plus": {
+      "bios_dirs": [
+        "{dst}/Emulation/roms/arcade",
+        "{dst}/Emulation/bios/mame",
+        "{dst}/Emulation/bios"
+      ],
+      "rom_dirs": [
+        "arcade"
+      ]
+    },
+    "atari_2600": {
+      "rom_dirs": [
+        "atari2600"
+      ]
+    },
+    "atari_5200": {
+      "rom_dirs": [
+        "atari5200"
+      ]
+    },
+    "atari_7800": {
+      "rom_dirs": [
+        "atari7800"
+      ]
+    },
+    "atari_jaguar": {
+      "rom_dirs": [
+        "atarijaguar"
+      ]
+    },
+    "atari_lynx": {
+      "rom_dirs": [
+        "atarilynx"
+      ]
+    },
+    "cbs_colecovision": {
+      "rom_dirs": [
+        "colecovision"
+      ]
+    },
+    "commodore_64": {
+      "rom_dirs": [
+        "c64"
+      ]
+    },
+    "microsoft_xbox": {
+      "rom_dirs": [
+        "xbox"
+      ]
+    },
+    "microsoft_xbox_360": {
+      "rom_dirs": [
+        "xbox360"
+      ]
+    },
+    "nec_supergrafx": {
+      "rom_dirs": [
+        "supergrafx"
+      ]
+    },
+    "nec_turbografx_16": {
+      "rom_dirs": [
+        "tg16"
+      ]
+    },
+    "nec_turbografx_cd": {
+      "rom_dirs": [
+        "tg-cd"
+      ]
+    },
+    "nintendo_3ds": {
+      "bios_dirs": [
+        "{dst}/Emulation/bios/citra/keys",
+        "{dst}/Emulation/bios/azahar/keys"
+      ],
+      "rom_dirs": [
+        "n3ds"
+      ]
+    },
+    "nintendo_64": {
+      "rom_dirs": [
+        "n64"
+      ]
+    },
+    "nintendo_ds": {
+      "rom_dirs": [
+        "nds"
+      ]
+    },
+    "nintendo_famicom_disk_system": {
+      "rom_dirs": [
+        "fds"
+      ]
+    },
+    "nintendo_game_boy": {
+      "rom_dirs": [
+        "gb"
+      ]
+    },
+    "nintendo_game_boy_advance": {
+      "rom_dirs": [
+        "gba"
+      ]
+    },
+    "nintendo_game_boy_color": {
+      "rom_dirs": [
+        "gbc"
+      ]
+    },
+    "nintendo_gamecube": {
+      "bios_dirs": [
+        "$HOME/.var/app/org.DolphinEmu.dolphin-emu/data/dolphin-emu/GC"
+      ],
+      "rom_dirs": [
+        "gc"
+      ]
+    },
+    "nintendo_nes": {
+      "rom_dirs": [
+        "nes"
+      ]
+    },
+    "nintendo_pokemon_mini": {
+      "rom_dirs": [
+        "pokemini"
+      ]
+    },
+    "nintendo_snes": {
+      "rom_dirs": [
+        "snes"
+      ]
+    },
+    "nintendo_super_game_boy": {
+      "rom_dirs": [
+        "sgb"
+      ]
+    },
+    "nintendo_switch": {
+      "bios_dirs": [
+        "{dst}/Emulation/bios/yuzu",
+        "{dst}/Emulation/bios/eden",
+        "{dst}/Emulation/bios/citron",
+        "{dst}/Emulation/bios/suyu",
+        "{dst}/Emulation/bios/ryujinx"
+      ],
+      "rom_dirs": [
+        "switch"
+      ]
+    },
+    "nintendo_virtual_boy": {
+      "rom_dirs": [
+        "virtualboy"
+      ]
+    },
+    "nintendo_wii": {
+      "rom_dirs": [
+        "wii"
+      ]
+    },
+    "nintendo_wiiu": {
+      "bios_dirs": [
+        "{dst}/Emulation/roms/wiiu"
+      ],
+      "rom_dirs": [
+        "wiiu"
+      ]
+    },
+    "pico_8": {
+      "rom_dirs": [
+        "pico8"
+      ]
+    },
+    "sega_32x": {
+      "rom_dirs": [
+        "sega32x"
+      ]
+    },
+    "sega_cd": {
+      "rom_dirs": [
+        "segacd"
+      ]
+    },
+    "sega_dreamcast": {
+      "bios_dirs": [
+        "{dst}/Emulation/bios/dc"
+      ],
+      "rom_dirs": [
+        "dreamcast"
+      ]
+    },
+    "sega_game_gear": {
+      "rom_dirs": [
+        "gamegear"
+      ]
+    },
+    "sega_genesis": {
+      "rom_dirs": [
+        "genesis"
+      ]
+    },
+    "sega_master_system": {
+      "rom_dirs": [
+        "mastersystem"
+      ]
+    },
+    "sega_naomi": {
+      "bios_dirs": [
+        "{dst}/Emulation/bios/dc",
+        "{dst}/Emulation/bios/flycast/bios"
+      ],
+      "rom_dirs": [
+        "naomi"
+      ]
+    },
+    "sega_saturn": {
+      "bios_dirs": [
+        "{dst}/Emulation/bios/kronos",
+        "{dst}/Emulation/bios"
+      ],
+      "rom_dirs": [
+        "saturn"
+      ]
+    },
+    "sega_sg_1000": {
+      "rom_dirs": [
+        "sg-1000"
+      ]
+    },
+    "snk_neo_geo": {
+      "rom_dirs": [
+        "neogeo"
+      ]
+    },
+    "snk_neo_geo_cd": {
+      "bios_dirs": [
+        "{dst}/Emulation/bios",
+        "{dst}/Emulation/bios/neocd",
+        "{dst}/Emulation/roms/neogeocd"
+      ],
+      "rom_dirs": [
+        "neogeocd"
+      ]
+    },
+    "snk_neo_geo_pocket": {
+      "rom_dirs": [
+        "ngp"
+      ]
+    },
+    "snk_neo_geo_pocket_color": {
+      "rom_dirs": [
+        "ngpc"
+      ]
+    },
+    "sony_playstation": {
+      "rom_dirs": [
+        "psx"
+      ]
+    },
+    "sony_playstation_2": {
+      "rom_dirs": [
+        "ps2"
+      ]
+    },
+    "sony_playstation_3": {
+      "rom_dirs": [
+        "ps3"
+      ]
+    },
+    "sony_playstation_portable": {
+      "bios_dirs": [
+        "{dst}/Emulation/bios/PPSSPP",
+        "{dst}/Emulation/bios"
+      ],
+      "rom_dirs": [
+        "psp"
+      ]
+    },
+    "sony_playstation_vita": {
+      "rom_dirs": [
+        "psvita"
+      ]
+    }
+  }
+}

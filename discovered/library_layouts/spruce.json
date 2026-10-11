@@ -1,0 +1,2503 @@
+{
+  "bios_dirs": {
+    "{dst}/BIOS": {
+      "at": "Emu/J2ME/config.json:30",
+      "from": "source",
+      "label": "config",
+      "read": "emu-configs"
+    },
+    "{dst}/BIOS/dc": {
+      "at": "BIOS/dc",
+      "from": "source",
+      "label": "dc",
+      "read": "skeleton"
+    },
+    "{dst}/BIOS/mkxp-z": {
+      "at": "BIOS/mkxp-z",
+      "from": "source",
+      "label": "mkxp-z",
+      "read": "skeleton"
+    },
+    "{dst}/BIOS/nds": {
+      "at": "Emu/NDSI/config.json:9",
+      "from": "source",
+      "label": "config",
+      "read": "emu-configs"
+    },
+    "{dst}/Roms/NEOGEO": {
+      "at": "10.-Adding-BIOS.md:17",
+      "from": "docs",
+      "label": "10.-Adding-BIOS",
+      "quote": "NeoGeo BIOS goes in the `Roms/NEOGEO/` folder",
+      "read": "wiki"
+    }
+  },
+  "default_bios_dir": "{dst}/BIOS",
+  "format": 6,
+  "label": "Spruce",
+  "media": "",
+  "media_source": "",
+  "rom_dirs": {
+    "-CUSTOM-SYSTEM-": {
+      "at": "Emu/-CUSTOM-SYSTEM-/config.json",
+      "label": "Display Name",
+      "read": "emu-configs"
+    },
+    "2600": {
+      "at": "Emu/ATARI/config.json:27",
+      "label": "Atari 2600",
+      "read": "emu-configs"
+    },
+    "32X": {
+      "at": "Emu/THIRTYTWOX/config.json:27",
+      "label": "Sega 32X",
+      "read": "emu-configs"
+    },
+    "32x": {
+      "at": "Emu/THIRTYTWOX/config.json:27",
+      "label": "Sega 32X",
+      "read": "emu-configs"
+    },
+    "7800": {
+      "at": "Emu/SEVENTYEIGHTHUNDRED/config.json:27",
+      "label": "Atari 7800",
+      "read": "emu-configs"
+    },
+    "800": {
+      "at": "Emu/EIGHTHUNDRED/config.json:27",
+      "label": "Atari 800",
+      "read": "emu-configs"
+    },
+    "A2600": {
+      "at": "Emu/ATARI/config.json:27",
+      "label": "Atari 2600",
+      "read": "emu-configs"
+    },
+    "A30PORTS": {
+      "at": "Emu/A30PORTS/config.json",
+      "label": "PORTS",
+      "read": "emu-configs"
+    },
+    "A5200": {
+      "at": "Emu/FIFTYTWOHUNDRED/config.json:27",
+      "label": "Atari 5200",
+      "read": "emu-configs"
+    },
+    "A7800": {
+      "at": "Emu/SEVENTYEIGHTHUNDRED/config.json:27",
+      "label": "Atari 7800",
+      "read": "emu-configs"
+    },
+    "A800": {
+      "at": "Emu/EIGHTHUNDRED/config.json:27",
+      "label": "Atari 800",
+      "read": "emu-configs"
+    },
+    "AGB": {
+      "at": "Emu/GBA/config.json:36",
+      "label": "GBA",
+      "read": "emu-configs"
+    },
+    "AMIGA": {
+      "at": "Emu/AMIGA/config.json",
+      "label": "Amiga",
+      "read": "emu-configs"
+    },
+    "AMSTRAD": {
+      "at": "Emu/CPC/config.json:36",
+      "label": "Amst CPC",
+      "read": "emu-configs"
+    },
+    "AMSTRADCPC": {
+      "at": "Emu/CPC/config.json:36",
+      "label": "Amst CPC",
+      "read": "emu-configs"
+    },
+    "ARCADE": {
+      "at": "Emu/ARCADE/config.json",
+      "label": "Arcade",
+      "read": "emu-configs"
+    },
+    "ARDUBOY": {
+      "at": "Emu/ARDUBOY/config.json",
+      "label": "Arduboy",
+      "read": "emu-configs"
+    },
+    "ATARI": {
+      "at": "Emu/ATARI/config.json",
+      "label": "Atari 2600",
+      "read": "emu-configs"
+    },
+    "ATARI2600": {
+      "at": "Emu/ATARI/config.json:27",
+      "label": "Atari 2600",
+      "read": "emu-configs"
+    },
+    "ATARI5200": {
+      "at": "Emu/FIFTYTWOHUNDRED/config.json:27",
+      "label": "Atari 5200",
+      "read": "emu-configs"
+    },
+    "ATARI7800": {
+      "at": "Emu/SEVENTYEIGHTHUNDRED/config.json:27",
+      "label": "Atari 7800",
+      "read": "emu-configs"
+    },
+    "ATARI800": {
+      "at": "Emu/EIGHTHUNDRED/config.json:27",
+      "label": "Atari 800",
+      "read": "emu-configs"
+    },
+    "ATARILYNX": {
+      "at": "Emu/LYNX/config.json:36",
+      "label": "Atari Lynx",
+      "read": "emu-configs"
+    },
+    "ATARIST": {
+      "at": "Emu/ATARIST/config.json",
+      "label": "Atari ST",
+      "read": "emu-configs"
+    },
+    "ATOMISWAVE": {
+      "at": "Emu/ATOMISWAVE/config.json",
+      "label": "Atomiswave",
+      "read": "emu-configs"
+    },
+    "Amiga": {
+      "at": "Emu/AMIGA/config.json:68",
+      "label": "Amiga",
+      "read": "emu-configs"
+    },
+    "Arcade": {
+      "at": "Emu/ARCADE/config.json:90",
+      "label": "Arcade",
+      "read": "emu-configs"
+    },
+    "Arduboy": {
+      "at": "Emu/ARDUBOY/config.json:38",
+      "label": "Arduboy",
+      "read": "emu-configs"
+    },
+    "Atari Jaguar": {
+      "at": "Emu/JAGUAR/config.json:71",
+      "label": "Atari Jaguar",
+      "read": "emu-configs"
+    },
+    "Atari ST": {
+      "at": "Emu/ATARIST/config.json:27",
+      "label": "Atari ST",
+      "read": "emu-configs"
+    },
+    "Atari2600": {
+      "at": "Emu/ATARI/config.json:27",
+      "label": "Atari 2600",
+      "read": "emu-configs"
+    },
+    "BSX": {
+      "at": "Emu/SATELLAVIEW/config.json:27",
+      "label": "Satella",
+      "read": "emu-configs"
+    },
+    "C64": {
+      "at": "Emu/COMMODORE/config.json:27",
+      "label": "C64",
+      "read": "emu-configs"
+    },
+    "CGB": {
+      "at": "Emu/GBC/config.json:37",
+      "label": "GBC",
+      "read": "emu-configs"
+    },
+    "CHAI": {
+      "at": "Emu/CHAI/config.json",
+      "label": "ChaiLove",
+      "read": "emu-configs"
+    },
+    "CHANNELF": {
+      "at": "Emu/FAIRCHILD/config.json:27",
+      "label": "ChannelF",
+      "read": "emu-configs"
+    },
+    "CHF": {
+      "at": "Emu/FAIRCHILD/config.json:27",
+      "label": "ChannelF",
+      "read": "emu-configs"
+    },
+    "COCO": {
+      "at": "Emu/COCO/config.json",
+      "label": "COCO",
+      "read": "emu-configs"
+    },
+    "COLECO": {
+      "at": "Emu/COLECO/config.json",
+      "label": "ColecoVis",
+      "read": "emu-configs"
+    },
+    "COLECOVISION": {
+      "at": "Emu/COLECO/config.json:36",
+      "label": "ColecoVis",
+      "read": "emu-configs"
+    },
+    "COMMODORE": {
+      "at": "Emu/COMMODORE/config.json",
+      "label": "C64",
+      "read": "emu-configs"
+    },
+    "COMMODORE64": {
+      "at": "Emu/COMMODORE/config.json:27",
+      "label": "C64",
+      "read": "emu-configs"
+    },
+    "COUGARBOY": {
+      "at": "Emu/MEGADUCK/config.json:27",
+      "label": "Mega Duck",
+      "read": "emu-configs"
+    },
+    "CPC": {
+      "at": "Emu/CPC/config.json",
+      "label": "Amst CPC",
+      "read": "emu-configs"
+    },
+    "CPS1": {
+      "at": "Emu/CPS1/config.json",
+      "label": "CPS1",
+      "read": "emu-configs"
+    },
+    "CPS2": {
+      "at": "Emu/CPS2/config.json",
+      "label": "CPS2",
+      "read": "emu-configs"
+    },
+    "CPS3": {
+      "at": "Emu/CPS3/config.json",
+      "label": "CPS3",
+      "read": "emu-configs"
+    },
+    "CV": {
+      "at": "Emu/COLECO/config.json:36",
+      "label": "ColecoVis",
+      "read": "emu-configs"
+    },
+    "Chai Love": {
+      "at": "Emu/CHAI/config.json:27",
+      "label": "ChaiLove",
+      "read": "emu-configs"
+    },
+    "Coleco Vision": {
+      "at": "Emu/COLECO/config.json:36",
+      "label": "ColecoVis",
+      "read": "emu-configs"
+    },
+    "Commodore64": {
+      "at": "Emu/COMMODORE/config.json:27",
+      "label": "C64",
+      "read": "emu-configs"
+    },
+    "DC": {
+      "at": "Emu/DC/config.json",
+      "label": "DC",
+      "read": "emu-configs"
+    },
+    "DISKSYSTEM": {
+      "at": "Emu/FDS/config.json:36",
+      "label": "FDS",
+      "read": "emu-configs"
+    },
+    "DMG": {
+      "at": "Emu/GB/config.json:37",
+      "label": "GB",
+      "read": "emu-configs"
+    },
+    "DOOM": {
+      "at": "Emu/DOOM/config.json",
+      "label": "DOOM",
+      "read": "emu-configs"
+    },
+    "DOS": {
+      "at": "Emu/DOS/config.json",
+      "label": "MS-DOS",
+      "read": "emu-configs"
+    },
+    "DREAMCAST": {
+      "at": "Emu/DC/config.json:112",
+      "label": "DC",
+      "read": "emu-configs"
+    },
+    "DS": {
+      "at": "Emu/NDS/config.json:126",
+      "label": "NDS",
+      "read": "emu-configs"
+    },
+    "DSI": {
+      "at": "Emu/NDSI/config.json:76",
+      "label": "DSi",
+      "read": "emu-configs"
+    },
+    "DSi": {
+      "at": "Emu/NDSI/config.json:75",
+      "label": "DSi",
+      "read": "emu-configs"
+    },
+    "Dreamcast": {
+      "at": "Emu/DC/config.json:114",
+      "label": "DC",
+      "read": "emu-configs"
+    },
+    "EASYRPG": {
+      "at": "Emu/EASYRPG/config.json",
+      "label": "EasyRPG",
+      "read": "emu-configs"
+    },
+    "ECWOLF": {
+      "at": "Emu/WOLF/config.json:27",
+      "label": "Wolf3D",
+      "read": "emu-configs"
+    },
+    "EIGHTHUNDRED": {
+      "at": "Emu/EIGHTHUNDRED/config.json",
+      "label": "Atari 800",
+      "read": "emu-configs"
+    },
+    "FAIRCHILD": {
+      "at": "Emu/FAIRCHILD/config.json",
+      "label": "ChannelF",
+      "read": "emu-configs"
+    },
+    "FAKE08": {
+      "at": "Emu/FAKE08/config.json",
+      "label": "Fake08",
+      "read": "emu-configs"
+    },
+    "FAMICOM": {
+      "at": "Emu/FC/config.json:37",
+      "label": "NES",
+      "read": "emu-configs"
+    },
+    "FBNEO": {
+      "at": "Emu/FBNEO/config.json",
+      "label": "FBNEO",
+      "read": "emu-configs"
+    },
+    "FC": {
+      "at": "Emu/FC/config.json",
+      "label": "NES",
+      "read": "emu-configs"
+    },
+    "FDS": {
+      "at": "Emu/FDS/config.json",
+      "label": "FDS",
+      "read": "emu-configs"
+    },
+    "FIFTYTWOHUNDRED": {
+      "at": "Emu/FIFTYTWOHUNDRED/config.json",
+      "label": "Atari 5200",
+      "read": "emu-configs"
+    },
+    "FINALBURNNEO": {
+      "at": "Emu/FBNEO/config.json:32",
+      "label": "FBNEO",
+      "read": "emu-configs"
+    },
+    "Fat Plumber Shit": {
+      "at": "Emu/FC/config.json:37",
+      "label": "NES",
+      "read": "emu-configs"
+    },
+    "GAMEANDWATCH": {
+      "at": "Emu/GW/config.json:27",
+      "label": "G&W",
+      "read": "emu-configs"
+    },
+    "GAMEBOY": {
+      "at": "Emu/GB/config.json:37",
+      "label": "GB",
+      "read": "emu-configs"
+    },
+    "GAMEBOYADVANCE": {
+      "at": "Emu/GBA/config.json:36",
+      "label": "GBA",
+      "read": "emu-configs"
+    },
+    "GAMEBOYCOLOR": {
+      "at": "Emu/GBC/config.json:37",
+      "label": "GBC",
+      "read": "emu-configs"
+    },
+    "GAMEGEAR": {
+      "at": "Emu/GG/config.json:37",
+      "label": "Game Gear",
+      "read": "emu-configs"
+    },
+    "GAMETANK": {
+      "at": "Emu/GAMETANK/config.json",
+      "label": "Game Tank",
+      "read": "emu-configs"
+    },
+    "GB": {
+      "at": "Emu/GB/config.json",
+      "label": "GB",
+      "read": "emu-configs"
+    },
+    "GBA": {
+      "at": "Emu/GBA/config.json",
+      "label": "GBA",
+      "read": "emu-configs"
+    },
+    "GBC": {
+      "at": "Emu/GBC/config.json",
+      "label": "GBC",
+      "read": "emu-configs"
+    },
+    "GENESIS": {
+      "at": "Emu/MD/config.json:36",
+      "label": "Genesis",
+      "read": "emu-configs"
+    },
+    "GG": {
+      "at": "Emu/GG/config.json",
+      "label": "Game Gear",
+      "read": "emu-configs"
+    },
+    "GW": {
+      "at": "Emu/GW/config.json",
+      "label": "G&W",
+      "read": "emu-configs"
+    },
+    "INTELLIVISION": {
+      "at": "Emu/INTELLIVISION/config.json",
+      "label": "Intellivis.",
+      "read": "emu-configs"
+    },
+    "ITV": {
+      "at": "Emu/INTELLIVISION/config.json:27",
+      "label": "Intellivis.",
+      "read": "emu-configs"
+    },
+    "J2ME": {
+      "at": "Emu/J2ME/config.json",
+      "label": "J2ME",
+      "read": "emu-configs"
+    },
+    "JAG": {
+      "at": "Emu/JAGUAR/config.json:73",
+      "label": "Atari Jaguar",
+      "read": "emu-configs"
+    },
+    "JAGUAR": {
+      "at": "Emu/JAGUAR/config.json",
+      "label": "Atari Jaguar",
+      "read": "emu-configs"
+    },
+    "JAVA": {
+      "at": "Emu/J2ME/config.json:54",
+      "label": "J2ME",
+      "read": "emu-configs"
+    },
+    "LYNX": {
+      "at": "Emu/LYNX/config.json",
+      "label": "Atari Lynx",
+      "read": "emu-configs"
+    },
+    "MAME": {
+      "at": "Emu/MAME2003PLUS/config.json:27",
+      "label": "MAME 03+",
+      "read": "emu-configs"
+    },
+    "MAME2003PLUS": {
+      "at": "Emu/MAME2003PLUS/config.json",
+      "label": "MAME 03+",
+      "read": "emu-configs"
+    },
+    "MASTERSYSTEM": {
+      "at": "Emu/MS/config.json:37",
+      "label": "Sega MS",
+      "read": "emu-configs"
+    },
+    "MD": {
+      "at": "Emu/MD/config.json",
+      "label": "Genesis",
+      "read": "emu-configs"
+    },
+    "MDCD": {
+      "at": "Emu/SEGACD/config.json:41",
+      "label": "Sega CD",
+      "read": "emu-configs"
+    },
+    "MEDIA": {
+      "at": "Emu/MEDIA/config.json",
+      "label": "Media",
+      "read": "emu-configs"
+    },
+    "MEGACD": {
+      "at": "Emu/SEGACD/config.json:41",
+      "label": "Sega CD",
+      "read": "emu-configs"
+    },
+    "MEGADRIVE": {
+      "at": "Emu/MD/config.json:36",
+      "label": "Genesis",
+      "read": "emu-configs"
+    },
+    "MEGADUCK": {
+      "at": "Emu/MEGADUCK/config.json",
+      "label": "Mega Duck",
+      "read": "emu-configs"
+    },
+    "MKXP-Z": {
+      "at": "Emu/MKXP-Z/config.json",
+      "label": "MKXP",
+      "read": "emu-configs"
+    },
+    "MS": {
+      "at": "Emu/MS/config.json",
+      "label": "Sega MS",
+      "read": "emu-configs"
+    },
+    "MSU": {
+      "at": "Emu/MSU1/config.json:27",
+      "label": "MSU1",
+      "read": "emu-configs"
+    },
+    "MSU1": {
+      "at": "Emu/MSU1/config.json",
+      "label": "MSU1",
+      "read": "emu-configs"
+    },
+    "MSUMD": {
+      "at": "Emu/MSUMD/config.json",
+      "label": "MSUMD",
+      "read": "emu-configs"
+    },
+    "MSX": {
+      "at": "Emu/MSX/config.json",
+      "label": "MSX",
+      "read": "emu-configs"
+    },
+    "MSX1": {
+      "at": "Emu/MSX/config.json:36",
+      "label": "MSX",
+      "read": "emu-configs"
+    },
+    "MSX2": {
+      "at": "Emu/MSX/config.json:36",
+      "label": "MSX",
+      "read": "emu-configs"
+    },
+    "MUSIC": {
+      "at": "Emu/MEDIA/config.json:80",
+      "label": "Media",
+      "read": "emu-configs"
+    },
+    "N64": {
+      "at": "Emu/N64/config.json",
+      "label": "N64",
+      "read": "emu-configs"
+    },
+    "NAOMI": {
+      "at": "Emu/NAOMI/config.json",
+      "label": "Naomi",
+      "read": "emu-configs"
+    },
+    "NDS": {
+      "at": "Emu/NDS/config.json",
+      "label": "NDS",
+      "read": "emu-configs"
+    },
+    "NDSI": {
+      "at": "Emu/NDSI/config.json",
+      "label": "DSi",
+      "read": "emu-configs"
+    },
+    "NECPC98": {
+      "at": "Emu/PC98/config.json:27",
+      "label": "PC 98",
+      "read": "emu-configs"
+    },
+    "NECSGFX": {
+      "at": "Emu/SGFX/config.json:27",
+      "label": "SuperGfx",
+      "read": "emu-configs"
+    },
+    "NEOCD": {
+      "at": "Emu/NEOCD/config.json",
+      "label": "Neo CD",
+      "read": "emu-configs"
+    },
+    "NEOGEO": {
+      "at": "Emu/NEOGEO/config.json",
+      "label": "NeoGeo",
+      "read": "emu-configs"
+    },
+    "NEOGEOCD": {
+      "at": "Emu/NEOCD/config.json:32",
+      "label": "Neo CD",
+      "read": "emu-configs"
+    },
+    "NEOGEOPOCKET": {
+      "at": "Emu/NGP/config.json:36",
+      "label": "NGP",
+      "read": "emu-configs"
+    },
+    "NEOGEOPOCKETCOLOR": {
+      "at": "Emu/NGPC/config.json:36",
+      "label": "NGPC",
+      "read": "emu-configs"
+    },
+    "NES": {
+      "at": "Emu/FC/config.json:37",
+      "label": "NES",
+      "read": "emu-configs"
+    },
+    "NG": {
+      "at": "Emu/NEOGEO/config.json:58",
+      "label": "NeoGeo",
+      "read": "emu-configs"
+    },
+    "NGP": {
+      "at": "Emu/NGP/config.json",
+      "label": "NGP",
+      "read": "emu-configs"
+    },
+    "NGPC": {
+      "at": "Emu/NGPC/config.json",
+      "label": "NGPC",
+      "read": "emu-configs"
+    },
+    "NINTENDO64": {
+      "at": "Emu/N64/config.json:123",
+      "label": "N64",
+      "read": "emu-configs"
+    },
+    "NINTENDODS": {
+      "at": "Emu/NDS/config.json:129",
+      "label": "NDS",
+      "read": "emu-configs"
+    },
+    "NINTENDODSI": {
+      "at": "Emu/NDSI/config.json:79",
+      "label": "DSi",
+      "read": "emu-configs"
+    },
+    "NeoGeo": {
+      "at": "Emu/NEOGEO/config.json:60",
+      "label": "NeoGeo",
+      "read": "emu-configs"
+    },
+    "ODYSSEY": {
+      "at": "Emu/ODYSSEY/config.json",
+      "label": "Odyssey2",
+      "read": "emu-configs"
+    },
+    "ODYSSEY2": {
+      "at": "Emu/ODYSSEY/config.json:27",
+      "label": "Odyssey2",
+      "read": "emu-configs"
+    },
+    "OPENBOR": {
+      "at": "Emu/OPENBOR/config.json",
+      "label": "OpenBOR",
+      "read": "emu-configs"
+    },
+    "OpenBOR": {
+      "at": "Emu/OPENBOR/config.json:27",
+      "label": "OpenBOR",
+      "read": "emu-configs"
+    },
+    "PC98": {
+      "at": "Emu/PC98/config.json",
+      "label": "PC 98",
+      "read": "emu-configs"
+    },
+    "PCE": {
+      "at": "Emu/PCE/config.json",
+      "label": "TG-16",
+      "read": "emu-configs"
+    },
+    "PCECD": {
+      "at": "Emu/PCECD/config.json",
+      "label": "TG-CD",
+      "read": "emu-configs"
+    },
+    "PCENGINE": {
+      "at": "Emu/PCE/config.json:27",
+      "label": "TG-16",
+      "read": "emu-configs"
+    },
+    "PCENGINECD": {
+      "at": "Emu/PCECD/config.json:32",
+      "label": "TG-CD",
+      "read": "emu-configs"
+    },
+    "PICO-8": {
+      "at": "Emu/PICO8/config.json:77",
+      "label": "Pico-8",
+      "read": "emu-configs"
+    },
+    "PICO8": {
+      "at": "Emu/PICO8/config.json",
+      "label": "Pico-8",
+      "read": "emu-configs"
+    },
+    "PLAYSTATION": {
+      "at": "Emu/PS/config.json:104",
+      "label": "PSX",
+      "read": "emu-configs"
+    },
+    "PLAYSTATIONPORTABLE": {
+      "at": "Emu/PSP/config.json:43",
+      "label": "PSP",
+      "read": "emu-configs"
+    },
+    "POKE": {
+      "at": "Emu/POKE/config.json",
+      "label": "Pokemini",
+      "read": "emu-configs"
+    },
+    "POKEMINI": {
+      "at": "Emu/POKE/config.json:27",
+      "label": "Pokemini",
+      "read": "emu-configs"
+    },
+    "POKEMONMINI": {
+      "at": "Emu/POKE/config.json:27",
+      "label": "Pokemini",
+      "read": "emu-configs"
+    },
+    "PORTS": {
+      "at": "Emu/PORTS/config.json",
+      "label": "PORTS",
+      "read": "emu-configs"
+    },
+    "PPSSPP": {
+      "at": "Emu/PSP/config.json:41",
+      "label": "PSP",
+      "read": "emu-configs"
+    },
+    "PRBOOM": {
+      "at": "Emu/DOOM/config.json:27",
+      "label": "DOOM",
+      "read": "emu-configs"
+    },
+    "PS": {
+      "at": "Emu/PS/config.json",
+      "label": "PSX",
+      "read": "emu-configs"
+    },
+    "PSONE": {
+      "at": "Emu/PS/config.json:103",
+      "label": "PSX",
+      "read": "emu-configs"
+    },
+    "PSP": {
+      "at": "Emu/PSP/config.json",
+      "label": "PSP",
+      "read": "emu-configs"
+    },
+    "PSX": {
+      "at": "Emu/PS/config.json:102",
+      "label": "PSX",
+      "read": "emu-configs"
+    },
+    "QUAKE": {
+      "at": "Emu/QUAKE/config.json",
+      "label": "Quake",
+      "read": "emu-configs"
+    },
+    "RETRO8": {
+      "at": "Emu/FAKE08/config.json:27",
+      "label": "Fake08",
+      "read": "emu-configs"
+    },
+    "RPGMAKER": {
+      "at": "Emu/MKXP-Z/config.json:27",
+      "label": "MKXP",
+      "read": "emu-configs"
+    },
+    "SATELLA": {
+      "at": "Emu/SATELLAVIEW/config.json:27",
+      "label": "Satella",
+      "read": "emu-configs"
+    },
+    "SATELLAVIEW": {
+      "at": "Emu/SATELLAVIEW/config.json",
+      "label": "Satella",
+      "read": "emu-configs"
+    },
+    "SATURN": {
+      "at": "Emu/SATURN/config.json",
+      "label": "Saturn",
+      "read": "emu-configs"
+    },
+    "SCUMMVM": {
+      "at": "Emu/SCUMMVM/config.json",
+      "label": "ScummVM",
+      "read": "emu-configs"
+    },
+    "SEGA32X": {
+      "at": "Emu/THIRTYTWOX/config.json:27",
+      "label": "Sega 32X",
+      "read": "emu-configs"
+    },
+    "SEGACD": {
+      "at": "Emu/SEGACD/config.json",
+      "label": "Sega CD",
+      "read": "emu-configs"
+    },
+    "SEGASATURN": {
+      "at": "Emu/SATURN/config.json:113",
+      "label": "Saturn",
+      "read": "emu-configs"
+    },
+    "SEGASG1000": {
+      "at": "Emu/SEGASGONE/config.json:37",
+      "label": "SG-1000",
+      "read": "emu-configs"
+    },
+    "SEGASGONE": {
+      "at": "Emu/SEGASGONE/config.json",
+      "label": "SG-1000",
+      "read": "emu-configs"
+    },
+    "SEVENTYEIGHTHUNDRED": {
+      "at": "Emu/SEVENTYEIGHTHUNDRED/config.json",
+      "label": "Atari 7800",
+      "read": "emu-configs"
+    },
+    "SFC": {
+      "at": "Emu/SFC/config.json",
+      "label": "SNES",
+      "read": "emu-configs"
+    },
+    "SG1000": {
+      "at": "Emu/SEGASGONE/config.json:37",
+      "label": "SG-1000",
+      "read": "emu-configs"
+    },
+    "SG1K": {
+      "at": "Emu/SEGASGONE/config.json:37",
+      "label": "SG-1000",
+      "read": "emu-configs"
+    },
+    "SGB": {
+      "at": "Emu/SGB/config.json",
+      "label": "SGB",
+      "read": "emu-configs"
+    },
+    "SGFX": {
+      "at": "Emu/SGFX/config.json",
+      "label": "SuperGfx",
+      "read": "emu-configs"
+    },
+    "SGONETHOUSAND": {
+      "at": "Emu/SEGASGONE/config.json:37",
+      "label": "SG-1000",
+      "read": "emu-configs"
+    },
+    "SGX": {
+      "at": "Emu/SGFX/config.json:27",
+      "label": "SuperGfx",
+      "read": "emu-configs"
+    },
+    "SHARPX6800": {
+      "at": "Emu/X68000/config.json:27",
+      "label": "X68000",
+      "read": "emu-configs"
+    },
+    "SHARPX68K": {
+      "at": "Emu/X68000/config.json:27",
+      "label": "X68000",
+      "read": "emu-configs"
+    },
+    "SMS": {
+      "at": "Emu/MS/config.json:37",
+      "label": "Sega MS",
+      "read": "emu-configs"
+    },
+    "SNES": {
+      "at": "Emu/SFC/config.json:62",
+      "label": "SNES",
+      "read": "emu-configs"
+    },
+    "SPEC": {
+      "at": "Emu/ZXS/config.json:27",
+      "label": "ZXS",
+      "read": "emu-configs"
+    },
+    "SPECTRUM": {
+      "at": "Emu/ZXS/config.json:27",
+      "label": "ZXS",
+      "read": "emu-configs"
+    },
+    "SS": {
+      "at": "Emu/SATURN/config.json:115",
+      "label": "Saturn",
+      "read": "emu-configs"
+    },
+    "SUFAMI": {
+      "at": "Emu/SUFAMI/config.json",
+      "label": "Sufami",
+      "read": "emu-configs"
+    },
+    "SUFAMITURBO": {
+      "at": "Emu/SUFAMI/config.json:27",
+      "label": "Sufami",
+      "read": "emu-configs"
+    },
+    "SUPERFAMICOM": {
+      "at": "Emu/SFC/config.json:66",
+      "label": "SNES",
+      "read": "emu-configs"
+    },
+    "SUPERGAMEBOY": {
+      "at": "Emu/SGB/config.json:27",
+      "label": "SGB",
+      "read": "emu-configs"
+    },
+    "SUPERGRAFX": {
+      "at": "Emu/SGFX/config.json:27",
+      "label": "SuperGfx",
+      "read": "emu-configs"
+    },
+    "SUPERNES": {
+      "at": "Emu/SFC/config.json:65",
+      "label": "SNES",
+      "read": "emu-configs"
+    },
+    "SUPERVISION": {
+      "at": "Emu/SUPERVISION/config.json",
+      "label": "Supervision",
+      "read": "emu-configs"
+    },
+    "Sega Dreamcast": {
+      "at": "Emu/DC/config.json:113",
+      "label": "DC",
+      "read": "emu-configs"
+    },
+    "TGCD": {
+      "at": "Emu/PCECD/config.json:32",
+      "label": "TG-CD",
+      "read": "emu-configs"
+    },
+    "THIRTYTWOX": {
+      "at": "Emu/THIRTYTWOX/config.json",
+      "label": "Sega 32X",
+      "read": "emu-configs"
+    },
+    "TIC": {
+      "at": "Emu/TIC/config.json",
+      "label": "TIC-80",
+      "read": "emu-configs"
+    },
+    "TIC-80": {
+      "at": "Emu/TIC/config.json:27",
+      "label": "TIC-80",
+      "read": "emu-configs"
+    },
+    "TIC80": {
+      "at": "Emu/TIC/config.json:27",
+      "label": "TIC-80",
+      "read": "emu-configs"
+    },
+    "TURBOCD": {
+      "at": "Emu/PCECD/config.json:32",
+      "label": "TG-CD",
+      "read": "emu-configs"
+    },
+    "TURBOGRAFX": {
+      "at": "Emu/PCE/config.json:27",
+      "label": "TG-16",
+      "read": "emu-configs"
+    },
+    "TURBOGRAFX16": {
+      "at": "Emu/PCE/config.json:27",
+      "label": "TG-16",
+      "read": "emu-configs"
+    },
+    "TURBOGRAFXCD": {
+      "at": "Emu/PCECD/config.json:32",
+      "label": "TG-CD",
+      "read": "emu-configs"
+    },
+    "TWENTYSIXHUNDRED": {
+      "at": "Emu/ATARI/config.json:27",
+      "label": "Atari 2600",
+      "read": "emu-configs"
+    },
+    "TYRQUAKE": {
+      "at": "Emu/QUAKE/config.json:27",
+      "label": "Quake",
+      "read": "emu-configs"
+    },
+    "VB": {
+      "at": "Emu/VB/config.json",
+      "label": "VirtualBoy",
+      "read": "emu-configs"
+    },
+    "VEC": {
+      "at": "Emu/VECTREX/config.json:27",
+      "label": "Vectrex",
+      "read": "emu-configs"
+    },
+    "VECTREX": {
+      "at": "Emu/VECTREX/config.json",
+      "label": "Vectrex",
+      "read": "emu-configs"
+    },
+    "VIC20": {
+      "at": "Emu/VIC20/config.json",
+      "label": "VIC-20",
+      "read": "emu-configs"
+    },
+    "VIDEOPAC": {
+      "at": "Emu/VIDEOPAC/config.json",
+      "label": "VideoPac",
+      "read": "emu-configs"
+    },
+    "VIDEOS": {
+      "at": "Emu/MEDIA/config.json:79",
+      "label": "Media",
+      "read": "emu-configs"
+    },
+    "VIRTUALBOY": {
+      "at": "Emu/VB/config.json:27",
+      "label": "VirtualBoy",
+      "read": "emu-configs"
+    },
+    "WATARA": {
+      "at": "Emu/SUPERVISION/config.json:27",
+      "label": "Supervision",
+      "read": "emu-configs"
+    },
+    "WOLF": {
+      "at": "Emu/WOLF/config.json",
+      "label": "Wolf3D",
+      "read": "emu-configs"
+    },
+    "WOLF3D": {
+      "at": "Emu/WOLF/config.json:27",
+      "label": "Wolf3D",
+      "read": "emu-configs"
+    },
+    "WOLFENSTEIN": {
+      "at": "Emu/WOLF/config.json:27",
+      "label": "Wolf3D",
+      "read": "emu-configs"
+    },
+    "WOLFENSTEIN3D": {
+      "at": "Emu/WOLF/config.json:27",
+      "label": "Wolf3D",
+      "read": "emu-configs"
+    },
+    "WONDERSWAN": {
+      "at": "Emu/WS/config.json:27",
+      "label": "WndrSwan",
+      "read": "emu-configs"
+    },
+    "WONDERSWANC": {
+      "at": "Emu/WSC/config.json:27",
+      "label": "WndrSwnC",
+      "read": "emu-configs"
+    },
+    "WONDERSWANCOLOR": {
+      "at": "Emu/WSC/config.json:27",
+      "label": "WndrSwnC",
+      "read": "emu-configs"
+    },
+    "WS": {
+      "at": "Emu/WS/config.json",
+      "label": "WndrSwan",
+      "read": "emu-configs"
+    },
+    "WSC": {
+      "at": "Emu/WSC/config.json",
+      "label": "WndrSwnC",
+      "read": "emu-configs"
+    },
+    "X68000": {
+      "at": "Emu/X68000/config.json",
+      "label": "X68000",
+      "read": "emu-configs"
+    },
+    "X68K": {
+      "at": "Emu/X68000/config.json:27",
+      "label": "X68000",
+      "read": "emu-configs"
+    },
+    "XROAR": {
+      "at": "Emu/COCO/config.json:40",
+      "label": "COCO",
+      "read": "emu-configs"
+    },
+    "ZXS": {
+      "at": "Emu/ZXS/config.json",
+      "label": "ZXS",
+      "read": "emu-configs"
+    },
+    "ZXSPECTRUM": {
+      "at": "Emu/ZXS/config.json:27",
+      "label": "ZXS",
+      "read": "emu-configs"
+    },
+    "a2600": {
+      "at": "Emu/ATARI/config.json:27",
+      "label": "Atari 2600",
+      "read": "emu-configs"
+    },
+    "a30": {
+      "at": "Emu/A30PORTS/config.json:31",
+      "label": "PORTS",
+      "read": "emu-configs"
+    },
+    "a30ports": {
+      "at": "Emu/A30PORTS/config.json:31",
+      "label": "PORTS",
+      "read": "emu-configs"
+    },
+    "a5200": {
+      "at": "Emu/FIFTYTWOHUNDRED/config.json:27",
+      "label": "Atari 5200",
+      "read": "emu-configs"
+    },
+    "a7800": {
+      "at": "Emu/SEVENTYEIGHTHUNDRED/config.json:27",
+      "label": "Atari 7800",
+      "read": "emu-configs"
+    },
+    "a800": {
+      "at": "Emu/EIGHTHUNDRED/config.json:27",
+      "label": "Atari 800",
+      "read": "emu-configs"
+    },
+    "agb": {
+      "at": "Emu/GBA/config.json:36",
+      "label": "GBA",
+      "read": "emu-configs"
+    },
+    "amiga": {
+      "at": "Emu/AMIGA/config.json:66",
+      "label": "Amiga",
+      "read": "emu-configs"
+    },
+    "amiga1200": {
+      "at": "Emu/AMIGA/config.json:69",
+      "label": "Amiga",
+      "read": "emu-configs"
+    },
+    "amiga500": {
+      "at": "Emu/AMIGA/config.json:67",
+      "label": "Amiga",
+      "read": "emu-configs"
+    },
+    "amstrad": {
+      "at": "Emu/CPC/config.json:36",
+      "label": "Amst CPC",
+      "read": "emu-configs"
+    },
+    "amstradcpc": {
+      "at": "Emu/CPC/config.json:36",
+      "label": "Amst CPC",
+      "read": "emu-configs"
+    },
+    "arcade": {
+      "at": "Emu/ARCADE/config.json:89",
+      "label": "Arcade",
+      "read": "emu-configs"
+    },
+    "arduboy": {
+      "at": "Emu/ARDUBOY/config.json:37",
+      "label": "Arduboy",
+      "read": "emu-configs"
+    },
+    "atari": {
+      "at": "Emu/ATARI/config.json:27",
+      "label": "Atari 2600",
+      "read": "emu-configs"
+    },
+    "atari2600": {
+      "at": "Emu/ATARI/config.json:27",
+      "label": "Atari 2600",
+      "read": "emu-configs"
+    },
+    "atari5200": {
+      "at": "Emu/FIFTYTWOHUNDRED/config.json:27",
+      "label": "Atari 5200",
+      "read": "emu-configs"
+    },
+    "atari7800": {
+      "at": "Emu/SEVENTYEIGHTHUNDRED/config.json:27",
+      "label": "Atari 7800",
+      "read": "emu-configs"
+    },
+    "atari800": {
+      "at": "Emu/EIGHTHUNDRED/config.json:27",
+      "label": "Atari 800",
+      "read": "emu-configs"
+    },
+    "atarilynx": {
+      "at": "Emu/LYNX/config.json:36",
+      "label": "Atari Lynx",
+      "read": "emu-configs"
+    },
+    "atarist": {
+      "at": "Emu/ATARIST/config.json:27",
+      "label": "Atari ST",
+      "read": "emu-configs"
+    },
+    "atomiswave": {
+      "at": "Emu/ATOMISWAVE/config.json:90",
+      "label": "Atomiswave",
+      "read": "emu-configs"
+    },
+    "bsx": {
+      "at": "Emu/SATELLAVIEW/config.json:27",
+      "label": "Satella",
+      "read": "emu-configs"
+    },
+    "c64": {
+      "at": "Emu/COMMODORE/config.json:27",
+      "label": "C64",
+      "read": "emu-configs"
+    },
+    "capcomcps1": {
+      "at": "Emu/CPS1/config.json:36",
+      "label": "CPS1",
+      "read": "emu-configs"
+    },
+    "capcomcps2": {
+      "at": "Emu/CPS2/config.json:36",
+      "label": "CPS2",
+      "read": "emu-configs"
+    },
+    "capcomcps3": {
+      "at": "Emu/CPS3/config.json:36",
+      "label": "CPS3",
+      "read": "emu-configs"
+    },
+    "cgb": {
+      "at": "Emu/GBC/config.json:37",
+      "label": "GBC",
+      "read": "emu-configs"
+    },
+    "chai": {
+      "at": "Emu/CHAI/config.json:27",
+      "label": "ChaiLove",
+      "read": "emu-configs"
+    },
+    "chailove": {
+      "at": "Emu/CHAI/config.json:27",
+      "label": "ChaiLove",
+      "read": "emu-configs"
+    },
+    "channelf": {
+      "at": "Emu/FAIRCHILD/config.json:27",
+      "label": "ChannelF",
+      "read": "emu-configs"
+    },
+    "chf": {
+      "at": "Emu/FAIRCHILD/config.json:27",
+      "label": "ChannelF",
+      "read": "emu-configs"
+    },
+    "coco": {
+      "at": "Emu/COCO/config.json:38",
+      "label": "COCO",
+      "read": "emu-configs"
+    },
+    "coleco": {
+      "at": "Emu/COLECO/config.json:36",
+      "label": "ColecoVis",
+      "read": "emu-configs"
+    },
+    "colecovision": {
+      "at": "Emu/COLECO/config.json:36",
+      "label": "ColecoVis",
+      "read": "emu-configs"
+    },
+    "commodore": {
+      "at": "Emu/COMMODORE/config.json:27",
+      "label": "C64",
+      "read": "emu-configs"
+    },
+    "commodore64": {
+      "at": "Emu/COMMODORE/config.json:27",
+      "label": "C64",
+      "read": "emu-configs"
+    },
+    "cougarboy": {
+      "at": "Emu/MEGADUCK/config.json:27",
+      "label": "Mega Duck",
+      "read": "emu-configs"
+    },
+    "cpc": {
+      "at": "Emu/CPC/config.json:36",
+      "label": "Amst CPC",
+      "read": "emu-configs"
+    },
+    "cps1": {
+      "at": "Emu/CPS1/config.json:36",
+      "label": "CPS1",
+      "read": "emu-configs"
+    },
+    "cps2": {
+      "at": "Emu/CPS2/config.json:36",
+      "label": "CPS2",
+      "read": "emu-configs"
+    },
+    "cps3": {
+      "at": "Emu/CPS3/config.json:36",
+      "label": "CPS3",
+      "read": "emu-configs"
+    },
+    "cv": {
+      "at": "Emu/COLECO/config.json:36",
+      "label": "ColecoVis",
+      "read": "emu-configs"
+    },
+    "dc": {
+      "at": "Emu/DC/config.json:116",
+      "label": "DC",
+      "read": "emu-configs"
+    },
+    "disksystem": {
+      "at": "Emu/FDS/config.json:36",
+      "label": "FDS",
+      "read": "emu-configs"
+    },
+    "dmg": {
+      "at": "Emu/GB/config.json:37",
+      "label": "GB",
+      "read": "emu-configs"
+    },
+    "doom": {
+      "at": "Emu/DOOM/config.json:27",
+      "label": "DOOM",
+      "read": "emu-configs"
+    },
+    "dos": {
+      "at": "Emu/DOS/config.json:27",
+      "label": "MS-DOS",
+      "read": "emu-configs"
+    },
+    "dreamcast": {
+      "at": "Emu/DC/config.json:115",
+      "label": "DC",
+      "read": "emu-configs"
+    },
+    "ds": {
+      "at": "Emu/NDS/config.json:127",
+      "label": "NDS",
+      "read": "emu-configs"
+    },
+    "dsi": {
+      "at": "Emu/NDSI/config.json:77",
+      "label": "DSi",
+      "read": "emu-configs"
+    },
+    "easyrpg": {
+      "at": "Emu/EASYRPG/config.json:28",
+      "label": "EasyRPG",
+      "read": "emu-configs"
+    },
+    "ecwolf": {
+      "at": "Emu/WOLF/config.json:27",
+      "label": "Wolf3D",
+      "read": "emu-configs"
+    },
+    "eighthundred": {
+      "at": "Emu/EIGHTHUNDRED/config.json:27",
+      "label": "Atari 800",
+      "read": "emu-configs"
+    },
+    "fairchild": {
+      "at": "Emu/FAIRCHILD/config.json:27",
+      "label": "ChannelF",
+      "read": "emu-configs"
+    },
+    "fairchildchannelf": {
+      "at": "Emu/FAIRCHILD/config.json:27",
+      "label": "ChannelF",
+      "read": "emu-configs"
+    },
+    "fake08": {
+      "at": "Emu/FAKE08/config.json:27",
+      "label": "Fake08",
+      "read": "emu-configs"
+    },
+    "famicom": {
+      "at": "Emu/FC/config.json:37",
+      "label": "NES",
+      "read": "emu-configs"
+    },
+    "famicomdisk": {
+      "at": "Emu/FDS/config.json:36",
+      "label": "FDS",
+      "read": "emu-configs"
+    },
+    "fbneo": {
+      "at": "Emu/FBNEO/config.json:32",
+      "label": "FBNEO",
+      "read": "emu-configs"
+    },
+    "fc": {
+      "at": "Emu/FC/config.json:37",
+      "label": "NES",
+      "read": "emu-configs"
+    },
+    "fds": {
+      "at": "Emu/FDS/config.json:36",
+      "label": "FDS",
+      "read": "emu-configs"
+    },
+    "fiftytwohundred": {
+      "at": "Emu/FIFTYTWOHUNDRED/config.json:27",
+      "label": "Atari 5200",
+      "read": "emu-configs"
+    },
+    "finalburnneo": {
+      "at": "Emu/FBNEO/config.json:32",
+      "label": "FBNEO",
+      "read": "emu-configs"
+    },
+    "gameandwatch": {
+      "at": "Emu/GW/config.json:27",
+      "label": "G&W",
+      "read": "emu-configs"
+    },
+    "gameboy": {
+      "at": "Emu/GB/config.json:37",
+      "label": "GB",
+      "read": "emu-configs"
+    },
+    "gameboyadvance": {
+      "at": "Emu/GBA/config.json:36",
+      "label": "GBA",
+      "read": "emu-configs"
+    },
+    "gameboycolor": {
+      "at": "Emu/GBC/config.json:37",
+      "label": "GBC",
+      "read": "emu-configs"
+    },
+    "gamegear": {
+      "at": "Emu/GG/config.json:37",
+      "label": "Game Gear",
+      "read": "emu-configs"
+    },
+    "gametank": {
+      "at": "Emu/GAMETANK/config.json:56",
+      "label": "Game Tank",
+      "read": "emu-configs"
+    },
+    "gb": {
+      "at": "Emu/GB/config.json:37",
+      "label": "GB",
+      "read": "emu-configs"
+    },
+    "gba": {
+      "at": "Emu/GBA/config.json:36",
+      "label": "GBA",
+      "read": "emu-configs"
+    },
+    "gbc": {
+      "at": "Emu/GBC/config.json:37",
+      "label": "GBC",
+      "read": "emu-configs"
+    },
+    "gg": {
+      "at": "Emu/GG/config.json:37",
+      "label": "Game Gear",
+      "read": "emu-configs"
+    },
+    "gt": {
+      "at": "Emu/GAMETANK/config.json:56",
+      "label": "Game Tank",
+      "read": "emu-configs"
+    },
+    "gw": {
+      "at": "Emu/GW/config.json:27",
+      "label": "G&W",
+      "read": "emu-configs"
+    },
+    "intellivision": {
+      "at": "Emu/INTELLIVISION/config.json:27",
+      "label": "Intellivis.",
+      "read": "emu-configs"
+    },
+    "itv": {
+      "at": "Emu/INTELLIVISION/config.json:27",
+      "label": "Intellivis.",
+      "read": "emu-configs"
+    },
+    "j2me": {
+      "at": "Emu/J2ME/config.json:52",
+      "label": "J2ME",
+      "read": "emu-configs"
+    },
+    "jag": {
+      "at": "Emu/JAGUAR/config.json:72",
+      "label": "Atari Jaguar",
+      "read": "emu-configs"
+    },
+    "jaguar": {
+      "at": "Emu/JAGUAR/config.json:70",
+      "label": "Atari Jaguar",
+      "read": "emu-configs"
+    },
+    "java": {
+      "at": "Emu/J2ME/config.json:53",
+      "label": "J2ME",
+      "read": "emu-configs"
+    },
+    "libgametank": {
+      "at": "Emu/GAMETANK/config.json:56",
+      "label": "Game Tank",
+      "read": "emu-configs"
+    },
+    "lynx": {
+      "at": "Emu/LYNX/config.json:36",
+      "label": "Atari Lynx",
+      "read": "emu-configs"
+    },
+    "mame": {
+      "at": "Emu/MAME2003PLUS/config.json:27",
+      "label": "MAME 03+",
+      "read": "emu-configs"
+    },
+    "mame2003plus": {
+      "at": "Emu/MAME2003PLUS/config.json:27",
+      "label": "MAME 03+",
+      "read": "emu-configs"
+    },
+    "md": {
+      "at": "Emu/MD/config.json:36",
+      "label": "Genesis",
+      "read": "emu-configs"
+    },
+    "mdcd": {
+      "at": "Emu/SEGACD/config.json:41",
+      "label": "Sega CD",
+      "read": "emu-configs"
+    },
+    "media": {
+      "at": "Emu/MEDIA/config.json:77",
+      "label": "Media",
+      "read": "emu-configs"
+    },
+    "megacd": {
+      "at": "Emu/SEGACD/config.json:41",
+      "label": "Sega CD",
+      "read": "emu-configs"
+    },
+    "megadrive": {
+      "at": "Emu/MD/config.json:36",
+      "label": "Genesis",
+      "read": "emu-configs"
+    },
+    "megaduck": {
+      "at": "Emu/MEGADUCK/config.json:27",
+      "label": "Mega Duck",
+      "read": "emu-configs"
+    },
+    "midp": {
+      "at": "Emu/J2ME/config.json:55",
+      "label": "J2ME",
+      "read": "emu-configs"
+    },
+    "mkxp": {
+      "at": "Emu/MKXP-Z/config.json:27",
+      "label": "MKXP",
+      "read": "emu-configs"
+    },
+    "mkxp-z": {
+      "at": "Emu/MKXP-Z/config.json:27",
+      "label": "MKXP",
+      "read": "emu-configs"
+    },
+    "mobile": {
+      "at": "Emu/J2ME/config.json:56",
+      "label": "J2ME",
+      "read": "emu-configs"
+    },
+    "ms": {
+      "at": "Emu/MS/config.json:37",
+      "label": "Sega MS",
+      "read": "emu-configs"
+    },
+    "msu": {
+      "at": "Emu/MSU1/config.json:27",
+      "label": "MSU1",
+      "read": "emu-configs"
+    },
+    "msu1": {
+      "at": "Emu/MSU1/config.json:27",
+      "label": "MSU1",
+      "read": "emu-configs"
+    },
+    "msumd": {
+      "at": "Emu/MSUMD/config.json:27",
+      "label": "MSUMD",
+      "read": "emu-configs"
+    },
+    "msx": {
+      "at": "Emu/MSX/config.json:36",
+      "label": "MSX",
+      "read": "emu-configs"
+    },
+    "msx1": {
+      "at": "Emu/MSX/config.json:36",
+      "label": "MSX",
+      "read": "emu-configs"
+    },
+    "msx2": {
+      "at": "Emu/MSX/config.json:36",
+      "label": "MSX",
+      "read": "emu-configs"
+    },
+    "music": {
+      "at": "Emu/MEDIA/config.json:81",
+      "label": "Media",
+      "read": "emu-configs"
+    },
+    "n64": {
+      "at": "Emu/N64/config.json:125",
+      "label": "N64",
+      "read": "emu-configs"
+    },
+    "naomi": {
+      "at": "Emu/NAOMI/config.json:90",
+      "label": "Naomi",
+      "read": "emu-configs"
+    },
+    "nds": {
+      "at": "Emu/NDS/config.json:125",
+      "label": "NDS",
+      "read": "emu-configs"
+    },
+    "ndsi": {
+      "at": "Emu/NDSI/config.json:74",
+      "label": "DSi",
+      "read": "emu-configs"
+    },
+    "necpc98": {
+      "at": "Emu/PC98/config.json:27",
+      "label": "PC 98",
+      "read": "emu-configs"
+    },
+    "necsgfx": {
+      "at": "Emu/SGFX/config.json:27",
+      "label": "SuperGfx",
+      "read": "emu-configs"
+    },
+    "neocd": {
+      "at": "Emu/NEOCD/config.json:32",
+      "label": "Neo CD",
+      "read": "emu-configs"
+    },
+    "neogeo": {
+      "at": "Emu/NEOGEO/config.json:61",
+      "label": "NeoGeo",
+      "read": "emu-configs"
+    },
+    "neogeocd": {
+      "at": "Emu/NEOCD/config.json:32",
+      "label": "Neo CD",
+      "read": "emu-configs"
+    },
+    "neogeopocket": {
+      "at": "Emu/NGP/config.json:36",
+      "label": "NGP",
+      "read": "emu-configs"
+    },
+    "neogeopocketcolor": {
+      "at": "Emu/NGPC/config.json:36",
+      "label": "NGPC",
+      "read": "emu-configs"
+    },
+    "nes": {
+      "at": "Emu/FC/config.json:37",
+      "label": "NES",
+      "read": "emu-configs"
+    },
+    "ng": {
+      "at": "Emu/NEOGEO/config.json:59",
+      "label": "NeoGeo",
+      "read": "emu-configs"
+    },
+    "ngp": {
+      "at": "Emu/NGP/config.json:36",
+      "label": "NGP",
+      "read": "emu-configs"
+    },
+    "ngpc": {
+      "at": "Emu/NGPC/config.json:36",
+      "label": "NGPC",
+      "read": "emu-configs"
+    },
+    "nintendo64": {
+      "at": "Emu/N64/config.json:124",
+      "label": "N64",
+      "read": "emu-configs"
+    },
+    "nintendods": {
+      "at": "Emu/NDS/config.json:128",
+      "label": "NDS",
+      "read": "emu-configs"
+    },
+    "nintendodsi": {
+      "at": "Emu/NDSI/config.json:78",
+      "label": "DSi",
+      "read": "emu-configs"
+    },
+    "odyssey": {
+      "at": "Emu/ODYSSEY/config.json:27",
+      "label": "Odyssey2",
+      "read": "emu-configs"
+    },
+    "odyssey2": {
+      "at": "Emu/ODYSSEY/config.json:27",
+      "label": "Odyssey2",
+      "read": "emu-configs"
+    },
+    "openbor": {
+      "at": "Emu/OPENBOR/config.json:27",
+      "label": "OpenBOR",
+      "read": "emu-configs"
+    },
+    "pc": {
+      "at": "Emu/DOS/config.json:27",
+      "label": "MS-DOS",
+      "read": "emu-configs"
+    },
+    "pc98": {
+      "at": "Emu/PC98/config.json:27",
+      "label": "PC 98",
+      "read": "emu-configs"
+    },
+    "pce": {
+      "at": "Emu/PCE/config.json:27",
+      "label": "TG-16",
+      "read": "emu-configs"
+    },
+    "pcecd": {
+      "at": "Emu/PCECD/config.json:32",
+      "label": "TG-CD",
+      "read": "emu-configs"
+    },
+    "pcengine": {
+      "at": "Emu/PCE/config.json:27",
+      "label": "TG-16",
+      "read": "emu-configs"
+    },
+    "pcenginecd": {
+      "at": "Emu/PCECD/config.json:32",
+      "label": "TG-CD",
+      "read": "emu-configs"
+    },
+    "pico-8": {
+      "at": "Emu/PICO8/config.json:77",
+      "label": "Pico-8",
+      "read": "emu-configs"
+    },
+    "pico8": {
+      "at": "Emu/PICO8/config.json:77",
+      "label": "Pico-8",
+      "read": "emu-configs"
+    },
+    "playstation": {
+      "at": "Emu/PS/config.json:108",
+      "label": "PSX",
+      "read": "emu-configs"
+    },
+    "playstationportable": {
+      "at": "Emu/PSP/config.json:42",
+      "label": "PSP",
+      "read": "emu-configs"
+    },
+    "poke": {
+      "at": "Emu/POKE/config.json:27",
+      "label": "Pokemini",
+      "read": "emu-configs"
+    },
+    "pokemini": {
+      "at": "Emu/POKE/config.json:27",
+      "label": "Pokemini",
+      "read": "emu-configs"
+    },
+    "pokemonmini": {
+      "at": "Emu/POKE/config.json:27",
+      "label": "Pokemini",
+      "read": "emu-configs"
+    },
+    "ports": {
+      "at": "Emu/PORTS/config.json:48",
+      "label": "PORTS",
+      "read": "emu-configs"
+    },
+    "ppsspp": {
+      "at": "Emu/PSP/config.json:40",
+      "label": "PSP",
+      "read": "emu-configs"
+    },
+    "prboom": {
+      "at": "Emu/DOOM/config.json:27",
+      "label": "DOOM",
+      "read": "emu-configs"
+    },
+    "ps": {
+      "at": "Emu/PS/config.json:106",
+      "label": "PSX",
+      "read": "emu-configs"
+    },
+    "psone": {
+      "at": "Emu/PS/config.json:107",
+      "label": "PSX",
+      "read": "emu-configs"
+    },
+    "psp": {
+      "at": "Emu/PSP/config.json:39",
+      "label": "PSP",
+      "read": "emu-configs"
+    },
+    "psx": {
+      "at": "Emu/PS/config.json:105",
+      "label": "PSX",
+      "read": "emu-configs"
+    },
+    "quake": {
+      "at": "Emu/QUAKE/config.json:27",
+      "label": "Quake",
+      "read": "emu-configs"
+    },
+    "retro8": {
+      "at": "Emu/FAKE08/config.json:27",
+      "label": "Fake08",
+      "read": "emu-configs"
+    },
+    "rpgmaker": {
+      "at": "Emu/MKXP-Z/config.json:27",
+      "label": "MKXP",
+      "read": "emu-configs"
+    },
+    "sameduck": {
+      "at": "Emu/MEGADUCK/config.json:27",
+      "label": "Mega Duck",
+      "read": "emu-configs"
+    },
+    "satella": {
+      "at": "Emu/SATELLAVIEW/config.json:27",
+      "label": "Satella",
+      "read": "emu-configs"
+    },
+    "satellaview": {
+      "at": "Emu/SATELLAVIEW/config.json:27",
+      "label": "Satella",
+      "read": "emu-configs"
+    },
+    "saturn": {
+      "at": "Emu/SATURN/config.json:111",
+      "label": "Saturn",
+      "read": "emu-configs"
+    },
+    "scummvm": {
+      "at": "Emu/SCUMMVM/config.json:124",
+      "label": "ScummVM",
+      "read": "emu-configs"
+    },
+    "sega32x": {
+      "at": "Emu/THIRTYTWOX/config.json:27",
+      "label": "Sega 32X",
+      "read": "emu-configs"
+    },
+    "segacd": {
+      "at": "Emu/SEGACD/config.json:41",
+      "label": "Sega CD",
+      "read": "emu-configs"
+    },
+    "segasaturn": {
+      "at": "Emu/SATURN/config.json:112",
+      "label": "Saturn",
+      "read": "emu-configs"
+    },
+    "segasg1000": {
+      "at": "Emu/SEGASGONE/config.json:37",
+      "label": "SG-1000",
+      "read": "emu-configs"
+    },
+    "segasgone": {
+      "at": "Emu/SEGASGONE/config.json:37",
+      "label": "SG-1000",
+      "read": "emu-configs"
+    },
+    "seventyeighthundred": {
+      "at": "Emu/SEVENTYEIGHTHUNDRED/config.json:27",
+      "label": "Atari 7800",
+      "read": "emu-configs"
+    },
+    "sfc": {
+      "at": "Emu/SFC/config.json:61",
+      "label": "SNES",
+      "read": "emu-configs"
+    },
+    "sg1000": {
+      "at": "Emu/SEGASGONE/config.json:37",
+      "label": "SG-1000",
+      "read": "emu-configs"
+    },
+    "sg1k": {
+      "at": "Emu/SEGASGONE/config.json:37",
+      "label": "SG-1000",
+      "read": "emu-configs"
+    },
+    "sgb": {
+      "at": "Emu/SGB/config.json:27",
+      "label": "SGB",
+      "read": "emu-configs"
+    },
+    "sgfx": {
+      "at": "Emu/SGFX/config.json:27",
+      "label": "SuperGfx",
+      "read": "emu-configs"
+    },
+    "sgonethousand": {
+      "at": "Emu/SEGASGONE/config.json:37",
+      "label": "SG-1000",
+      "read": "emu-configs"
+    },
+    "sgx": {
+      "at": "Emu/SGFX/config.json:27",
+      "label": "SuperGfx",
+      "read": "emu-configs"
+    },
+    "sharpx6800": {
+      "at": "Emu/X68000/config.json:27",
+      "label": "X68000",
+      "read": "emu-configs"
+    },
+    "sharpx68k": {
+      "at": "Emu/X68000/config.json:27",
+      "label": "X68000",
+      "read": "emu-configs"
+    },
+    "sms": {
+      "at": "Emu/MS/config.json:37",
+      "label": "Sega MS",
+      "read": "emu-configs"
+    },
+    "snes": {
+      "at": "Emu/SFC/config.json:63",
+      "label": "SNES",
+      "read": "emu-configs"
+    },
+    "spec": {
+      "at": "Emu/ZXS/config.json:27",
+      "label": "ZXS",
+      "read": "emu-configs"
+    },
+    "spectrum": {
+      "at": "Emu/ZXS/config.json:27",
+      "label": "ZXS",
+      "read": "emu-configs"
+    },
+    "ss": {
+      "at": "Emu/SATURN/config.json:114",
+      "label": "Saturn",
+      "read": "emu-configs"
+    },
+    "st": {
+      "at": "Emu/ATARIST/config.json:27",
+      "label": "Atari ST",
+      "read": "emu-configs"
+    },
+    "sufami": {
+      "at": "Emu/SUFAMI/config.json:27",
+      "label": "Sufami",
+      "read": "emu-configs"
+    },
+    "sufamiturbo": {
+      "at": "Emu/SUFAMI/config.json:27",
+      "label": "Sufami",
+      "read": "emu-configs"
+    },
+    "superfamicom": {
+      "at": "Emu/SFC/config.json:67",
+      "label": "SNES",
+      "read": "emu-configs"
+    },
+    "supergameboy": {
+      "at": "Emu/SGB/config.json:27",
+      "label": "SGB",
+      "read": "emu-configs"
+    },
+    "supergrafx": {
+      "at": "Emu/SGFX/config.json:27",
+      "label": "SuperGfx",
+      "read": "emu-configs"
+    },
+    "supernes": {
+      "at": "Emu/SFC/config.json:64",
+      "label": "SNES",
+      "read": "emu-configs"
+    },
+    "supervision": {
+      "at": "Emu/SUPERVISION/config.json:27",
+      "label": "Supervision",
+      "read": "emu-configs"
+    },
+    "tgcd": {
+      "at": "Emu/PCECD/config.json:32",
+      "label": "TG-CD",
+      "read": "emu-configs"
+    },
+    "thirtytwox": {
+      "at": "Emu/THIRTYTWOX/config.json:27",
+      "label": "Sega 32X",
+      "read": "emu-configs"
+    },
+    "tic": {
+      "at": "Emu/TIC/config.json:27",
+      "label": "TIC-80",
+      "read": "emu-configs"
+    },
+    "tic-80": {
+      "at": "Emu/TIC/config.json:27",
+      "label": "TIC-80",
+      "read": "emu-configs"
+    },
+    "turbocd": {
+      "at": "Emu/PCECD/config.json:32",
+      "label": "TG-CD",
+      "read": "emu-configs"
+    },
+    "turbografx": {
+      "at": "Emu/PCE/config.json:27",
+      "label": "TG-16",
+      "read": "emu-configs"
+    },
+    "turbografx16": {
+      "at": "Emu/PCE/config.json:27",
+      "label": "TG-16",
+      "read": "emu-configs"
+    },
+    "turbografxcd": {
+      "at": "Emu/PCECD/config.json:32",
+      "label": "TG-CD",
+      "read": "emu-configs"
+    },
+    "tyrquake": {
+      "at": "Emu/QUAKE/config.json:27",
+      "label": "Quake",
+      "read": "emu-configs"
+    },
+    "vb": {
+      "at": "Emu/VB/config.json:27",
+      "label": "VirtualBoy",
+      "read": "emu-configs"
+    },
+    "vec": {
+      "at": "Emu/VECTREX/config.json:27",
+      "label": "Vectrex",
+      "read": "emu-configs"
+    },
+    "vectrex": {
+      "at": "Emu/VECTREX/config.json:27",
+      "label": "Vectrex",
+      "read": "emu-configs"
+    },
+    "vic20": {
+      "at": "Emu/VIC20/config.json:27",
+      "label": "VIC-20",
+      "read": "emu-configs"
+    },
+    "videopac": {
+      "at": "Emu/VIDEOPAC/config.json:27",
+      "label": "VideoPac",
+      "read": "emu-configs"
+    },
+    "videos": {
+      "at": "Emu/MEDIA/config.json:78",
+      "label": "Media",
+      "read": "emu-configs"
+    },
+    "virtualboy": {
+      "at": "Emu/VB/config.json:27",
+      "label": "VirtualBoy",
+      "read": "emu-configs"
+    },
+    "watara": {
+      "at": "Emu/SUPERVISION/config.json:27",
+      "label": "Supervision",
+      "read": "emu-configs"
+    },
+    "wolf": {
+      "at": "Emu/WOLF/config.json:27",
+      "label": "Wolf3D",
+      "read": "emu-configs"
+    },
+    "wolf3d": {
+      "at": "Emu/WOLF/config.json:27",
+      "label": "Wolf3D",
+      "read": "emu-configs"
+    },
+    "wolfenstein": {
+      "at": "Emu/WOLF/config.json:27",
+      "label": "Wolf3D",
+      "read": "emu-configs"
+    },
+    "wolfenstein3d": {
+      "at": "Emu/WOLF/config.json:27",
+      "label": "Wolf3D",
+      "read": "emu-configs"
+    },
+    "wonderswan": {
+      "at": "Emu/WS/config.json:27",
+      "label": "WndrSwan",
+      "read": "emu-configs"
+    },
+    "wonderswanc": {
+      "at": "Emu/WSC/config.json:27",
+      "label": "WndrSwnC",
+      "read": "emu-configs"
+    },
+    "wonderswancolor": {
+      "at": "Emu/WSC/config.json:27",
+      "label": "WndrSwnC",
+      "read": "emu-configs"
+    },
+    "ws": {
+      "at": "Emu/WS/config.json:27",
+      "label": "WndrSwan",
+      "read": "emu-configs"
+    },
+    "wsc": {
+      "at": "Emu/WSC/config.json:27",
+      "label": "WndrSwnC",
+      "read": "emu-configs"
+    },
+    "x68000": {
+      "at": "Emu/X68000/config.json:27",
+      "label": "X68000",
+      "read": "emu-configs"
+    },
+    "x68k": {
+      "at": "Emu/X68000/config.json:27",
+      "label": "X68000",
+      "read": "emu-configs"
+    },
+    "xroar": {
+      "at": "Emu/COCO/config.json:39",
+      "label": "COCO",
+      "read": "emu-configs"
+    },
+    "zxs": {
+      "at": "Emu/ZXS/config.json:27",
+      "label": "ZXS",
+      "read": "emu-configs"
+    },
+    "zxspectrum": {
+      "at": "Emu/ZXS/config.json:27",
+      "label": "ZXS",
+      "read": "emu-configs"
+    }
+  },
+  "roms": "{dst}/Roms/{dir}",
+  "source": {
+    "commit": "d45ff8dfe5756147522b04ae5863d17a90e88b54",
+    "host": "github.com",
+    "note": "ref is the newest GitHub release: bump it when spruceOS releases. Every read but the wiki is at that tag. emu-configs: one config.json per system under Emu/<DIR>/, walked as a tree like Onion's; the ROM dir is the directory (spruceOS states no rompath), and every name in its alternativeFolderNames is a ROM dir too, since PyUI reads a system from each (App/PyUI/main-ui/games/utils/device_specific/miyoo_trim_game_system_utils.py, build_paths_array). Three configs' requiredfiles name BIOS files under /mnt/SDCARD/BIOS. skeleton: the BIOS folders spruceOS ships (BIOS/dc, nds, mkxp-z). scripts: spruce/scripts/, where the emulator launchers make, bind and read their BIOS folders (flycast BIOS/dc, DSPerate BIOS/nds, PCSX the BIOS root); comment lines are not read. wiki: spruceUI/spruceOS.wiki, which GitHub serves only over git and which has no tags, read at 7cd3752 (2026-10-04), its last commit before v4.5.4 (2026-10-10). Its Adding BIOS and Adding Games pages state the BIOS root, DC's dc/, Neo Geo's BIOS in Roms/NEOGEO, and a ROM folder per system. The Power-User Guide is not read: its Roms/NAOMI is a made-up example of a custom system, and the rompath field it describes is in no config.json at this tag.",
+    "reads": [
+      {
+        "kind": "config",
+        "name": "emu-configs",
+        "patterns": [
+          {
+            "dir": "{dst}/BIOS/{1}",
+            "for": "bios",
+            "regex": "\"/mnt/SDCARD/BIOS/((?:[\\w-]+/)*[\\w-]+)/[^\"/]+\""
+          },
+          {
+            "dir": "{dst}/BIOS",
+            "for": "bios",
+            "regex": "\"/mnt/SDCARD/BIOS/[^\"/]+\""
+          }
+        ],
+        "rom_reader": "emu_config_json",
+        "tree_prefix": "Emu/",
+        "tree_suffix": "/config.json"
+      },
+      {
+        "bios_reader": "skeleton_bios",
+        "bios_root": "{dst}/BIOS",
+        "kind": "config",
+        "name": "skeleton",
+        "trees": [
+          "BIOS/"
+        ]
+      },
+      {
+        "kind": "code",
+        "name": "scripts",
+        "patterns": [
+          {
+            "dir": "{dst}/BIOS/{1}",
+            "for": "bios",
+            "regex": "^(?!\\s*#).*?/mnt/SDCARD/BIOS/((?:[\\w.-]+/)*[\\w-]+)(?=/|[\"'\\s]|$)"
+          },
+          {
+            "dir": "{dst}/BIOS",
+            "for": "bios",
+            "regex": "^(?!\\s*#).*?/mnt/SDCARD/BIOS/?(?=[\"'\\s]|$)"
+          }
+        ],
+        "tree_prefix": "spruce/scripts/",
+        "tree_suffix": ".sh"
+      },
+      {
+        "commit": "7cd3752dcad3d552f6bc8e9af2b8048dccaa88ce",
+        "exclude": "^Power-User-Guide",
+        "kind": "docs",
+        "name": "wiki",
+        "patterns": [
+          {
+            "dir": "{1}",
+            "for": "rom",
+            "regex": "^\\|[^|]+\\|\\s*`([^`]+)`\\s*\\|"
+          },
+          {
+            "dir": "{1}",
+            "for": "rom",
+            "regex": "(?<![\\w/])Roms/([\\w-]+)(?=[/`\\s.,)]|$)"
+          },
+          {
+            "dir": "{dst}/BIOS/{1}",
+            "for": "bios",
+            "regex": "^\\s*-\\s*[\\w ]+:\\s*`([\\w-]+)/[^`/]+`"
+          },
+          {
+            "dir": "{dst}/BIOS",
+            "for": "bios",
+            "regex": "Place your BIOS files within the \u201cBIOS\u201d folder|`/?(?:mnt/SDCARD/)?BIOS/`"
+          },
+          {
+            "dir": "{dst}/Roms/{1}",
+            "for": "bios",
+            "regex": "BIOS goes in the `Roms/([\\w-]+)/?` folder"
+          }
+        ],
+        "ref": "7cd3752dcad3d552f6bc8e9af2b8048dccaa88ce",
+        "repo": "spruceUI/spruceOS.wiki",
+        "tree_suffix": ".md"
+      }
+    ],
+    "ref": "v4.5.4",
+    "repo": "spruceUI/spruceOS"
+  },
+  "systems": {
+    "arcade_finalburnneo": {
+      "rom_dirs": [
+        "FBNEO"
+      ]
+    },
+    "arcade_mame2003plus": {
+      "rom_dirs": [
+        "MAME2003PLUS"
+      ]
+    },
+    "atari_2600": {
+      "rom_dirs": [
+        "ATARI"
+      ]
+    },
+    "atari_5200": {
+      "rom_dirs": [
+        "FIFTYTWOHUNDRED"
+      ]
+    },
+    "atari_7800": {
+      "rom_dirs": [
+        "SEVENTYEIGHTHUNDRED"
+      ]
+    },
+    "atari_jaguar": {
+      "rom_dirs": [
+        "JAGUAR"
+      ]
+    },
+    "atari_lynx": {
+      "rom_dirs": [
+        "LYNX"
+      ]
+    },
+    "cbs_colecovision": {
+      "rom_dirs": [
+        "COLECO"
+      ]
+    },
+    "commodore_64": {
+      "rom_dirs": [
+        "COMMODORE"
+      ]
+    },
+    "nec_supergrafx": {
+      "rom_dirs": [
+        "SGFX"
+      ]
+    },
+    "nec_turbografx_16": {
+      "rom_dirs": [
+        "PCE"
+      ]
+    },
+    "nec_turbografx_cd": {
+      "rom_dirs": [
+        "PCECD"
+      ]
+    },
+    "nintendo_64": {
+      "rom_dirs": [
+        "N64"
+      ]
+    },
+    "nintendo_ds": {
+      "bios_dirs": [
+        "{dst}/BIOS/nds"
+      ],
+      "rom_dirs": [
+        "NDS"
+      ]
+    },
+    "nintendo_famicom_disk_system": {
+      "rom_dirs": [
+        "FDS"
+      ]
+    },
+    "nintendo_game_boy": {
+      "rom_dirs": [
+        "GB"
+      ]
+    },
+    "nintendo_game_boy_advance": {
+      "rom_dirs": [
+        "GBA"
+      ]
+    },
+    "nintendo_game_boy_color": {
+      "rom_dirs": [
+        "GBC"
+      ]
+    },
+    "nintendo_nes": {
+      "rom_dirs": [
+        "FC"
+      ]
+    },
+    "nintendo_pokemon_mini": {
+      "rom_dirs": [
+        "POKE"
+      ]
+    },
+    "nintendo_snes": {
+      "rom_dirs": [
+        "SFC"
+      ]
+    },
+    "nintendo_super_game_boy": {
+      "rom_dirs": [
+        "SGB"
+      ]
+    },
+    "nintendo_virtual_boy": {
+      "rom_dirs": [
+        "VB"
+      ]
+    },
+    "pico_8": {
+      "rom_dirs": [
+        "PICO8"
+      ]
+    },
+    "sega_32x": {
+      "rom_dirs": [
+        "THIRTYTWOX"
+      ]
+    },
+    "sega_cd": {
+      "rom_dirs": [
+        "SEGACD"
+      ]
+    },
+    "sega_dreamcast": {
+      "bios_dirs": [
+        "{dst}/BIOS/dc"
+      ],
+      "rom_dirs": [
+        "DC"
+      ]
+    },
+    "sega_game_gear": {
+      "rom_dirs": [
+        "GG"
+      ]
+    },
+    "sega_genesis": {
+      "rom_dirs": [
+        "MD"
+      ]
+    },
+    "sega_master_system": {
+      "rom_dirs": [
+        "MS"
+      ]
+    },
+    "sega_naomi": {
+      "bios_dirs": [
+        "{dst}/BIOS/dc"
+      ],
+      "rom_dirs": [
+        "NAOMI"
+      ]
+    },
+    "sega_saturn": {
+      "rom_dirs": [
+        "SATURN"
+      ]
+    },
+    "sega_sg_1000": {
+      "rom_dirs": [
+        "SEGASGONE"
+      ]
+    },
+    "snk_neo_geo": {
+      "bios_dirs": [
+        "{dst}/Roms/NEOGEO"
+      ],
+      "rom_dirs": [
+        "NEOGEO"
+      ]
+    },
+    "snk_neo_geo_cd": {
+      "rom_dirs": [
+        "NEOCD"
+      ]
+    },
+    "snk_neo_geo_pocket": {
+      "rom_dirs": [
+        "NGP"
+      ]
+    },
+    "snk_neo_geo_pocket_color": {
+      "rom_dirs": [
+        "NGPC"
+      ]
+    },
+    "sony_playstation": {
+      "rom_dirs": [
+        "PS"
+      ]
+    },
+    "sony_playstation_portable": {
+      "rom_dirs": [
+        "PSP"
+      ]
+    }
+  }
+}

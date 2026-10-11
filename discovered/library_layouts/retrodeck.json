@@ -1,0 +1,2032 @@
+{
+  "bios_dirs": {
+    "{dst}/bios": {
+      "at": "retroarch/component_manifest.json:1909",
+      "from": "source",
+      "label": "component_manifest",
+      "read": "manifests"
+    },
+    "{dst}/bios/Cemu": {
+      "at": "wiki-rtd/docs/wiki_emulator_guides/cemu/cemu-guide.md:65",
+      "from": "docs",
+      "label": "cemu-guide",
+      "quote": "| BIOS          | `retrodeck/bios/Cemu/`                            | Contains usr and sys folders  |",
+      "read": "guides"
+    },
+    "{dst}/bios/Databases": {
+      "at": "retroarch/component_prepare.sh:121",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/DirkSimple": {
+      "at": "retroarch/component_prepare.sh:60",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/EKA2L1": {
+      "at": "wiki-rtd/docs/wiki_emulator_guides/eka2l1/eka2l1-guide.md:76",
+      "from": "docs",
+      "label": "eka2l1-guide",
+      "quote": "- You put the `SYS.ROM`, `BOOT-<ID>.dmp` and `ROOT-<ID>.dmp` files into `retrodeck/bios/EKA2L1/<device_ID>`",
+      "read": "guides"
+    },
+    "{dst}/bios/HdPacks": {
+      "at": "retroarch/component_prepare.sh:184",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/Machines": {
+      "at": "retroarch/component_prepare.sh:123",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/Mupen64plus": {
+      "at": "retroarch/component_prepare.sh:53",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/Mupen64plus/cache": {
+      "at": "retroarch/component_prepare.sh:191",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/Mupen64plus/hires_texture": {
+      "at": "retroarch/component_prepare.sh:192",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/PPSSPP": {
+      "at": "ppsspp/component_prepare.sh:37",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/Triforce": {
+      "at": "dolphin/component_manifest.json:221",
+      "from": "source",
+      "label": "component_manifest",
+      "read": "manifests"
+    },
+    "{dst}/bios/UZDoom": {
+      "at": "wiki-rtd/docs/wiki_engine_guides/uzdoom/uzdoom-guide.md:95",
+      "from": "docs",
+      "label": "uzdoom-guide",
+      "quote": "| BIOS   | `retrodeck/bios/UZDoom/`                         |                             |",
+      "read": "guides"
+    },
+    "{dst}/bios/Vita3K": {
+      "at": "wiki-rtd/docs/wiki_management/retrodeck-folders.md:82",
+      "from": "docs",
+      "label": "retrodeck-folders",
+      "quote": "| Vita3K        | Vita3K                    | PlayStation Vita emulator BIOS files and firmware.              |",
+      "read": "folders-page"
+    },
+    "{dst}/bios/cannonball": {
+      "at": "retroarch/component_prepare.sh:58",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/cemu": {
+      "at": "cemu/component_prepare.sh:14",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/cemu/usr/save": {
+      "at": "cemu/component_prepare.sh:19",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/citra": {
+      "at": "wiki-rtd/docs/wiki_management/retrodeck-folders.md:68",
+      "from": "docs",
+      "label": "retrodeck-folders",
+      "quote": "| citra         | Citra                     | Nintendo 3DS emulator; stores required BIOS files.              |",
+      "read": "folders-page"
+    },
+    "{dst}/bios/dc": {
+      "at": "retroarch/component_manifest.json:2632",
+      "from": "source",
+      "label": "component_manifest",
+      "read": "manifests"
+    },
+    "{dst}/bios/dc/textures": {
+      "at": "retroarch/component_prepare.sh:199",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/dinothawr": {
+      "at": "retroarch/component_prepare.sh:59",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/dolphin-emu": {
+      "at": "retroarch/component_prepare.sh:61",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/fbneo": {
+      "at": "retroarch/component_prepare.sh:109",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/fbneo/blend": {
+      "at": "retroarch/component_prepare.sh:112",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/fbneo/cheats": {
+      "at": "retroarch/component_prepare.sh:111",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/fbneo/ips": {
+      "at": "retroarch/component_prepare.sh:114",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/fbneo/patched": {
+      "at": "retroarch/component_prepare.sh:113",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/fbneo/romdata": {
+      "at": "retroarch/component_prepare.sh:115",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/fbneo/samples": {
+      "at": "retroarch/component_prepare.sh:110",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/gzdoom": {
+      "at": "gzdoom/component_prepare.sh:18",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/mame-sa": {
+      "at": "wiki-rtd/docs/wiki_management/retrodeck-folders.md:74",
+      "from": "docs",
+      "label": "retrodeck-folders",
+      "quote": "| mame-sa       | MAME Standalone           | Standalone MAME emulator BIOS files.                            |",
+      "read": "folders-page"
+    },
+    "{dst}/bios/mame-sa/samples": {
+      "at": "mame/component_prepare.sh:39",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/mame2003": {
+      "at": "retroarch/component_prepare.sh:70",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/mame2003-plus": {
+      "at": "retroarch/component_prepare.sh:80",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/mame2003-plus/artwork": {
+      "at": "retroarch/component_prepare.sh:72",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/mame2003/artwork": {
+      "at": "retroarch/component_prepare.sh:71",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/mame2010": {
+      "at": "retroarch/component_prepare.sh:73",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/mkxp-z/RTP": {
+      "at": "wiki-rtd/docs/wiki_multi_emulator_guides/retroarch/retroarch-rpgmaker-rtp-guide.md:97",
+      "from": "docs",
+      "label": "retroarch-rpgmaker-rtp-guide",
+      "quote": "| `Standard` | `retrodeck/bios/mkxp-z/RTP/Standard` |",
+      "read": "guides"
+    },
+    "{dst}/bios/np2kai": {
+      "at": "retroarch/component_prepare.sh:51",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/nxengine": {
+      "at": "retroarch/component_prepare.sh:63",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/pcsx2": {
+      "at": "retroarch/component_prepare.sh:95",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/pcsx2/bios": {
+      "at": "retroarch/component_prepare.sh:96",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/pcsx2/cheats": {
+      "at": "retroarch/component_prepare.sh:100",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/pcsx2/cheats_ni": {
+      "at": "retroarch/component_prepare.sh:102",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/pcsx2/cheats_ws": {
+      "at": "retroarch/component_prepare.sh:101",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/pcsx2/logs": {
+      "at": "retroarch/component_prepare.sh:98",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/pcsx2/memcards": {
+      "at": "retroarch/component_prepare.sh:97",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/pcsx2/shaders": {
+      "at": "retroarch/component_prepare.sh:99",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/pcsx2/textures": {
+      "at": "retroarch/component_prepare.sh:103",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/pico-8": {
+      "at": "pico-8/component_manifest.json:17",
+      "from": "source",
+      "label": "component_manifest",
+      "read": "manifests"
+    },
+    "{dst}/bios/pico-8/carts": {
+      "at": "pico-8/component_prepare.sh:13",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/pico-8/cdata": {
+      "at": "pico-8/component_prepare.sh:16",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/qemu": {
+      "at": "retroarch/component_prepare.sh:66",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/quasi88": {
+      "at": "retroarch/component_prepare.sh:54",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/bios/rpcs3": {
+      "at": "wiki-rtd/docs/wiki_management/retrodeck-folders.md:80",
+      "from": "docs",
+      "label": "retrodeck-folders",
+      "quote": "| rpcs3         | RPCS3                     | PlayStation 3 emulator BIOS files and firmware.                 |",
+      "read": "folders-page"
+    },
+    "{dst}/bios/rtp": {
+      "at": "wiki-rtd/docs/wiki_multi_emulator_guides/retroarch/retroarch-rpgmaker-rtp-guide.md:90",
+      "from": "docs",
+      "label": "retroarch-rpgmaker-rtp-guide",
+      "quote": "| `2000` | `retrodeck/bios/rtp/2000` |",
+      "read": "guides"
+    },
+    "{dst}/bios/switch": {
+      "at": "wiki-rtd/docs/wiki_management/retrodeck-folders.md:81",
+      "from": "docs",
+      "label": "retrodeck-folders",
+      "quote": "| switch        | Nintendo Switch           | Nintendo Switch emulator BIOS files and firmware.               |",
+      "read": "folders-page"
+    },
+    "{dst}/bios/xrick": {
+      "at": "retroarch/component_prepare.sh:67",
+      "from": "source",
+      "label": "component_prepare",
+      "read": "prepare"
+    },
+    "{dst}/roms/adam": {
+      "at": "resources/systems/linux/es_systems.xml:18",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/amstradcpc": {
+      "at": "resources/systems/linux/es_systems.xml:105",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/apple2": {
+      "at": "resources/systems/linux/es_systems.xml:147",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/apple2gs": {
+      "at": "resources/systems/linux/es_systems.xml:158",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/arcade": {
+      "at": "resources/systems/linux/es_systems.xml:173",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/arcadia": {
+      "at": "resources/systems/linux/es_systems.xml:204",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/archimedes": {
+      "at": "resources/systems/linux/es_systems.xml:213",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/astrocde": {
+      "at": "resources/systems/linux/es_systems.xml:236",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/atari7800": {
+      "at": "resources/systems/linux/es_systems.xml:274",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/atarijaguar": {
+      "at": "resources/systems/linux/es_systems.xml:299",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/bbcmicro": {
+      "at": "resources/systems/linux/es_systems.xml:366",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/cdimono1": {
+      "at": "resources/systems/linux/es_systems.xml:392",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/channelf": {
+      "at": "resources/systems/linux/es_systems.xml:426",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/coco": {
+      "at": "resources/systems/linux/es_systems.xml:437",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/consolearcade": {
+      "at": "resources/systems/linux/es_systems.xml:465",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/cps": {
+      "at": "resources/systems/linux/es_systems.xml:492",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/cps1": {
+      "at": "resources/systems/linux/es_systems.xml:512",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/cps2": {
+      "at": "resources/systems/linux/es_systems.xml:530",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/cps3": {
+      "at": "resources/systems/linux/es_systems.xml:548",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/crvision": {
+      "at": "resources/systems/linux/es_systems.xml:563",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/daphne": {
+      "at": "resources/systems/linux/es_systems.xml:576",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/dragon32": {
+      "at": "resources/systems/linux/es_systems.xml:632",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/electron": {
+      "at": "resources/systems/linux/es_systems.xml:666",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/fbneo": {
+      "at": "retroarch/component_manifest.json:1907",
+      "from": "source",
+      "label": "component_manifest",
+      "read": "manifests"
+    },
+    "{dst}/roms/fm7": {
+      "at": "resources/systems/linux/es_systems.xml:775",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/fmtowns": {
+      "at": "resources/systems/linux/es_systems.xml:790",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/gamate": {
+      "at": "resources/systems/linux/es_systems.xml:812",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/gameandwatch": {
+      "at": "resources/systems/linux/es_systems.xml:822",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/gamecom": {
+      "at": "resources/systems/linux/es_systems.xml:834",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/gmaster": {
+      "at": "resources/systems/linux/es_systems.xml:977",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/gx4000": {
+      "at": "resources/systems/linux/es_systems.xml:988",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/intellivision": {
+      "at": "resources/systems/linux/es_systems.xml:999",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/laserdisc": {
+      "at": "resources/systems/linux/es_systems.xml:1032",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/lcdgames": {
+      "at": "resources/systems/linux/es_systems.xml:1043",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/macintosh": {
+      "at": "resources/systems/linux/es_systems.xml:1083",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/mame": {
+      "at": "resources/systems/linux/es_systems.xml:1103",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/megaduck": {
+      "at": "resources/systems/linux/es_systems.xml:1253",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/model2": {
+      "at": "resources/systems/linux/es_systems.xml:1272",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/model3": {
+      "at": "resources/systems/linux/es_systems.xml:1288",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/neogeo": {
+      "at": "resources/systems/linux/es_systems.xml:1482",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/neogeocd": {
+      "at": "resources/systems/linux/es_systems.xml:1495",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/neogeocdjp": {
+      "at": "resources/systems/linux/es_systems.xml:1508",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/odyssey2": {
+      "at": "resources/systems/linux/es_systems.xml:1582",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/oric": {
+      "at": "resources/systems/linux/es_systems.xml:1601",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/pv1000": {
+      "at": "resources/systems/linux/es_systems.xml:1859",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/scv": {
+      "at": "resources/systems/linux/es_systems.xml:1956",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/stv": {
+      "at": "resources/systems/linux/es_systems.xml:2153",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/supervision": {
+      "at": "resources/systems/linux/es_systems.xml:2199",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/supracan": {
+      "at": "resources/systems/linux/es_systems.xml:2209",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/ti99": {
+      "at": "resources/systems/linux/es_systems.xml:2287",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/trs-80": {
+      "at": "wiki-rtd/docs/wiki_emulator_guides/sdl2trs/sdl2trs-guide.md:92",
+      "from": "docs",
+      "label": "sdl2trs-guide",
+      "quote": "| BIOS   | `retrodeck/roms/trs-80/`                             |  BIOS Files needs to be with the ROMs   |",
+      "read": "guides"
+    },
+    "{dst}/roms/vectrex": {
+      "at": "resources/systems/linux/es_systems.xml:2363",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/videopac": {
+      "at": "resources/systems/linux/es_systems.xml:2384",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/vsmile": {
+      "at": "resources/systems/linux/es_systems.xml:2425",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/x1": {
+      "at": "resources/systems/linux/es_systems.xml:2537",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/roms/x68000": {
+      "at": "resources/systems/linux/es_systems.xml:2548",
+      "from": "source",
+      "label": "es_systems",
+      "read": "es-systems"
+    },
+    "{dst}/saves/gc/dolphin": {
+      "at": "dolphin/component_manifest.json:117",
+      "from": "source",
+      "label": "component_manifest",
+      "read": "manifests"
+    }
+  },
+  "default_bios_dir": "{dst}/bios",
+  "format": 6,
+  "label": "RetroDeck",
+  "media": "{dst}/ES-DE/downloaded_media/{dir}",
+  "media_source": "esde",
+  "rom_dirs": {
+    "3do": {
+      "at": "es_systems.xml:5",
+      "label": "3DO Interactive Multiplayer",
+      "read": "es-systems"
+    },
+    "adam": {
+      "at": "es_systems.xml:14",
+      "label": "Coleco Adam",
+      "read": "es-systems"
+    },
+    "amiga": {
+      "at": "es_systems.xml:38",
+      "label": "Commodore Amiga",
+      "read": "es-systems"
+    },
+    "amiga1200": {
+      "at": "es_systems.xml:53",
+      "label": "Commodore Amiga 1200",
+      "read": "es-systems"
+    },
+    "amiga600": {
+      "at": "es_systems.xml:68",
+      "label": "Commodore Amiga 600",
+      "read": "es-systems"
+    },
+    "amigacd32": {
+      "at": "es_systems.xml:83",
+      "label": "Commodore Amiga CD32",
+      "read": "es-systems"
+    },
+    "amstradcpc": {
+      "at": "es_systems.xml:97",
+      "label": "Amstrad CPC",
+      "read": "es-systems"
+    },
+    "apple2": {
+      "at": "es_systems.xml:139",
+      "label": "Apple II",
+      "read": "es-systems"
+    },
+    "apple2gs": {
+      "at": "es_systems.xml:153",
+      "label": "Apple IIGS",
+      "read": "es-systems"
+    },
+    "arcade": {
+      "at": "es_systems.xml:163",
+      "label": "Arcade",
+      "read": "es-systems"
+    },
+    "arcadia": {
+      "at": "es_systems.xml:198",
+      "label": "Emerson Arcadia 2001",
+      "read": "es-systems"
+    },
+    "archimedes": {
+      "at": "es_systems.xml:209",
+      "label": "Acorn Archimedes",
+      "read": "es-systems"
+    },
+    "arduboy": {
+      "at": "es_systems.xml:221",
+      "label": "Arduboy Miniature Game System",
+      "read": "es-systems"
+    },
+    "astrocde": {
+      "at": "es_systems.xml:231",
+      "label": "Bally Astrocade",
+      "read": "es-systems"
+    },
+    "atari2600": {
+      "at": "es_systems.xml:241",
+      "label": "Atari 2600",
+      "read": "es-systems"
+    },
+    "atari5200": {
+      "at": "es_systems.xml:257",
+      "label": "Atari 5200",
+      "read": "es-systems"
+    },
+    "atari7800": {
+      "at": "es_systems.xml:268",
+      "label": "Atari 7800 ProSystem",
+      "read": "es-systems"
+    },
+    "atari800": {
+      "at": "es_systems.xml:280",
+      "label": "Atari 800",
+      "read": "es-systems"
+    },
+    "atarijaguar": {
+      "at": "es_systems.xml:290",
+      "label": "Atari Jaguar",
+      "read": "es-systems"
+    },
+    "atarilynx": {
+      "at": "es_systems.xml:318",
+      "label": "Atari Lynx",
+      "read": "es-systems"
+    },
+    "atarist": {
+      "at": "es_systems.xml:330",
+      "label": "Atari ST",
+      "read": "es-systems"
+    },
+    "atarixe": {
+      "at": "es_systems.xml:341",
+      "label": "Atari XE",
+      "read": "es-systems"
+    },
+    "atomiswave": {
+      "at": "es_systems.xml:351",
+      "label": "Sammy Corporation Atomiswave",
+      "read": "es-systems"
+    },
+    "bbcmicro": {
+      "at": "es_systems.xml:362",
+      "label": "Acorn Computers BBC Micro",
+      "read": "es-systems"
+    },
+    "c64": {
+      "at": "es_systems.xml:372",
+      "label": "Commodore 64",
+      "read": "es-systems"
+    },
+    "cdimono1": {
+      "at": "es_systems.xml:386",
+      "label": "Philips CD-i",
+      "read": "es-systems"
+    },
+    "cdtv": {
+      "at": "es_systems.xml:397",
+      "label": "Commodore CDTV",
+      "read": "es-systems"
+    },
+    "chailove": {
+      "at": "es_systems.xml:411",
+      "label": "ChaiLove Game Engine",
+      "read": "es-systems"
+    },
+    "channelf": {
+      "at": "es_systems.xml:420",
+      "label": "Fairchild Channel F",
+      "read": "es-systems"
+    },
+    "coco": {
+      "at": "es_systems.xml:431",
+      "label": "Tandy Color Computer",
+      "read": "es-systems"
+    },
+    "colecovision": {
+      "at": "es_systems.xml:443",
+      "label": "Coleco ColecoVision",
+      "read": "es-systems"
+    },
+    "consolearcade": {
+      "at": "es_systems.xml:460",
+      "label": "Console Arcade Systems",
+      "read": "es-systems"
+    },
+    "cps": {
+      "at": "es_systems.xml:483",
+      "label": "Capcom Play System",
+      "read": "es-systems"
+    },
+    "cps1": {
+      "at": "es_systems.xml:503",
+      "label": "Capcom Play System I",
+      "read": "es-systems"
+    },
+    "cps2": {
+      "at": "es_systems.xml:521",
+      "label": "Capcom Play System II",
+      "read": "es-systems"
+    },
+    "cps3": {
+      "at": "es_systems.xml:539",
+      "label": "Capcom Play System III",
+      "read": "es-systems"
+    },
+    "crvision": {
+      "at": "es_systems.xml:557",
+      "label": "VTech CreatiVision",
+      "read": "es-systems"
+    },
+    "daphne": {
+      "at": "es_systems.xml:568",
+      "label": "Daphne Arcade LaserDisc Emulator",
+      "read": "es-systems"
+    },
+    "desktop": {
+      "at": "es_systems.xml:583",
+      "label": "Desktop Applications",
+      "read": "es-systems"
+    },
+    "doom": {
+      "at": "es_systems.xml:595",
+      "label": "Doom",
+      "read": "es-systems"
+    },
+    "dos": {
+      "at": "es_systems.xml:610",
+      "label": "DOS (PC)",
+      "read": "es-systems"
+    },
+    "dragon32": {
+      "at": "es_systems.xml:626",
+      "label": "Dragon Data Dragon 32",
+      "read": "es-systems"
+    },
+    "dreamcast": {
+      "at": "es_systems.xml:640",
+      "label": "Sega Dreamcast",
+      "read": "es-systems"
+    },
+    "easyrpg": {
+      "at": "es_systems.xml:652",
+      "label": "EasyRPG Game Engine",
+      "read": "es-systems"
+    },
+    "electron": {
+      "at": "es_systems.xml:662",
+      "label": "Acorn Electron",
+      "read": "es-systems"
+    },
+    "emulators": {
+      "at": "wiki-rtd/docs/wiki_management/retrodeck-folders.md:138",
+      "label": "retrodeck-folders",
+      "quote": "| emulators | Emulators | Software that mimics other systems or consoles. |",
+      "read": "folders-page"
+    },
+    "famicom": {
+      "at": "es_systems.xml:696",
+      "label": "Nintendo Family Computer",
+      "read": "es-systems"
+    },
+    "fba": {
+      "at": "es_systems.xml:721",
+      "label": "FinalBurn Alpha",
+      "read": "es-systems"
+    },
+    "fbneo": {
+      "at": "es_systems.xml:734",
+      "label": "FinalBurn Neo",
+      "read": "es-systems"
+    },
+    "fds": {
+      "at": "es_systems.xml:744",
+      "label": "Nintendo Famicom Disk System",
+      "read": "es-systems"
+    },
+    "flash": {
+      "at": "es_systems.xml:761",
+      "label": "Adobe Flash",
+      "read": "es-systems"
+    },
+    "fm7": {
+      "at": "es_systems.xml:771",
+      "label": "Fujitsu FM-7",
+      "read": "es-systems"
+    },
+    "fmtowns": {
+      "at": "es_systems.xml:785",
+      "label": "Fujitsu FM Towns",
+      "read": "es-systems"
+    },
+    "gamate": {
+      "at": "es_systems.xml:807",
+      "label": "Bit Corporation Gamate",
+      "read": "es-systems"
+    },
+    "gameandwatch": {
+      "at": "es_systems.xml:817",
+      "label": "Nintendo Game and Watch",
+      "read": "es-systems"
+    },
+    "gamecom": {
+      "at": "es_systems.xml:829",
+      "label": "Tiger Electronics Game.com",
+      "read": "es-systems"
+    },
+    "gamegear": {
+      "at": "es_systems.xml:839",
+      "label": "Sega Game Gear",
+      "read": "es-systems"
+    },
+    "gb": {
+      "at": "es_systems.xml:860",
+      "label": "Nintendo Game Boy",
+      "read": "es-systems"
+    },
+    "gba": {
+      "at": "es_systems.xml:891",
+      "label": "Nintendo Game Boy Advance",
+      "read": "es-systems"
+    },
+    "gbc": {
+      "at": "es_systems.xml:913",
+      "label": "Nintendo Game Boy Color",
+      "read": "es-systems"
+    },
+    "gc": {
+      "at": "es_systems.xml:944",
+      "label": "Nintendo GameCube",
+      "read": "es-systems"
+    },
+    "genesis": {
+      "at": "es_systems.xml:956",
+      "label": "Sega Genesis",
+      "read": "es-systems"
+    },
+    "gmaster": {
+      "at": "es_systems.xml:972",
+      "label": "Hartung Game Master",
+      "read": "es-systems"
+    },
+    "gx4000": {
+      "at": "es_systems.xml:982",
+      "label": "Amstrad GX4000",
+      "read": "es-systems"
+    },
+    "intellivision": {
+      "at": "es_systems.xml:993",
+      "label": "Mattel Electronics Intellivision",
+      "read": "es-systems"
+    },
+    "j2me": {
+      "at": "es_systems.xml:1004",
+      "label": "Java 2 Micro Edition (J2ME)",
+      "read": "es-systems"
+    },
+    "laserdisc": {
+      "at": "es_systems.xml:1024",
+      "label": "LaserDisc Games",
+      "read": "es-systems"
+    },
+    "lcdgames": {
+      "at": "es_systems.xml:1038",
+      "label": "LCD Handheld Games",
+      "read": "es-systems"
+    },
+    "lowresnx": {
+      "at": "es_systems.xml:1050",
+      "label": "LowRes NX Fantasy Console",
+      "read": "es-systems"
+    },
+    "lutro": {
+      "at": "es_systems.xml:1070",
+      "label": "Lutro Game Engine",
+      "read": "es-systems"
+    },
+    "macintosh": {
+      "at": "es_systems.xml:1079",
+      "label": "Apple Macintosh",
+      "read": "es-systems"
+    },
+    "mame": {
+      "at": "es_systems.xml:1093",
+      "label": "Multiple Arcade Machine Emulator",
+      "read": "es-systems"
+    },
+    "mark3": {
+      "at": "es_systems.xml:1139",
+      "label": "Sega Mark III",
+      "read": "es-systems"
+    },
+    "mastersystem": {
+      "at": "es_systems.xml:1160",
+      "label": "Sega Master System",
+      "read": "es-systems"
+    },
+    "megacd": {
+      "at": "es_systems.xml:1181",
+      "label": "Sega Mega-CD",
+      "read": "es-systems"
+    },
+    "megacdjp": {
+      "at": "es_systems.xml:1197",
+      "label": "Sega Mega-CD",
+      "read": "es-systems"
+    },
+    "megadrive": {
+      "at": "es_systems.xml:1213",
+      "label": "Sega Mega Drive",
+      "read": "es-systems"
+    },
+    "megadrivejp": {
+      "at": "es_systems.xml:1230",
+      "label": "Sega Mega Drive",
+      "read": "es-systems"
+    },
+    "megaduck": {
+      "at": "es_systems.xml:1247",
+      "label": "Creatronic Mega Duck",
+      "read": "es-systems"
+    },
+    "mess": {
+      "at": "es_systems.xml:1258",
+      "label": "Multi Emulator Super System",
+      "read": "es-systems"
+    },
+    "model2": {
+      "at": "es_systems.xml:1267",
+      "label": "Sega Model 2",
+      "read": "es-systems"
+    },
+    "moto": {
+      "at": "es_systems.xml:1294",
+      "label": "Thomson MO/TO Series",
+      "read": "es-systems"
+    },
+    "msx": {
+      "at": "es_systems.xml:1303",
+      "label": "MSX",
+      "read": "es-systems"
+    },
+    "msx1": {
+      "at": "es_systems.xml:1317",
+      "label": "MSX1",
+      "read": "es-systems"
+    },
+    "msx2": {
+      "at": "es_systems.xml:1331",
+      "label": "MSX2",
+      "read": "es-systems"
+    },
+    "msxturbor": {
+      "at": "es_systems.xml:1345",
+      "label": "MSX Turbo R",
+      "read": "es-systems"
+    },
+    "mugen": {
+      "at": "es_systems.xml:1356",
+      "label": "M.U.G.E.N Game Engine",
+      "read": "es-systems"
+    },
+    "multivision": {
+      "at": "es_systems.xml:1365",
+      "label": "Othello Multivision",
+      "read": "es-systems"
+    },
+    "n3ds": {
+      "at": "es_systems.xml:1375",
+      "label": "Nintendo 3DS",
+      "read": "es-systems"
+    },
+    "n64": {
+      "at": "es_systems.xml:1394",
+      "label": "Nintendo 64",
+      "read": "es-systems"
+    },
+    "n64dd": {
+      "at": "es_systems.xml:1412",
+      "label": "Nintendo 64DD",
+      "read": "es-systems"
+    },
+    "naomi": {
+      "at": "es_systems.xml:1424",
+      "label": "Sega NAOMI",
+      "read": "es-systems"
+    },
+    "naomi2": {
+      "at": "es_systems.xml:1435",
+      "label": "Sega NAOMI 2",
+      "read": "es-systems"
+    },
+    "naomigd": {
+      "at": "es_systems.xml:1446",
+      "label": "Sega NAOMI GD-ROM",
+      "read": "es-systems"
+    },
+    "nds": {
+      "at": "es_systems.xml:1457",
+      "label": "Nintendo DS",
+      "read": "es-systems"
+    },
+    "neogeo": {
+      "at": "es_systems.xml:1474",
+      "label": "SNK Neo Geo",
+      "read": "es-systems"
+    },
+    "neogeocd": {
+      "at": "es_systems.xml:1487",
+      "label": "SNK Neo Geo CD",
+      "read": "es-systems"
+    },
+    "neogeocdjp": {
+      "at": "es_systems.xml:1500",
+      "label": "SNK Neo Geo CD",
+      "read": "es-systems"
+    },
+    "nes": {
+      "at": "es_systems.xml:1513",
+      "label": "Nintendo Entertainment System",
+      "read": "es-systems"
+    },
+    "ngp": {
+      "at": "es_systems.xml:1552",
+      "label": "SNK Neo Geo Pocket",
+      "read": "es-systems"
+    },
+    "ngpc": {
+      "at": "es_systems.xml:1564",
+      "label": "SNK Neo Geo Pocket Color",
+      "read": "es-systems"
+    },
+    "odyssey2": {
+      "at": "es_systems.xml:1576",
+      "label": "Magnavox Odyssey 2",
+      "read": "es-systems"
+    },
+    "openbor": {
+      "at": "es_systems.xml:1587",
+      "label": "OpenBOR Game Engine",
+      "read": "es-systems"
+    },
+    "oric": {
+      "at": "es_systems.xml:1597",
+      "label": "Tangerine Computer Systems Oric",
+      "read": "es-systems"
+    },
+    "palm": {
+      "at": "es_systems.xml:1607",
+      "label": "Palm OS",
+      "read": "es-systems"
+    },
+    "pc": {
+      "at": "es_systems.xml:1616",
+      "label": "IBM PC",
+      "read": "es-systems"
+    },
+    "pc88": {
+      "at": "es_systems.xml:1632",
+      "label": "NEC PC-8800 Series",
+      "read": "es-systems"
+    },
+    "pc98": {
+      "at": "es_systems.xml:1642",
+      "label": "NEC PC-9800 Series",
+      "read": "es-systems"
+    },
+    "pcarcade": {
+      "at": "wiki-rtd/docs/wiki_management/retrodeck-folders.md:200",
+      "label": "retrodeck-folders",
+      "quote": "| pcarcade | PC Arcade | PC-based arcade games or emulation. |",
+      "read": "folders-page"
+    },
+    "pcengine": {
+      "at": "es_systems.xml:1669",
+      "label": "NEC PC Engine",
+      "read": "es-systems"
+    },
+    "pcenginecd": {
+      "at": "es_systems.xml:1686",
+      "label": "NEC PC Engine CD",
+      "read": "es-systems"
+    },
+    "pcfx": {
+      "at": "es_systems.xml:1703",
+      "label": "NEC PC-FX",
+      "read": "es-systems"
+    },
+    "pico8": {
+      "at": "es_systems.xml:1713",
+      "label": "PICO-8 Fantasy Console",
+      "read": "es-systems"
+    },
+    "plus4": {
+      "at": "es_systems.xml:1724",
+      "label": "Commodore Plus/4",
+      "read": "es-systems"
+    },
+    "pokemini": {
+      "at": "es_systems.xml:1734",
+      "label": "Nintendo Pok\u00e9mon Mini",
+      "read": "es-systems"
+    },
+    "portmaster": {
+      "at": "es_systems.xml:1760",
+      "label": "PortMaster",
+      "read": "es-systems"
+    },
+    "ports": {
+      "at": "es_systems.xml:1743",
+      "label": "Ports",
+      "read": "es-systems"
+    },
+    "primehack": {
+      "at": "es_systems.xml:1769",
+      "label": "PrimeHack",
+      "read": "es-systems"
+    },
+    "ps2": {
+      "at": "es_systems.xml:1778",
+      "label": "Sony PlayStation 2",
+      "read": "es-systems"
+    },
+    "ps3": {
+      "at": "es_systems.xml:1793",
+      "label": "Sony PlayStation 3",
+      "read": "es-systems"
+    },
+    "psp": {
+      "at": "es_systems.xml:1820",
+      "label": "Sony PlayStation Portable",
+      "read": "es-systems"
+    },
+    "psvita": {
+      "at": "es_systems.xml:1830",
+      "label": "Sony PlayStation Vita",
+      "read": "es-systems"
+    },
+    "psx": {
+      "at": "es_systems.xml:1839",
+      "label": "Sony PlayStation",
+      "read": "es-systems"
+    },
+    "pv1000": {
+      "at": "es_systems.xml:1854",
+      "label": "Casio PV-1000",
+      "read": "es-systems"
+    },
+    "quake": {
+      "at": "es_systems.xml:1864",
+      "label": "Quake",
+      "read": "es-systems"
+    },
+    "satellaview": {
+      "at": "es_systems.xml:1891",
+      "label": "Nintendo Satellaview",
+      "read": "es-systems"
+    },
+    "saturn": {
+      "at": "es_systems.xml:1912",
+      "label": "Sega Saturn",
+      "read": "es-systems"
+    },
+    "saturnjp": {
+      "at": "es_systems.xml:1926",
+      "label": "Sega Saturn",
+      "read": "es-systems"
+    },
+    "scummvm": {
+      "at": "es_systems.xml:1940",
+      "label": "ScummVM Game Engine",
+      "read": "es-systems"
+    },
+    "scv": {
+      "at": "es_systems.xml:1951",
+      "label": "Epoch Super Cassette Vision",
+      "read": "es-systems"
+    },
+    "sega32x": {
+      "at": "es_systems.xml:1961",
+      "label": "Sega Mega Drive 32X",
+      "read": "es-systems"
+    },
+    "sega32xjp": {
+      "at": "es_systems.xml:1973",
+      "label": "Sega Super 32X",
+      "read": "es-systems"
+    },
+    "sega32xna": {
+      "at": "es_systems.xml:1985",
+      "label": "Sega Genesis 32X",
+      "read": "es-systems"
+    },
+    "segacd": {
+      "at": "es_systems.xml:1997",
+      "label": "Sega CD",
+      "read": "es-systems"
+    },
+    "sfc": {
+      "at": "es_systems.xml:2013",
+      "label": "Nintendo SFC (Super Famicom)",
+      "read": "es-systems"
+    },
+    "sg-1000": {
+      "at": "es_systems.xml:2038",
+      "label": "Sega SG-1000",
+      "read": "es-systems"
+    },
+    "sgb": {
+      "at": "es_systems.xml:2054",
+      "label": "Nintendo Super Game Boy",
+      "read": "es-systems"
+    },
+    "snes": {
+      "at": "es_systems.xml:2068",
+      "label": "Nintendo SNES (Super Nintendo)",
+      "read": "es-systems"
+    },
+    "snesna": {
+      "at": "es_systems.xml:2093",
+      "label": "Nintendo SNES (Super Nintendo)",
+      "read": "es-systems"
+    },
+    "solarus": {
+      "at": "es_systems.xml:2118",
+      "label": "Solarus Game Engine",
+      "read": "es-systems"
+    },
+    "spectravideo": {
+      "at": "es_systems.xml:2127",
+      "label": "Spectravideo",
+      "read": "es-systems"
+    },
+    "stv": {
+      "at": "es_systems.xml:2147",
+      "label": "Sega Titan Video Game System",
+      "read": "es-systems"
+    },
+    "sufami": {
+      "at": "es_systems.xml:2159",
+      "label": "Bandai SuFami Turbo",
+      "read": "es-systems"
+    },
+    "supergrafx": {
+      "at": "es_systems.xml:2177",
+      "label": "NEC SuperGrafx",
+      "read": "es-systems"
+    },
+    "supervision": {
+      "at": "es_systems.xml:2193",
+      "label": "Watara Supervision",
+      "read": "es-systems"
+    },
+    "supracan": {
+      "at": "es_systems.xml:2204",
+      "label": "Funtech Super A'Can",
+      "read": "es-systems"
+    },
+    "switch": {
+      "at": "es_systems.xml:2214",
+      "label": "Nintendo Switch",
+      "read": "es-systems"
+    },
+    "symbian": {
+      "at": "wiki-rtd/docs/wiki_management/retrodeck-folders.md:236",
+      "label": "retrodeck-folders",
+      "quote": "| symbian | Symbian OS | Early smartphone platform. |",
+      "read": "folders-page"
+    },
+    "tanodragon": {
+      "at": "es_systems.xml:2238",
+      "label": "Tano Dragon",
+      "read": "es-systems"
+    },
+    "tg-cd": {
+      "at": "es_systems.xml:2266",
+      "label": "NEC TurboGrafx-CD",
+      "read": "es-systems"
+    },
+    "tg16": {
+      "at": "es_systems.xml:2249",
+      "label": "NEC TurboGrafx-16",
+      "read": "es-systems"
+    },
+    "ti99": {
+      "at": "es_systems.xml:2283",
+      "label": "Texas Instruments TI-99",
+      "read": "es-systems"
+    },
+    "tic80": {
+      "at": "es_systems.xml:2293",
+      "label": "TIC-80 Fantasy Computer",
+      "read": "es-systems"
+    },
+    "to8": {
+      "at": "es_systems.xml:2303",
+      "label": "Thomson TO8",
+      "read": "es-systems"
+    },
+    "triforce": {
+      "at": "es_systems.xml:2312",
+      "label": "Namco-Sega-Nintendo Triforce",
+      "read": "es-systems"
+    },
+    "uzebox": {
+      "at": "es_systems.xml:2348",
+      "label": "Uzebox Open Source Console",
+      "read": "es-systems"
+    },
+    "vectrex": {
+      "at": "es_systems.xml:2357",
+      "label": "GCE Vectrex",
+      "read": "es-systems"
+    },
+    "vic20": {
+      "at": "es_systems.xml:2368",
+      "label": "Commodore VIC-20",
+      "read": "es-systems"
+    },
+    "videopac": {
+      "at": "es_systems.xml:2378",
+      "label": "Philips Videopac G7000",
+      "read": "es-systems"
+    },
+    "vircon32": {
+      "at": "es_systems.xml:2389",
+      "label": "Vircon32 Virtual Console",
+      "read": "es-systems"
+    },
+    "virtualboy": {
+      "at": "es_systems.xml:2399",
+      "label": "Nintendo Virtual Boy",
+      "read": "es-systems"
+    },
+    "vsmile": {
+      "at": "es_systems.xml:2420",
+      "label": "VTech V.Smile",
+      "read": "es-systems"
+    },
+    "wasm4": {
+      "at": "es_systems.xml:2431",
+      "label": "WASM-4 Fantasy Console",
+      "read": "es-systems"
+    },
+    "wii": {
+      "at": "es_systems.xml:2440",
+      "label": "Nintendo Wii",
+      "read": "es-systems"
+    },
+    "wiiu": {
+      "at": "es_systems.xml:2451",
+      "label": "Nintendo Wii U",
+      "read": "es-systems"
+    },
+    "windows3x": {
+      "at": "es_systems.xml:2475",
+      "label": "Microsoft Windows 3.x",
+      "read": "es-systems"
+    },
+    "windows9x": {
+      "at": "es_systems.xml:2490",
+      "label": "Microsoft Windows 9x",
+      "read": "es-systems"
+    },
+    "wonderswan": {
+      "at": "es_systems.xml:2505",
+      "label": "Bandai WonderSwan",
+      "read": "es-systems"
+    },
+    "wonderswancolor": {
+      "at": "es_systems.xml:2519",
+      "label": "Bandai WonderSwan Color",
+      "read": "es-systems"
+    },
+    "x1": {
+      "at": "es_systems.xml:2532",
+      "label": "Sharp X1",
+      "read": "es-systems"
+    },
+    "x68000": {
+      "at": "es_systems.xml:2543",
+      "label": "Sharp X68000",
+      "read": "es-systems"
+    },
+    "xbox": {
+      "at": "es_systems.xml:2557",
+      "label": "Microsoft Xbox",
+      "read": "es-systems"
+    },
+    "zmachine": {
+      "at": "es_systems.xml:2592",
+      "label": "Infocom Z-machine",
+      "read": "es-systems"
+    },
+    "zx81": {
+      "at": "es_systems.xml:2602",
+      "label": "Sinclair ZX81",
+      "read": "es-systems"
+    },
+    "zxspectrum": {
+      "at": "es_systems.xml:2623",
+      "label": "Sinclair ZX Spectrum",
+      "read": "es-systems"
+    }
+  },
+  "roms": "{dst}/roms/{dir}",
+  "source": {
+    "commit": "15e1b236eafd2864bd99ffcc9853d2efa2a3916c",
+    "host": "github.com",
+    "note": "RetroDECK's release, 0.10.10b (2026-10-03 08:21 UTC), is built from the newest RetroDECK/components release, whose components_version_list.md names the ES-DE build it ships: components main-20261003-0649, es-de retrodeck-main-20260926-172324. ref is that ES-DE build, in RetroDECK's own ES-DE fork, not RetroDECK/RetroDECK, whose config/retrodeck/helper_files/es_systems.xml is an empty, commented-out template for custom systems. es-systems: the fork's Linux es_systems.xml, the ROM dirs; its MAME commands pass -rompath %GAMEDIR%\\;%ROMPATH%/<system>, so MAME looks for BIOS in that ROM dir. manifests and prepare read RetroDECK/components at main-20261003-0649: each shipped component's component_manifest.json, whose bios entries' paths are the folders RetroDECK's BIOS checker looks in ($bios_path/..., $roms_path/... for Neo Geo and TRS-80, $saves_path/gc/dolphin/<region> for Dolphin's IPL; the dolphin manifest's misspelt $saves_paths_path and $saves_paths_paths_path cannot expand and are not read), and each component_prepare.sh, which makes and points emulators at folders under $bios_path; archive_later/ and archive_old/ hold components 0.10.10b does not ship and are not read. folders-page and guides read RetroDECK/Wiki, which has no tags, at f032c40 (2026-10-03 06:24 UTC), its last commit before the release: the folders page's BIOS and ROM tables, each read only under its own heading, since the page has more tables of the same shape; and each guide's BIOS row and Dolphin's IPL rows. A guide's path is a folder where a / follows it or it fills a table's Directory cell: the PICO-8 guide's `retrodeck/bios/pico-8/pico8` is the binary. wiki_archive/ is not read: it documents emulators RetroDECK no longer ships (Yuzu, Ryujinx).",
+    "reads": [
+      {
+        "kind": "config",
+        "name": "es-systems",
+        "paths": [
+          "resources/systems/linux/es_systems.xml"
+        ],
+        "patterns": [
+          {
+            "dir": "{dst}/roms/{1}",
+            "for": "bios",
+            "regex": "-rompath %GAMEDIR%\\\\?;%ROMPATH%/([\\w-]+)"
+          }
+        ],
+        "rom_reader": "es_systems_xml"
+      },
+      {
+        "commit": "fcd0d72995d7aa2e741e2753ac6914025b2ff1ac",
+        "exclude": "^archive_",
+        "kind": "config",
+        "name": "manifests",
+        "patterns": [
+          {
+            "dir": "{dst}/bios/{1}",
+            "for": "bios",
+            "regex": "\"\\$bios_path/((?:[\\w-]+/)*[\\w-]+)\""
+          },
+          {
+            "dir": "{dst}/bios",
+            "for": "bios",
+            "regex": "\"\\$bios_path\""
+          },
+          {
+            "dir": "{dst}/roms/{1}",
+            "for": "bios",
+            "regex": "\"\\$roms_path/([\\w-]+)\""
+          },
+          {
+            "dir": "{dst}/saves/{1}",
+            "for": "bios",
+            "regex": "\"\\$saves_path/((?:[\\w-]+/)*[\\w-]+)\""
+          }
+        ],
+        "ref": "main-20261003-0649",
+        "repo": "RetroDECK/components",
+        "tree_suffix": "/component_manifest.json"
+      },
+      {
+        "commit": "fcd0d72995d7aa2e741e2753ac6914025b2ff1ac",
+        "exclude": "^archive_",
+        "kind": "code",
+        "name": "prepare",
+        "patterns": [
+          {
+            "dir": "{dst}/bios/{1}",
+            "for": "bios",
+            "regex": "^(?!\\s*#).*?\\$\\{?bios_path\\}?/((?:[\\w.-]+/)*[\\w-]+)(?=/|[\"'\\s;,)\\\\]|$)"
+          },
+          {
+            "dir": "{dst}/bios",
+            "for": "bios",
+            "regex": "^(?!\\s*#).*?\\$\\{?bios_path\\}?(?=[\"'\\s;,)]|$)"
+          }
+        ],
+        "ref": "main-20261003-0649",
+        "repo": "RetroDECK/components",
+        "tree_suffix": "/component_prepare.sh"
+      },
+      {
+        "commit": "f032c4002b3dc4c894c583b70d5ed8a695f075ab",
+        "kind": "docs",
+        "name": "folders-page",
+        "paths": [
+          "wiki-rtd/docs/wiki_management/retrodeck-folders.md"
+        ],
+        "patterns": [
+          {
+            "dir": "{dst}/bios/{1}",
+            "for": "bios",
+            "regex": "^\\|\\s*([A-Za-z0-9][\\w.+-]*)\\s*\\|",
+            "section": "^## BIOS Directory"
+          },
+          {
+            "dir": "{1}",
+            "for": "rom",
+            "regex": "^\\|\\s*([A-Za-z0-9][\\w.+-]*)\\s*\\|",
+            "section": "^## ROMs Directory"
+          }
+        ],
+        "ref": "f032c4002b3dc4c894c583b70d5ed8a695f075ab",
+        "repo": "RetroDECK/Wiki"
+      },
+      {
+        "commit": "f032c4002b3dc4c894c583b70d5ed8a695f075ab",
+        "exclude": "/wiki_archive/",
+        "kind": "docs",
+        "name": "guides",
+        "patterns": [
+          {
+            "dir": "{dst}/bios/{1}",
+            "for": "bios",
+            "regex": "`retrodeck/bios/((?:[\\w-]+/)*[\\w-]+)(?:/<[^`]*>/?|/)`"
+          },
+          {
+            "dir": "{dst}/bios/{1}",
+            "for": "bios",
+            "regex": "\\|\\s*`retrodeck/bios/((?:[\\w-]+/)*[\\w-]+)/?`\\s*\\|"
+          },
+          {
+            "dir": "{dst}/bios",
+            "for": "bios",
+            "regex": "`retrodeck/bios/?`"
+          },
+          {
+            "dir": "{dst}/roms/{1}",
+            "for": "bios",
+            "regex": "^\\|\\s*BIOS[^|]*\\|\\s*`retrodeck/roms/([\\w-]+)/?`"
+          },
+          {
+            "dir": "{dst}/saves/{1}",
+            "for": "bios",
+            "regex": "^\\|\\s*`IPL\\.bin`[^|]*\\|\\s*`retrodeck/saves/((?:[\\w-]+/)*[\\w-]+)/?`"
+          }
+        ],
+        "ref": "f032c4002b3dc4c894c583b70d5ed8a695f075ab",
+        "repo": "RetroDECK/Wiki",
+        "tree_prefix": "wiki-rtd/docs/",
+        "tree_suffix": ".md"
+      }
+    ],
+    "ref": "retrodeck-main-20260926-172324",
+    "repo": "RetroDECK/ES-DE"
+  },
+  "systems": {
+    "arcade_finalburnneo": {
+      "bios_dirs": [
+        "{dst}/roms/fbneo",
+        "{dst}/bios/fbneo",
+        "{dst}/bios"
+      ],
+      "rom_dirs": [
+        "fbneo"
+      ]
+    },
+    "arcade_mame2003plus": {
+      "bios_dirs": [
+        "{dst}/roms/arcade",
+        "{dst}/bios"
+      ],
+      "rom_dirs": [
+        "arcade"
+      ]
+    },
+    "atari_2600": {
+      "rom_dirs": [
+        "atari2600"
+      ]
+    },
+    "atari_5200": {
+      "rom_dirs": [
+        "atari5200"
+      ]
+    },
+    "atari_7800": {
+      "bios_dirs": [
+        "{dst}/roms/atari7800",
+        "{dst}/bios"
+      ],
+      "rom_dirs": [
+        "atari7800"
+      ]
+    },
+    "atari_jaguar": {
+      "bios_dirs": [
+        "{dst}/roms/atarijaguar",
+        "{dst}/bios"
+      ],
+      "rom_dirs": [
+        "atarijaguar"
+      ]
+    },
+    "atari_lynx": {
+      "rom_dirs": [
+        "atarilynx"
+      ]
+    },
+    "cbs_colecovision": {
+      "rom_dirs": [
+        "colecovision"
+      ]
+    },
+    "commodore_64": {
+      "rom_dirs": [
+        "c64"
+      ]
+    },
+    "microsoft_xbox": {
+      "rom_dirs": [
+        "xbox"
+      ]
+    },
+    "nec_supergrafx": {
+      "rom_dirs": [
+        "supergrafx"
+      ]
+    },
+    "nec_turbografx_16": {
+      "rom_dirs": [
+        "tg16"
+      ]
+    },
+    "nec_turbografx_cd": {
+      "rom_dirs": [
+        "tg-cd"
+      ]
+    },
+    "nintendo_3ds": {
+      "bios_dirs": [
+        "{dst}/bios/citra"
+      ],
+      "rom_dirs": [
+        "n3ds"
+      ]
+    },
+    "nintendo_64": {
+      "bios_dirs": [
+        "{dst}/bios/Mupen64plus",
+        "{dst}/bios"
+      ],
+      "rom_dirs": [
+        "n64"
+      ]
+    },
+    "nintendo_ds": {
+      "rom_dirs": [
+        "nds"
+      ]
+    },
+    "nintendo_famicom_disk_system": {
+      "rom_dirs": [
+        "fds"
+      ]
+    },
+    "nintendo_game_boy": {
+      "rom_dirs": [
+        "gb"
+      ]
+    },
+    "nintendo_game_boy_advance": {
+      "rom_dirs": [
+        "gba"
+      ]
+    },
+    "nintendo_game_boy_color": {
+      "rom_dirs": [
+        "gbc"
+      ]
+    },
+    "nintendo_gamecube": {
+      "bios_dirs": [
+        "{dst}/saves/gc/dolphin"
+      ],
+      "rom_dirs": [
+        "gc"
+      ]
+    },
+    "nintendo_nes": {
+      "rom_dirs": [
+        "nes"
+      ]
+    },
+    "nintendo_pokemon_mini": {
+      "rom_dirs": [
+        "pokemini"
+      ]
+    },
+    "nintendo_snes": {
+      "rom_dirs": [
+        "snes"
+      ]
+    },
+    "nintendo_super_game_boy": {
+      "rom_dirs": [
+        "sgb"
+      ]
+    },
+    "nintendo_switch": {
+      "bios_dirs": [
+        "{dst}/bios/switch"
+      ],
+      "rom_dirs": [
+        "switch"
+      ]
+    },
+    "nintendo_virtual_boy": {
+      "rom_dirs": [
+        "virtualboy"
+      ]
+    },
+    "nintendo_wii": {
+      "rom_dirs": [
+        "wii"
+      ]
+    },
+    "nintendo_wiiu": {
+      "bios_dirs": [
+        "{dst}/bios/cemu"
+      ],
+      "rom_dirs": [
+        "wiiu"
+      ]
+    },
+    "pico_8": {
+      "bios_dirs": [
+        "{dst}/bios/pico-8"
+      ],
+      "rom_dirs": [
+        "pico8"
+      ]
+    },
+    "sega_32x": {
+      "rom_dirs": [
+        "sega32x"
+      ]
+    },
+    "sega_cd": {
+      "rom_dirs": [
+        "segacd"
+      ]
+    },
+    "sega_dreamcast": {
+      "bios_dirs": [
+        "{dst}/bios/dc",
+        "{dst}/bios"
+      ],
+      "rom_dirs": [
+        "dreamcast"
+      ]
+    },
+    "sega_game_gear": {
+      "rom_dirs": [
+        "gamegear"
+      ]
+    },
+    "sega_genesis": {
+      "rom_dirs": [
+        "genesis"
+      ]
+    },
+    "sega_master_system": {
+      "rom_dirs": [
+        "mastersystem"
+      ]
+    },
+    "sega_naomi": {
+      "bios_dirs": [
+        "{dst}/bios/dc",
+        "{dst}/bios"
+      ],
+      "rom_dirs": [
+        "naomi"
+      ]
+    },
+    "sega_saturn": {
+      "rom_dirs": [
+        "saturn"
+      ]
+    },
+    "sega_sg_1000": {
+      "rom_dirs": [
+        "sg-1000"
+      ]
+    },
+    "snk_neo_geo": {
+      "bios_dirs": [
+        "{dst}/roms/neogeo",
+        "{dst}/bios"
+      ],
+      "rom_dirs": [
+        "neogeo"
+      ]
+    },
+    "snk_neo_geo_cd": {
+      "bios_dirs": [
+        "{dst}/roms/neogeocd",
+        "{dst}/bios"
+      ],
+      "rom_dirs": [
+        "neogeocd"
+      ]
+    },
+    "snk_neo_geo_pocket": {
+      "rom_dirs": [
+        "ngp"
+      ]
+    },
+    "snk_neo_geo_pocket_color": {
+      "rom_dirs": [
+        "ngpc"
+      ]
+    },
+    "sony_playstation": {
+      "rom_dirs": [
+        "psx"
+      ]
+    },
+    "sony_playstation_2": {
+      "rom_dirs": [
+        "ps2"
+      ]
+    },
+    "sony_playstation_3": {
+      "bios_dirs": [
+        "{dst}/bios/rpcs3"
+      ],
+      "rom_dirs": [
+        "ps3"
+      ]
+    },
+    "sony_playstation_portable": {
+      "bios_dirs": [
+        "{dst}/bios/PPSSPP",
+        "{dst}/bios"
+      ],
+      "rom_dirs": [
+        "psp"
+      ]
+    },
+    "sony_playstation_vita": {
+      "bios_dirs": [
+        "{dst}/bios/Vita3K"
+      ],
+      "rom_dirs": [
+        "psvita"
+      ]
+    }
+  }
+}

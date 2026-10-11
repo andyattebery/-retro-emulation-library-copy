@@ -1,0 +1,2701 @@
+{
+  "bios_dirs": {
+    "{dst}/MUOS/bios": {
+      "at": "Atari 5200/global.ini:8",
+      "from": "source",
+      "read": "assign"
+    },
+    "{dst}/MUOS/bios/PPSSPP": {
+      "at": "init/MUOS/bios/PPSSPP",
+      "from": "source",
+      "label": "PPSSPP",
+      "read": "init-bios"
+    },
+    "{dst}/MUOS/bios/dc": {
+      "at": "script/launch/ext-flycast.sh:27",
+      "from": "source",
+      "label": "ext-flycast",
+      "read": "launch-scripts"
+    },
+    "{dst}/MUOS/bios/fbneo": {
+      "at": "init/MUOS/bios/fbneo",
+      "from": "source",
+      "label": "fbneo",
+      "read": "init-bios"
+    },
+    "{dst}/MUOS/bios/mame2003": {
+      "at": "init/MUOS/bios/mame2003",
+      "from": "source",
+      "label": "mame2003",
+      "read": "init-bios"
+    },
+    "{dst}/MUOS/bios/mame2003-xtreme": {
+      "at": "init/MUOS/bios/mame2003-xtreme",
+      "from": "source",
+      "label": "mame2003-xtreme",
+      "read": "init-bios"
+    },
+    "{dst}/MUOS/bios/nxengine": {
+      "at": "init/MUOS/bios/nxengine",
+      "from": "source",
+      "label": "nxengine",
+      "read": "init-bios"
+    },
+    "{dst}/MUOS/bios/pico-8": {
+      "at": "script/launch/ext-pico8.sh:30",
+      "from": "source",
+      "label": "ext-pico8, extract",
+      "read": "launch-scripts"
+    },
+    "{dst}/MUOS/bios/pico8": {
+      "at": "script/launch/ext-pico8.sh:28",
+      "from": "source",
+      "label": "ext-pico8",
+      "read": "launch-scripts"
+    },
+    "{dst}/MUOS/bios/same_cdi/bios": {
+      "at": "Philips CDi/global.ini:9",
+      "from": "source",
+      "label": "Philips CDi",
+      "read": "assign"
+    }
+  },
+  "default_bios_dir": "{dst}/MUOS/bios",
+  "format": 6,
+  "label": "MuOS",
+  "media": "",
+  "media_source": "",
+  "rom_dirs": {
+    "2600": {
+      "at": "Atari 2600/global.ini:12",
+      "label": "Atari 2600",
+      "read": "assign"
+    },
+    "32x": {
+      "at": "Sega 32X/global.ini:14",
+      "label": "Sega 32X",
+      "read": "assign"
+    },
+    "3d0": {
+      "at": "The 3DO Company - 3DO/global.ini:8",
+      "label": "The 3DO Company - 3DO",
+      "read": "assign"
+    },
+    "3do": {
+      "at": "The 3DO Company - 3DO/global.ini:9",
+      "label": "The 3DO Company - 3DO",
+      "read": "assign"
+    },
+    "5200": {
+      "at": "Atari 5200/global.ini:23",
+      "label": "Atari 5200",
+      "read": "assign"
+    },
+    "64": {
+      "at": "Nintendo N64/global.ini:17",
+      "label": "Nintendo N64",
+      "read": "assign"
+    },
+    "64dd": {
+      "at": "Nintendo N64/global.ini:16",
+      "label": "Nintendo N64",
+      "read": "assign"
+    },
+    "7800": {
+      "at": "Atari 7800/global.ini:15",
+      "label": "Atari 7800",
+      "read": "assign"
+    },
+    "800": {
+      "at": "Atari 800/global.ini:23",
+      "label": "Atari 800",
+      "read": "assign"
+    },
+    "EasyRPG": {
+      "at": "systems/misc/easyrpg.md:19",
+      "label": "easyrpg",
+      "quote": "In the root of the roms/EasyRPG directory create a text file named `<name of game>.cfg` containing the name of the file used to launch the game.",
+      "read": "docs"
+    },
+    "Ports": {
+      "at": "installation/portmaster.md:87",
+      "label": "portmaster",
+      "quote": "* The .sh file goes in `/roms/Ports/`",
+      "read": "docs"
+    },
+    "ScummVM": {
+      "at": "systems/misc/scummvm.md:39",
+      "label": "scummvm",
+      "quote": "```roms/ScummVM/.Day of the Tentacle```",
+      "read": "docs"
+    },
+    "a2600": {
+      "at": "Atari 2600/global.ini:11",
+      "label": "Atari 2600",
+      "read": "assign"
+    },
+    "a5200": {
+      "at": "Atari 5200/global.ini:22",
+      "label": "Atari 5200",
+      "read": "assign"
+    },
+    "a7800": {
+      "at": "Atari 7800/global.ini:14",
+      "label": "Atari 7800",
+      "read": "assign"
+    },
+    "a800": {
+      "at": "Atari 800/global.ini:22",
+      "label": "Atari 800",
+      "read": "assign"
+    },
+    "amiga": {
+      "at": "Commodore Amiga/global.ini:38",
+      "label": "Commodore Amiga",
+      "read": "assign"
+    },
+    "amiga500": {
+      "at": "Commodore Amiga/global.ini:37",
+      "label": "Commodore Amiga",
+      "read": "assign"
+    },
+    "amstrad": {
+      "at": "Amstrad/global.ini:8",
+      "label": "Amstrad",
+      "read": "assign"
+    },
+    "amstradcpc": {
+      "at": "Amstrad/global.ini:9",
+      "label": "Amstrad",
+      "read": "assign"
+    },
+    "app": {
+      "at": "External - Ports/global.ini:16",
+      "label": "External - Ports",
+      "read": "assign"
+    },
+    "apps": {
+      "at": "External - Ports/global.ini:15",
+      "label": "External - Ports",
+      "read": "assign"
+    },
+    "arcade": {
+      "at": "Arcade/global.ini:9",
+      "label": "Arcade",
+      "read": "assign"
+    },
+    "arcadeatomiswave": {
+      "at": "Sega Atomiswave Naomi/global.ini:21",
+      "label": "Sega Atomiswave Naomi",
+      "read": "assign"
+    },
+    "arcadehbmame": {
+      "at": "Arcade/global.ini:8",
+      "label": "Arcade",
+      "read": "assign"
+    },
+    "arcadenaomi": {
+      "at": "Sega Atomiswave Naomi/global.ini:20",
+      "label": "Sega Atomiswave Naomi",
+      "read": "assign"
+    },
+    "arcadeneogeo": {
+      "at": "SNK Neo Geo/global.ini:16",
+      "label": "SNK Neo Geo",
+      "read": "assign"
+    },
+    "arcadeneogeocd": {
+      "at": "SNK Neo Geo CD/global.ini:15",
+      "label": "SNK Neo Geo CD",
+      "read": "assign"
+    },
+    "arcadesegaatomiswave": {
+      "at": "Sega Atomiswave Naomi/global.ini:19",
+      "label": "Sega Atomiswave Naomi",
+      "read": "assign"
+    },
+    "arcadeseganaomi": {
+      "at": "Sega Atomiswave Naomi/global.ini:18",
+      "label": "Sega Atomiswave Naomi",
+      "read": "assign"
+    },
+    "arcadesnk": {
+      "at": "SNK Neo Geo/global.ini:15",
+      "label": "SNK Neo Geo",
+      "read": "assign"
+    },
+    "arcadesnkneogeo": {
+      "at": "SNK Neo Geo/global.ini:14",
+      "label": "SNK Neo Geo",
+      "read": "assign"
+    },
+    "arcadevertical": {
+      "at": "Arcade/global.ini:10",
+      "label": "Arcade",
+      "read": "assign"
+    },
+    "arcatomiswave": {
+      "at": "Sega Atomiswave Naomi/global.ini:17",
+      "label": "Sega Atomiswave Naomi",
+      "read": "assign"
+    },
+    "arcnaomi": {
+      "at": "Sega Atomiswave Naomi/global.ini:16",
+      "label": "Sega Atomiswave Naomi",
+      "read": "assign"
+    },
+    "arcneogeo": {
+      "at": "SNK Neo Geo/global.ini:13",
+      "label": "SNK Neo Geo",
+      "read": "assign"
+    },
+    "arcneogeocd": {
+      "at": "SNK Neo Geo CD/global.ini:14",
+      "label": "SNK Neo Geo CD",
+      "read": "assign"
+    },
+    "arcsegaatomiswave": {
+      "at": "Sega Atomiswave Naomi/global.ini:15",
+      "label": "Sega Atomiswave Naomi",
+      "read": "assign"
+    },
+    "arcseganaomi": {
+      "at": "Sega Atomiswave Naomi/global.ini:14",
+      "label": "Sega Atomiswave Naomi",
+      "read": "assign"
+    },
+    "arduboy": {
+      "at": "Arduboy/global.ini:8",
+      "label": "Arduboy",
+      "read": "assign"
+    },
+    "ast": {
+      "at": "Atari ST-STE-TT-Falcon/global.ini:14",
+      "label": "Atari ST-STE-TT-Falcon",
+      "read": "assign"
+    },
+    "aste": {
+      "at": "Atari ST-STE-TT-Falcon/global.ini:15",
+      "label": "Atari ST-STE-TT-Falcon",
+      "read": "assign"
+    },
+    "atari": {
+      "at": "Atari 2600/global.ini:9",
+      "label": "Atari 2600",
+      "read": "assign"
+    },
+    "atari2600": {
+      "at": "Atari 2600/global.ini:10",
+      "label": "Atari 2600",
+      "read": "assign"
+    },
+    "atari5200": {
+      "at": "Atari 5200/global.ini:21",
+      "label": "Atari 5200",
+      "read": "assign"
+    },
+    "atari7800": {
+      "at": "Atari 7800/global.ini:13",
+      "label": "Atari 7800",
+      "read": "assign"
+    },
+    "atari800": {
+      "at": "Atari 800/global.ini:21",
+      "label": "Atari 800",
+      "read": "assign"
+    },
+    "atarifalcon": {
+      "at": "Atari ST-STE-TT-Falcon/global.ini:16",
+      "label": "Atari ST-STE-TT-Falcon",
+      "read": "assign"
+    },
+    "atarijaguar": {
+      "at": "Atari Jaguar/global.ini:9",
+      "label": "Atari Jaguar",
+      "read": "assign"
+    },
+    "atarilynx": {
+      "at": "Atari Lynx/global.ini:12",
+      "label": "Atari Lynx",
+      "read": "assign"
+    },
+    "atarist": {
+      "at": "Atari ST-STE-TT-Falcon/global.ini:12",
+      "label": "Atari ST-STE-TT-Falcon",
+      "read": "assign"
+    },
+    "atariste": {
+      "at": "Atari ST-STE-TT-Falcon/global.ini:13",
+      "label": "Atari ST-STE-TT-Falcon",
+      "read": "assign"
+    },
+    "ataritt": {
+      "at": "Atari ST-STE-TT-Falcon/global.ini:19",
+      "label": "Atari ST-STE-TT-Falcon",
+      "read": "assign"
+    },
+    "atomiswave": {
+      "at": "Sega Atomiswave Naomi/global.ini:13",
+      "label": "Sega Atomiswave Naomi",
+      "read": "assign"
+    },
+    "audio": {
+      "at": "Media Player/global.ini:13",
+      "label": "Media Player",
+      "read": "assign"
+    },
+    "aw": {
+      "at": "Sega Atomiswave Naomi/global.ini:12",
+      "label": "Sega Atomiswave Naomi",
+      "read": "assign"
+    },
+    "bandaiwonderswan": {
+      "at": "Bandai WonderSwan Color/global.ini:15",
+      "label": "Bandai WonderSwan Color",
+      "read": "assign"
+    },
+    "bandaiwonderswancolor": {
+      "at": "Bandai WonderSwan Color/global.ini:14",
+      "label": "Bandai WonderSwan Color",
+      "read": "assign"
+    },
+    "bgb": {
+      "at": "Nintendo Game Boy Color/global.ini:15",
+      "label": "Nintendo Game Boy Color",
+      "read": "assign"
+    },
+    "book": {
+      "at": "Book Reader/global.ini:9",
+      "label": "Book Reader",
+      "read": "assign"
+    },
+    "books": {
+      "at": "Book Reader/global.ini:8",
+      "label": "Book Reader",
+      "read": "assign"
+    },
+    "bws": {
+      "at": "Bandai WonderSwan Color/global.ini:13",
+      "label": "Bandai WonderSwan Color",
+      "read": "assign"
+    },
+    "bwsc": {
+      "at": "Bandai WonderSwan Color/global.ini:12",
+      "label": "Bandai WonderSwan Color",
+      "read": "assign"
+    },
+    "c128": {
+      "at": "Commodore C128/global.ini:10",
+      "label": "Commodore C128",
+      "read": "assign"
+    },
+    "c64": {
+      "at": "Commodore C64/global.ini:11",
+      "label": "Commodore C64",
+      "read": "assign"
+    },
+    "cavestory": {
+      "at": "Cave Story/global.ini:12",
+      "label": "Cave Story",
+      "read": "assign"
+    },
+    "cbmii": {
+      "at": "Commodore CBM-II/global.ini:9",
+      "label": "Commodore CBM-II",
+      "read": "assign"
+    },
+    "cdg": {
+      "at": "Karaoke/global.ini:8",
+      "label": "Karaoke",
+      "read": "assign"
+    },
+    "cdi": {
+      "at": "Philips CDi/global.ini:18",
+      "label": "Philips CDi",
+      "read": "assign"
+    },
+    "cglpsdl2": {
+      "at": "Crisp Game Lib/global.ini:8",
+      "label": "Crisp Game Lib",
+      "read": "assign"
+    },
+    "chailove": {
+      "at": "ChaiLove/global.ini:8",
+      "label": "ChaiLove",
+      "read": "assign"
+    },
+    "channelf": {
+      "at": "Fairchild Channel F/global.ini:10",
+      "label": "Fairchild Channel F",
+      "read": "assign"
+    },
+    "chip8": {
+      "at": "CHIP-8/global.ini:11",
+      "label": "CHIP-8",
+      "read": "assign"
+    },
+    "chipeight": {
+      "at": "CHIP-8/global.ini:10",
+      "label": "CHIP-8",
+      "read": "assign"
+    },
+    "coco": {
+      "at": "Dragon and Tandy/global.ini:8",
+      "label": "Dragon and Tandy 8-bit",
+      "read": "assign"
+    },
+    "coleco": {
+      "at": "ColecoVision/global.ini:13",
+      "label": "ColecoVision",
+      "read": "assign"
+    },
+    "colecovision": {
+      "at": "ColecoVision/global.ini:12",
+      "label": "ColecoVision",
+      "read": "assign"
+    },
+    "commodore": {
+      "at": "Commodore C64/global.ini:10",
+      "label": "Commodore C64",
+      "read": "assign"
+    },
+    "commodore128": {
+      "at": "Commodore C128/global.ini:9",
+      "label": "Commodore C128",
+      "read": "assign"
+    },
+    "commodore64": {
+      "at": "Commodore C64/global.ini:9",
+      "label": "Commodore C64",
+      "read": "assign"
+    },
+    "commodoreamiga": {
+      "at": "Commodore Amiga/global.ini:36",
+      "label": "Commodore Amiga",
+      "read": "assign"
+    },
+    "commodorec128": {
+      "at": "Commodore C128/global.ini:8",
+      "label": "Commodore C128",
+      "read": "assign"
+    },
+    "commodorec64": {
+      "at": "Commodore C64/global.ini:8",
+      "label": "Commodore C64",
+      "read": "assign"
+    },
+    "commodorecbmii": {
+      "at": "Commodore CBM-II/global.ini:8",
+      "label": "Commodore CBM-II",
+      "read": "assign"
+    },
+    "commodorepet": {
+      "at": "Commodore PET/global.ini:9",
+      "label": "Commodore PET",
+      "read": "assign"
+    },
+    "commodorevic20": {
+      "at": "Commodore VIC-20/global.ini:9",
+      "label": "Commodore VIC-20",
+      "read": "assign"
+    },
+    "cougarboy": {
+      "at": "Mega Duck - Cougar Boy/global.ini:9",
+      "label": "Mega Duck - Cougar Boy",
+      "read": "assign"
+    },
+    "cpc": {
+      "at": "Amstrad/global.ini:10",
+      "label": "Amstrad",
+      "read": "assign"
+    },
+    "cps": {
+      "at": "Arcade/global.ini:11",
+      "label": "Arcade",
+      "read": "assign"
+    },
+    "crisp": {
+      "at": "Crisp Game Lib/global.ini:9",
+      "label": "Crisp Game Lib",
+      "read": "assign"
+    },
+    "dc": {
+      "at": "Sega Dreamcast/global.ini:15",
+      "label": "Sega Dreamcast",
+      "read": "assign"
+    },
+    "dice": {
+      "at": "Discrete Integrated Circuit Emulator/global.ini:8",
+      "label": "Discrete Integrated Circuit Emulator",
+      "read": "assign"
+    },
+    "dmg": {
+      "at": "Nintendo Game Boy/global.ini:16",
+      "label": "Nintendo Game Boy",
+      "read": "assign"
+    },
+    "doom": {
+      "at": "Doom/global.ini:9",
+      "label": "Doom",
+      "read": "assign"
+    },
+    "dos": {
+      "at": "PC DOS/global.ini:12",
+      "label": "PC DOS",
+      "read": "assign"
+    },
+    "dosbox": {
+      "at": "PC DOS/global.ini:11",
+      "label": "PC DOS",
+      "read": "assign"
+    },
+    "dragon": {
+      "at": "Dragon and Tandy/global.ini:9",
+      "label": "Dragon and Tandy 8-bit",
+      "read": "assign"
+    },
+    "dragon32": {
+      "at": "Dragon and Tandy/global.ini:10",
+      "label": "Dragon and Tandy 8-bit",
+      "read": "assign"
+    },
+    "dragon64": {
+      "at": "Dragon and Tandy/global.ini:11",
+      "label": "Dragon and Tandy 8-bit",
+      "read": "assign"
+    },
+    "dreamcast": {
+      "at": "Sega Dreamcast/global.ini:14",
+      "label": "Sega Dreamcast",
+      "read": "assign"
+    },
+    "ds": {
+      "at": "Nintendo DS/global.ini:15",
+      "label": "Nintendo DS",
+      "read": "assign"
+    },
+    "dsi": {
+      "at": "Nintendo DS/global.ini:14",
+      "label": "Nintendo DS",
+      "read": "assign"
+    },
+    "easyrpg": {
+      "at": "RPG Maker 2000 - 2003/global.ini:9",
+      "label": "RPG Maker 2000 - 2003",
+      "read": "assign"
+    },
+    "eighthundred": {
+      "at": "Atari 800/global.ini:20",
+      "label": "Atari 800",
+      "read": "assign"
+    },
+    "epsxe": {
+      "at": "Sony PlayStation/global.ini:51",
+      "label": "Sony PlayStation",
+      "read": "assign"
+    },
+    "external": {
+      "at": "External - Ports/global.ini:14",
+      "label": "External - Ports",
+      "read": "assign"
+    },
+    "externalport": {
+      "at": "External - Ports/global.ini:13",
+      "label": "External - Ports",
+      "read": "assign"
+    },
+    "externalports": {
+      "at": "External - Ports/global.ini:12",
+      "label": "External - Ports",
+      "read": "assign"
+    },
+    "fairchild": {
+      "at": "Fairchild Channel F/global.ini:9",
+      "label": "Fairchild Channel F",
+      "read": "assign"
+    },
+    "fairchildchannelf": {
+      "at": "Fairchild Channel F/global.ini:8",
+      "label": "Fairchild Channel F",
+      "read": "assign"
+    },
+    "falcon": {
+      "at": "Atari ST-STE-TT-Falcon/global.ini:17",
+      "label": "Atari ST-STE-TT-Falcon",
+      "read": "assign"
+    },
+    "famicom": {
+      "at": "Nintendo NES - Famicom/global.ini:21",
+      "label": "Nintendo NES - Famicom",
+      "read": "assign"
+    },
+    "famicomdisksystem": {
+      "at": "Nintendo Famicom Disk System/global.ini:15",
+      "label": "Nintendo Famicom Disk System",
+      "read": "assign"
+    },
+    "famicomds": {
+      "at": "Nintendo Famicom Disk System/global.ini:16",
+      "label": "Nintendo Famicom Disk System",
+      "read": "assign"
+    },
+    "fbnneogeo": {
+      "at": "SNK Neo Geo/global.ini:12",
+      "label": "SNK Neo Geo",
+      "read": "assign"
+    },
+    "fc": {
+      "at": "Nintendo NES - Famicom/global.ini:20",
+      "label": "Nintendo NES - Famicom",
+      "read": "assign"
+    },
+    "fcds": {
+      "at": "Nintendo Famicom Disk System/global.ini:14",
+      "label": "Nintendo Famicom Disk System",
+      "read": "assign"
+    },
+    "fcnes": {
+      "at": "Nintendo NES - Famicom/global.ini:19",
+      "label": "Nintendo NES - Famicom",
+      "read": "assign"
+    },
+    "fds": {
+      "at": "Nintendo Famicom Disk System/global.ini:13",
+      "label": "Nintendo Famicom Disk System",
+      "read": "assign"
+    },
+    "fiftytwohundred": {
+      "at": "Atari 5200/global.ini:20",
+      "label": "Atari 5200",
+      "read": "assign"
+    },
+    "flycast": {
+      "at": "Sega Dreamcast/global.ini:13",
+      "label": "Sega Dreamcast",
+      "read": "assign"
+    },
+    "galaksija": {
+      "at": "Galaksija Retro Computer/global.ini:8",
+      "label": "Galaksija Retro Computer",
+      "read": "assign"
+    },
+    "galretro": {
+      "at": "Galaksija Retro Computer/global.ini:9",
+      "label": "Galaksija Retro Computer",
+      "read": "assign"
+    },
+    "gameandwatch": {
+      "at": "Handheld Electronic - Game and Watch/global.ini:13",
+      "label": "Handheld Electronic - Game and Watch",
+      "read": "assign"
+    },
+    "gameboy": {
+      "at": "Nintendo Game Boy/global.ini:15",
+      "label": "Nintendo Game Boy",
+      "read": "assign"
+    },
+    "gameboyadvance": {
+      "at": "Nintendo Game Boy Advance/global.ini:21",
+      "label": "Nintendo Game Boy Advance",
+      "read": "assign"
+    },
+    "gamegear": {
+      "at": "Sega Game Gear/global.ini:14",
+      "label": "Sega Game Gear",
+      "read": "assign"
+    },
+    "gamegearhacks": {
+      "at": "Sega Game Gear/global.ini:13",
+      "label": "Sega Game Gear",
+      "read": "assign"
+    },
+    "gamenwatch": {
+      "at": "Handheld Electronic - Game and Watch/global.ini:12",
+      "label": "Handheld Electronic - Game and Watch",
+      "read": "assign"
+    },
+    "gametank": {
+      "at": "Game Tank/global.ini:9",
+      "label": "Game Tank",
+      "read": "assign"
+    },
+    "gb": {
+      "at": "Nintendo Game Boy/global.ini:14",
+      "label": "Nintendo Game Boy",
+      "read": "assign"
+    },
+    "gba": {
+      "at": "Nintendo Game Boy Advance/global.ini:20",
+      "label": "Nintendo Game Boy Advance",
+      "read": "assign"
+    },
+    "gbadvance": {
+      "at": "Nintendo Game Boy Advance/global.ini:19",
+      "label": "Nintendo Game Boy Advance",
+      "read": "assign"
+    },
+    "gbahacks": {
+      "at": "Nintendo Game Boy Advance/global.ini:18",
+      "label": "Nintendo Game Boy Advance",
+      "read": "assign"
+    },
+    "gbc": {
+      "at": "Nintendo Game Boy Color/global.ini:14",
+      "label": "Nintendo Game Boy Color",
+      "read": "assign"
+    },
+    "gbchacks": {
+      "at": "Nintendo Game Boy Color/global.ini:13",
+      "label": "Nintendo Game Boy Color",
+      "read": "assign"
+    },
+    "gbcolor": {
+      "at": "Nintendo Game Boy Color/global.ini:12",
+      "label": "Nintendo Game Boy Color",
+      "read": "assign"
+    },
+    "gbdmg": {
+      "at": "Nintendo Game Boy/global.ini:13",
+      "label": "Nintendo Game Boy",
+      "read": "assign"
+    },
+    "gbhacks": {
+      "at": "Nintendo Game Boy/global.ini:12",
+      "label": "Nintendo Game Boy",
+      "read": "assign"
+    },
+    "gbsp": {
+      "at": "Nintendo Game Boy Advance/global.ini:17",
+      "label": "Nintendo Game Boy Advance",
+      "read": "assign"
+    },
+    "gce": {
+      "at": "GCE Vectrex/global.ini:10",
+      "label": "GCE Vectrex",
+      "read": "assign"
+    },
+    "gcevectrex": {
+      "at": "GCE Vectrex/global.ini:9",
+      "label": "GCE Vectrex",
+      "read": "assign"
+    },
+    "gen": {
+      "at": "Sega Mega Drive - Genesis/global.ini:23",
+      "label": "Sega Mega Drive - Genesis",
+      "read": "assign"
+    },
+    "gen32x": {
+      "at": "Sega 32X/global.ini:13",
+      "label": "Sega 32X",
+      "read": "assign"
+    },
+    "gencd": {
+      "at": "Sega Mega CD - Sega CD/global.ini:28",
+      "label": "Sega Mega CD - Sega CD",
+      "read": "assign"
+    },
+    "genesis": {
+      "at": "Sega Mega Drive - Genesis/global.ini:22",
+      "label": "Sega Mega Drive - Genesis",
+      "read": "assign"
+    },
+    "genesiscd": {
+      "at": "Sega Mega CD - Sega CD/global.ini:27",
+      "label": "Sega Mega CD - Sega CD",
+      "read": "assign"
+    },
+    "genesishacks": {
+      "at": "Sega Mega Drive - Genesis/global.ini:21",
+      "label": "Sega Mega Drive - Genesis",
+      "read": "assign"
+    },
+    "genmd": {
+      "at": "Sega Mega Drive - Genesis/global.ini:20",
+      "label": "Sega Mega Drive - Genesis",
+      "read": "assign"
+    },
+    "gens": {
+      "at": "Sega Mega Drive - Genesis/global.ini:19",
+      "label": "Sega Mega Drive - Genesis",
+      "read": "assign"
+    },
+    "gensegacd": {
+      "at": "Sega Mega CD - Sega CD/global.ini:26",
+      "label": "Sega Mega CD - Sega CD",
+      "read": "assign"
+    },
+    "gg": {
+      "at": "Sega Game Gear/global.ini:12",
+      "label": "Sega Game Gear",
+      "read": "assign"
+    },
+    "ggsms": {
+      "at": "Sega Master System/global.ini:17",
+      "label": "Sega Master System",
+      "read": "assign"
+    },
+    "handheldelectronic": {
+      "at": "Handheld Electronic - Game and Watch/global.ini:11",
+      "label": "Handheld Electronic - Game and Watch",
+      "read": "assign"
+    },
+    "harcade": {
+      "at": "Arcade/global.ini:12",
+      "label": "Arcade",
+      "read": "assign"
+    },
+    "hbmame": {
+      "at": "Arcade/global.ini:13",
+      "label": "Arcade",
+      "read": "assign"
+    },
+    "horizontal": {
+      "at": "Arcade/global.ini:14",
+      "label": "Arcade",
+      "read": "assign"
+    },
+    "horizontalarcade": {
+      "at": "Arcade/global.ini:15",
+      "label": "Arcade",
+      "read": "assign"
+    },
+    "idquake": {
+      "at": "Quake/global.ini:9",
+      "label": "Quake",
+      "read": "assign"
+    },
+    "idquake2": {
+      "at": "Quake II/global.ini:9",
+      "label": "Quake II",
+      "read": "assign"
+    },
+    "intellivision": {
+      "at": "Mattel Intellivision/global.ini:15",
+      "label": "Mattel Intellivision",
+      "read": "assign"
+    },
+    "jaguar": {
+      "at": "Atari Jaguar/global.ini:10",
+      "label": "Atari Jaguar",
+      "read": "assign"
+    },
+    "java": {
+      "at": "Java J2ME/global.ini:8",
+      "label": "Java J2ME",
+      "read": "assign"
+    },
+    "kega": {
+      "at": "Sega Mega Drive - Genesis/global.ini:18",
+      "label": "Sega Mega Drive - Genesis",
+      "read": "assign"
+    },
+    "libgametank": {
+      "at": "Game Tank/global.ini:8",
+      "label": "Game Tank",
+      "read": "assign"
+    },
+    "lowresnx": {
+      "at": "LowRes NX/global.ini:8",
+      "label": "LowRes NX",
+      "read": "assign"
+    },
+    "lua": {
+      "at": "Lua Engine/global.ini:9",
+      "label": "Lua Engine",
+      "read": "assign"
+    },
+    "luaengine": {
+      "at": "Lua Engine/global.ini:8",
+      "label": "Lua Engine",
+      "read": "assign"
+    },
+    "lucasart": {
+      "at": "ScummVM/global.ini:8",
+      "label": "ScummVM",
+      "read": "assign"
+    },
+    "lucasarts": {
+      "at": "ScummVM/global.ini:9",
+      "label": "ScummVM",
+      "read": "assign"
+    },
+    "lynx": {
+      "at": "Atari Lynx/global.ini:13",
+      "label": "Atari Lynx",
+      "read": "assign"
+    },
+    "magnavox": {
+      "at": "Magnavox Odyssey - VideoPac/global.ini:18",
+      "label": "Magnavox Odyssey - VideoPac",
+      "read": "assign"
+    },
+    "magnavoxodyssey": {
+      "at": "Magnavox Odyssey - VideoPac/global.ini:19",
+      "label": "Magnavox Odyssey - VideoPac",
+      "read": "assign"
+    },
+    "magnavoxodyssey2": {
+      "at": "Magnavox Odyssey - VideoPac/global.ini:20",
+      "label": "Magnavox Odyssey - VideoPac",
+      "read": "assign"
+    },
+    "magnavoxvideopac": {
+      "at": "Magnavox Odyssey - VideoPac/global.ini:21",
+      "label": "Magnavox Odyssey - VideoPac",
+      "read": "assign"
+    },
+    "mastersystem": {
+      "at": "Sega Master System/global.ini:16",
+      "label": "Sega Master System",
+      "read": "assign"
+    },
+    "mastersystemhacks": {
+      "at": "Sega Master System/global.ini:15",
+      "label": "Sega Master System",
+      "read": "assign"
+    },
+    "mattelintellivision": {
+      "at": "Mattel Intellivision/global.ini:14",
+      "label": "Mattel Intellivision",
+      "read": "assign"
+    },
+    "md": {
+      "at": "Sega Mega Drive - Genesis/global.ini:17",
+      "label": "Sega Mega Drive - Genesis",
+      "read": "assign"
+    },
+    "md32x": {
+      "at": "Sega 32X/global.ini:12",
+      "label": "Sega 32X",
+      "read": "assign"
+    },
+    "mdcd": {
+      "at": "Sega Mega CD - Sega CD/global.ini:25",
+      "label": "Sega Mega CD - Sega CD",
+      "read": "assign"
+    },
+    "mdgen": {
+      "at": "Sega Mega Drive - Genesis/global.ini:16",
+      "label": "Sega Mega Drive - Genesis",
+      "read": "assign"
+    },
+    "mdmsu": {
+      "at": "Sega Mega Drive - Genesis/global.ini:15",
+      "label": "Sega Mega Drive - Genesis",
+      "read": "assign"
+    },
+    "mdmsu1": {
+      "at": "Sega Mega Drive - Genesis/global.ini:14",
+      "label": "Sega Mega Drive - Genesis",
+      "read": "assign"
+    },
+    "mdsegacd": {
+      "at": "Sega Mega CD - Sega CD/global.ini:24",
+      "label": "Sega Mega CD - Sega CD",
+      "read": "assign"
+    },
+    "media": {
+      "at": "Media Player/global.ini:12",
+      "label": "Media Player",
+      "read": "assign"
+    },
+    "megacd": {
+      "at": "Sega Mega CD - Sega CD/global.ini:23",
+      "label": "Sega Mega CD - Sega CD",
+      "read": "assign"
+    },
+    "megachip8": {
+      "at": "CHIP-8/global.ini:9",
+      "label": "CHIP-8",
+      "read": "assign"
+    },
+    "megadrive": {
+      "at": "Sega Mega Drive - Genesis/global.ini:13",
+      "label": "Sega Mega Drive - Genesis",
+      "read": "assign"
+    },
+    "megadrivecd": {
+      "at": "Sega Mega CD - Sega CD/global.ini:22",
+      "label": "Sega Mega CD - Sega CD",
+      "read": "assign"
+    },
+    "megadrivehacks": {
+      "at": "Sega Mega Drive - Genesis/global.ini:12",
+      "label": "Sega Mega Drive - Genesis",
+      "read": "assign"
+    },
+    "megaduck": {
+      "at": "Mega Duck - Cougar Boy/global.ini:8",
+      "label": "Mega Duck - Cougar Boy",
+      "read": "assign"
+    },
+    "mgba": {
+      "at": "Nintendo Game Boy Advance/global.ini:16",
+      "label": "Nintendo Game Boy Advance",
+      "read": "assign"
+    },
+    "microsoftdos": {
+      "at": "PC DOS/global.ini:10",
+      "label": "PC DOS",
+      "read": "assign"
+    },
+    "microsoftmsx": {
+      "at": "Microsoft MSX/global.ini:10",
+      "label": "Microsoft MSX",
+      "read": "assign"
+    },
+    "mobile": {
+      "at": "Java J2ME/global.ini:9",
+      "label": "Java J2ME",
+      "read": "assign"
+    },
+    "movie": {
+      "at": "Media Player/global.ini:15",
+      "label": "Media Player",
+      "read": "assign"
+    },
+    "movies": {
+      "at": "Media Player/global.ini:14",
+      "label": "Media Player",
+      "read": "assign"
+    },
+    "ms": {
+      "at": "Sega Master System/global.ini:14",
+      "label": "Sega Master System",
+      "read": "assign"
+    },
+    "msdos": {
+      "at": "PC DOS/global.ini:9",
+      "label": "PC DOS",
+      "read": "assign"
+    },
+    "msx": {
+      "at": "Microsoft MSX/global.ini:9",
+      "label": "Microsoft MSX",
+      "read": "assign"
+    },
+    "msx1": {
+      "at": "Microsoft MSX/global.ini:8",
+      "label": "Microsoft MSX",
+      "read": "assign"
+    },
+    "music": {
+      "at": "Media Player/global.ini:10",
+      "label": "Media Player",
+      "read": "assign"
+    },
+    "n64": {
+      "at": "Nintendo N64/global.ini:15",
+      "label": "Nintendo N64",
+      "read": "assign"
+    },
+    "n64dd": {
+      "at": "Nintendo N64/global.ini:14",
+      "label": "Nintendo N64",
+      "read": "assign"
+    },
+    "n64hacks": {
+      "at": "Nintendo N64/global.ini:13",
+      "label": "Nintendo N64",
+      "read": "assign"
+    },
+    "naomi": {
+      "at": "Sega Atomiswave Naomi/global.ini:11",
+      "label": "Sega Atomiswave Naomi",
+      "read": "assign"
+    },
+    "nds": {
+      "at": "Nintendo DS/global.ini:13",
+      "label": "Nintendo DS",
+      "read": "assign"
+    },
+    "necpc8000": {
+      "at": "NEC PC-8000 - PC-8800 Series/global.ini:9",
+      "label": "NEC PC-8000 - PC-8800 Series",
+      "read": "assign"
+    },
+    "necpc98": {
+      "at": "NEC PC98/global.ini:9",
+      "label": "NEC PC98",
+      "read": "assign"
+    },
+    "necpce": {
+      "at": "NEC PC Engine/global.ini:22",
+      "label": "NEC PC Engine",
+      "read": "assign"
+    },
+    "necpcecd": {
+      "at": "NEC PC Engine CD/global.ini:19",
+      "label": "NEC PC Engine CD",
+      "read": "assign"
+    },
+    "necpcengine": {
+      "at": "NEC PC Engine/global.ini:21",
+      "label": "NEC PC Engine",
+      "read": "assign"
+    },
+    "necpcenginecd": {
+      "at": "NEC PC Engine CD/global.ini:18",
+      "label": "NEC PC Engine CD",
+      "read": "assign"
+    },
+    "necpcfx": {
+      "at": "NEC PC-FX/global.ini:9",
+      "label": "NEC PC-FX",
+      "read": "assign"
+    },
+    "necsgfx": {
+      "at": "NEC PC Engine SuperGrafx/global.ini:11",
+      "label": "NEC PC Engine SuperGrafx",
+      "read": "assign"
+    },
+    "necsupergrafx": {
+      "at": "NEC PC Engine SuperGrafx/global.ini:10",
+      "label": "NEC PC Engine SuperGrafx",
+      "read": "assign"
+    },
+    "nectg16": {
+      "at": "NEC PC Engine/global.ini:20",
+      "label": "NEC PC Engine",
+      "read": "assign"
+    },
+    "nectgcd": {
+      "at": "NEC PC Engine CD/global.ini:17",
+      "label": "NEC PC Engine CD",
+      "read": "assign"
+    },
+    "necturbografx": {
+      "at": "NEC PC Engine/global.ini:19",
+      "label": "NEC PC Engine",
+      "read": "assign"
+    },
+    "necturbografx16": {
+      "at": "NEC PC Engine/global.ini:18",
+      "label": "NEC PC Engine",
+      "read": "assign"
+    },
+    "necturbografxcd": {
+      "at": "NEC PC Engine CD/global.ini:16",
+      "label": "NEC PC Engine CD",
+      "read": "assign"
+    },
+    "neocd": {
+      "at": "SNK Neo Geo CD/global.ini:13",
+      "label": "SNK Neo Geo CD",
+      "read": "assign"
+    },
+    "neocdz": {
+      "at": "SNK Neo Geo CD/global.ini:12",
+      "label": "SNK Neo Geo CD",
+      "read": "assign"
+    },
+    "neogeo": {
+      "at": "SNK Neo Geo/global.ini:11",
+      "label": "SNK Neo Geo",
+      "read": "assign"
+    },
+    "neogeocd": {
+      "at": "SNK Neo Geo CD/global.ini:11",
+      "label": "SNK Neo Geo CD",
+      "read": "assign"
+    },
+    "neogeopocket": {
+      "at": "SNK Neo Geo Pocket - Color/global.ini:17",
+      "label": "SNK Neo Geo Pocket - Color",
+      "read": "assign"
+    },
+    "neogeopocketcolor": {
+      "at": "SNK Neo Geo Pocket - Color/global.ini:16",
+      "label": "SNK Neo Geo Pocket - Color",
+      "read": "assign"
+    },
+    "nes": {
+      "at": "Nintendo NES - Famicom/global.ini:18",
+      "label": "Nintendo NES - Famicom",
+      "read": "assign"
+    },
+    "nescd": {
+      "at": "Nintendo NES - Famicom/global.ini:17",
+      "label": "Nintendo NES - Famicom",
+      "read": "assign"
+    },
+    "nesds": {
+      "at": "Nintendo NES - Famicom/global.ini:16",
+      "label": "Nintendo NES - Famicom",
+      "read": "assign"
+    },
+    "nesfc": {
+      "at": "Nintendo NES - Famicom/global.ini:15",
+      "label": "Nintendo NES - Famicom",
+      "read": "assign"
+    },
+    "neshacks": {
+      "at": "Nintendo NES - Famicom/global.ini:14",
+      "label": "Nintendo NES - Famicom",
+      "read": "assign"
+    },
+    "ng": {
+      "at": "SNK Neo Geo/global.ini:10",
+      "label": "SNK Neo Geo",
+      "read": "assign"
+    },
+    "ngb": {
+      "at": "Nintendo Game Boy/global.ini:11",
+      "label": "Nintendo Game Boy",
+      "read": "assign"
+    },
+    "ngba": {
+      "at": "Nintendo Game Boy Advance/global.ini:15",
+      "label": "Nintendo Game Boy Advance",
+      "read": "assign"
+    },
+    "ngbc": {
+      "at": "Nintendo Game Boy Color/global.ini:11",
+      "label": "Nintendo Game Boy Color",
+      "read": "assign"
+    },
+    "ngcd": {
+      "at": "SNK Neo Geo CD/global.ini:10",
+      "label": "SNK Neo Geo CD",
+      "read": "assign"
+    },
+    "ngp": {
+      "at": "SNK Neo Geo Pocket - Color/global.ini:15",
+      "label": "SNK Neo Geo Pocket - Color",
+      "read": "assign"
+    },
+    "ngpc": {
+      "at": "SNK Neo Geo Pocket - Color/global.ini:14",
+      "label": "SNK Neo Geo Pocket - Color",
+      "read": "assign"
+    },
+    "ngpocket": {
+      "at": "SNK Neo Geo Pocket - Color/global.ini:13",
+      "label": "SNK Neo Geo Pocket - Color",
+      "read": "assign"
+    },
+    "ngpocketcolor": {
+      "at": "SNK Neo Geo Pocket - Color/global.ini:12",
+      "label": "SNK Neo Geo Pocket - Color",
+      "read": "assign"
+    },
+    "ngw": {
+      "at": "Handheld Electronic - Game and Watch/global.ini:10",
+      "label": "Handheld Electronic - Game and Watch",
+      "read": "assign"
+    },
+    "ninds": {
+      "at": "Nintendo DS/global.ini:12",
+      "label": "Nintendo DS",
+      "read": "assign"
+    },
+    "ningba": {
+      "at": "Nintendo Game Boy Advance/global.ini:14",
+      "label": "Nintendo Game Boy Advance",
+      "read": "assign"
+    },
+    "ningbc": {
+      "at": "Nintendo Game Boy Color/global.ini:10",
+      "label": "Nintendo Game Boy Color",
+      "read": "assign"
+    },
+    "ninnes": {
+      "at": "Nintendo NES - Famicom/global.ini:13",
+      "label": "Nintendo NES - Famicom",
+      "read": "assign"
+    },
+    "ninsnes": {
+      "at": "Nintendo SNES - SFC/global.ini:36",
+      "label": "Nintendo SNES - SFC",
+      "read": "assign"
+    },
+    "nintendo": {
+      "at": "Nintendo NES - Famicom/global.ini:12",
+      "label": "Nintendo NES - Famicom",
+      "read": "assign"
+    },
+    "nintendo64": {
+      "at": "Nintendo N64/global.ini:12",
+      "label": "Nintendo N64",
+      "read": "assign"
+    },
+    "nintendods": {
+      "at": "Nintendo DS/global.ini:11",
+      "label": "Nintendo DS",
+      "read": "assign"
+    },
+    "nintendodsi": {
+      "at": "Nintendo DS/global.ini:10",
+      "label": "Nintendo DS",
+      "read": "assign"
+    },
+    "nintendoentertainmentsystem": {
+      "at": "Nintendo NES - Famicom/global.ini:11",
+      "label": "Nintendo NES - Famicom",
+      "read": "assign"
+    },
+    "nintendofamicom": {
+      "at": "Nintendo NES - Famicom/global.ini:10",
+      "label": "Nintendo NES - Famicom",
+      "read": "assign"
+    },
+    "nintendofamicomdisksystem": {
+      "at": "Nintendo Famicom Disk System/global.ini:12",
+      "label": "Nintendo Famicom Disk System",
+      "read": "assign"
+    },
+    "nintendogameandwatch": {
+      "at": "Handheld Electronic - Game and Watch/global.ini:9",
+      "label": "Handheld Electronic - Game and Watch",
+      "read": "assign"
+    },
+    "nintendogameboy": {
+      "at": "Nintendo Game Boy/global.ini:10",
+      "label": "Nintendo Game Boy",
+      "read": "assign"
+    },
+    "nintendogameboyadvance": {
+      "at": "Nintendo Game Boy Advance/global.ini:13",
+      "label": "Nintendo Game Boy Advance",
+      "read": "assign"
+    },
+    "nintendogameboycolor": {
+      "at": "Nintendo Game Boy Color/global.ini:9",
+      "label": "Nintendo Game Boy Color",
+      "read": "assign"
+    },
+    "nintendogb": {
+      "at": "Nintendo Game Boy/global.ini:9",
+      "label": "Nintendo Game Boy",
+      "read": "assign"
+    },
+    "nintendogba": {
+      "at": "Nintendo Game Boy Advance/global.ini:12",
+      "label": "Nintendo Game Boy Advance",
+      "read": "assign"
+    },
+    "nintendogbc": {
+      "at": "Nintendo Game Boy Color/global.ini:8",
+      "label": "Nintendo Game Boy Color",
+      "read": "assign"
+    },
+    "nintendogw": {
+      "at": "Handheld Electronic - Game and Watch/global.ini:8",
+      "label": "Handheld Electronic - Game and Watch",
+      "read": "assign"
+    },
+    "nintendon64": {
+      "at": "Nintendo N64/global.ini:11",
+      "label": "Nintendo N64",
+      "read": "assign"
+    },
+    "nintendones": {
+      "at": "Nintendo NES - Famicom/global.ini:9",
+      "label": "Nintendo NES - Famicom",
+      "read": "assign"
+    },
+    "nintendonintendo64": {
+      "at": "Nintendo N64/global.ini:10",
+      "label": "Nintendo N64",
+      "read": "assign"
+    },
+    "nintendonintendo64dd": {
+      "at": "Nintendo N64/global.ini:9",
+      "label": "Nintendo N64",
+      "read": "assign"
+    },
+    "nintendonintendodsi": {
+      "at": "Nintendo DS/global.ini:9",
+      "label": "Nintendo DS",
+      "read": "assign"
+    },
+    "nintendonintendoentertainmentsystem": {
+      "at": "Nintendo NES - Famicom/global.ini:8",
+      "label": "Nintendo NES - Famicom",
+      "read": "assign"
+    },
+    "nintendopokemini": {
+      "at": "Nintendo Pokemon Mini/global.ini:16",
+      "label": "Nintendo Pokemon Mini",
+      "read": "assign"
+    },
+    "nintendopokemonmini": {
+      "at": "Nintendo Pokemon Mini/global.ini:15",
+      "label": "Nintendo Pokemon Mini",
+      "read": "assign"
+    },
+    "nintendosfc": {
+      "at": "Nintendo SNES - SFC/global.ini:35",
+      "label": "Nintendo SNES - SFC",
+      "read": "assign"
+    },
+    "nintendosnes": {
+      "at": "Nintendo SNES - SFC/global.ini:34",
+      "label": "Nintendo SNES - SFC",
+      "read": "assign"
+    },
+    "nintendosnesmsu": {
+      "at": "Nintendo SNES - SFC/global.ini:33",
+      "label": "Nintendo SNES - SFC",
+      "read": "assign"
+    },
+    "nintendosnesmsu1": {
+      "at": "Nintendo SNES - SFC/global.ini:32",
+      "label": "Nintendo SNES - SFC",
+      "read": "assign"
+    },
+    "nintendosupernintendo": {
+      "at": "Nintendo SNES - SFC/global.ini:31",
+      "label": "Nintendo SNES - SFC",
+      "read": "assign"
+    },
+    "nintendosupernintendoentertainmentsystem": {
+      "at": "Nintendo SNES - SFC/global.ini:30",
+      "label": "Nintendo SNES - SFC",
+      "read": "assign"
+    },
+    "nintendovb": {
+      "at": "Nintendo Virtual Boy/global.ini:14",
+      "label": "Nintendo Virtual Boy",
+      "read": "assign"
+    },
+    "nintendovitrualboy": {
+      "at": "Nintendo Virtual Boy/global.ini:13",
+      "label": "Nintendo Virtual Boy",
+      "read": "assign"
+    },
+    "nsnes": {
+      "at": "Nintendo SNES - SFC/global.ini:29",
+      "label": "Nintendo SNES - SFC",
+      "read": "assign"
+    },
+    "nsv": {
+      "at": "Nintendo SNES - SFC/global.ini:28",
+      "label": "Nintendo SNES - SFC",
+      "read": "assign"
+    },
+    "nvb": {
+      "at": "Nintendo Virtual Boy/global.ini:12",
+      "label": "Nintendo Virtual Boy",
+      "read": "assign"
+    },
+    "odyssey": {
+      "at": "Magnavox Odyssey - VideoPac/global.ini:23",
+      "label": "Magnavox Odyssey - VideoPac",
+      "read": "assign"
+    },
+    "odyssey2": {
+      "at": "Magnavox Odyssey - VideoPac/global.ini:24",
+      "label": "Magnavox Odyssey - VideoPac",
+      "read": "assign"
+    },
+    "openbeatsofrage": {
+      "at": "OpenBOR/global.ini:8",
+      "label": "OpenBOR",
+      "read": "assign"
+    },
+    "openbor": {
+      "at": "OpenBOR/global.ini:9",
+      "label": "OpenBOR",
+      "read": "assign"
+    },
+    "originalgameboy": {
+      "at": "Nintendo Game Boy/global.ini:8",
+      "label": "Nintendo Game Boy",
+      "read": "assign"
+    },
+    "pbp": {
+      "at": "Sony PlayStation/global.ini:50",
+      "label": "Sony PlayStation",
+      "read": "assign"
+    },
+    "pbps": {
+      "at": "Sony PlayStation/global.ini:49",
+      "label": "Sony PlayStation",
+      "read": "assign"
+    },
+    "pc": {
+      "at": "PC DOS/global.ini:8",
+      "label": "PC DOS",
+      "read": "assign"
+    },
+    "pc8000": {
+      "at": "NEC PC-8000 - PC-8800 Series/global.ini:8",
+      "label": "NEC PC-8000 - PC-8800 Series",
+      "read": "assign"
+    },
+    "pc98": {
+      "at": "NEC PC98/global.ini:8",
+      "label": "NEC PC98",
+      "read": "assign"
+    },
+    "pce": {
+      "at": "NEC PC Engine/global.ini:17",
+      "label": "NEC PC Engine",
+      "read": "assign"
+    },
+    "pcecd": {
+      "at": "NEC PC Engine CD/global.ini:15",
+      "label": "NEC PC Engine CD",
+      "read": "assign"
+    },
+    "pcengine": {
+      "at": "NEC PC Engine/global.ini:16",
+      "label": "NEC PC Engine",
+      "read": "assign"
+    },
+    "pcenginecd": {
+      "at": "NEC PC Engine CD/global.ini:14",
+      "label": "NEC PC Engine CD",
+      "read": "assign"
+    },
+    "pcfx": {
+      "at": "NEC PC-FX/global.ini:8",
+      "label": "NEC PC-FX",
+      "read": "assign"
+    },
+    "pcsx": {
+      "at": "Sony PlayStation/global.ini:48",
+      "label": "Sony PlayStation",
+      "read": "assign"
+    },
+    "pet": {
+      "at": "Commodore PET/global.ini:8",
+      "label": "Commodore PET",
+      "read": "assign"
+    },
+    "pgm": {
+      "at": "Arcade/global.ini:16",
+      "label": "Arcade",
+      "read": "assign"
+    },
+    "philipscdi": {
+      "at": "Philips CDi/global.ini:17",
+      "label": "Philips CDi",
+      "read": "assign"
+    },
+    "pico": {
+      "at": "PICO-8/global.ini:9",
+      "label": "PICO-8",
+      "read": "assign"
+    },
+    "pico8": {
+      "at": "PICO-8/global.ini:8",
+      "label": "PICO-8",
+      "read": "assign"
+    },
+    "playstation": {
+      "at": "Sony PlayStation/global.ini:47",
+      "label": "Sony PlayStation",
+      "read": "assign"
+    },
+    "playstationchds": {
+      "at": "Sony PlayStation/global.ini:46",
+      "label": "Sony PlayStation",
+      "read": "assign"
+    },
+    "playstationpbps": {
+      "at": "Sony PlayStation/global.ini:45",
+      "label": "Sony PlayStation",
+      "read": "assign"
+    },
+    "playstationportable": {
+      "at": "Sony PlayStation Portable/global.ini:13",
+      "label": "Sony PlayStation Portable",
+      "read": "assign"
+    },
+    "pocketcdg": {
+      "at": "Karaoke/global.ini:9",
+      "label": "Karaoke",
+      "read": "assign"
+    },
+    "poke": {
+      "at": "Nintendo Pokemon Mini/global.ini:14",
+      "label": "Nintendo Pokemon Mini",
+      "read": "assign"
+    },
+    "pokemini": {
+      "at": "Nintendo Pokemon Mini/global.ini:13",
+      "label": "Nintendo Pokemon Mini",
+      "read": "assign"
+    },
+    "pokemonmini": {
+      "at": "Nintendo Pokemon Mini/global.ini:12",
+      "label": "Nintendo Pokemon Mini",
+      "read": "assign"
+    },
+    "port": {
+      "at": "External - Ports/global.ini:11",
+      "label": "External - Ports",
+      "read": "assign"
+    },
+    "ports": {
+      "at": "External - Ports/global.ini:10",
+      "label": "External - Ports",
+      "read": "assign"
+    },
+    "ppsspp": {
+      "at": "Sony PlayStation Portable/global.ini:12",
+      "label": "Sony PlayStation Portable",
+      "read": "assign"
+    },
+    "prboom": {
+      "at": "Doom/global.ini:8",
+      "label": "Doom",
+      "read": "assign"
+    },
+    "ps": {
+      "at": "Sony PlayStation/global.ini:44",
+      "label": "Sony PlayStation",
+      "read": "assign"
+    },
+    "ps1": {
+      "at": "Sony PlayStation/global.ini:43",
+      "label": "Sony PlayStation",
+      "read": "assign"
+    },
+    "pschd": {
+      "at": "Sony PlayStation/global.ini:42",
+      "label": "Sony PlayStation",
+      "read": "assign"
+    },
+    "pschds": {
+      "at": "Sony PlayStation/global.ini:41",
+      "label": "Sony PlayStation",
+      "read": "assign"
+    },
+    "psiso": {
+      "at": "Sony PlayStation/global.ini:40",
+      "label": "Sony PlayStation",
+      "read": "assign"
+    },
+    "psisos": {
+      "at": "Sony PlayStation/global.ini:39",
+      "label": "Sony PlayStation",
+      "read": "assign"
+    },
+    "psp": {
+      "at": "Sony PlayStation Portable/global.ini:11",
+      "label": "Sony PlayStation Portable",
+      "read": "assign"
+    },
+    "pspbp": {
+      "at": "Sony PlayStation/global.ini:38",
+      "label": "Sony PlayStation",
+      "read": "assign"
+    },
+    "pspbps": {
+      "at": "Sony PlayStation/global.ini:37",
+      "label": "Sony PlayStation",
+      "read": "assign"
+    },
+    "psx": {
+      "at": "Sony PlayStation/global.ini:36",
+      "label": "Sony PlayStation",
+      "read": "assign"
+    },
+    "psxchd": {
+      "at": "Sony PlayStation/global.ini:35",
+      "label": "Sony PlayStation",
+      "read": "assign"
+    },
+    "psxchds": {
+      "at": "Sony PlayStation/global.ini:34",
+      "label": "Sony PlayStation",
+      "read": "assign"
+    },
+    "psxiso": {
+      "at": "Sony PlayStation/global.ini:33",
+      "label": "Sony PlayStation",
+      "read": "assign"
+    },
+    "psxisos": {
+      "at": "Sony PlayStation/global.ini:32",
+      "label": "Sony PlayStation",
+      "read": "assign"
+    },
+    "psxpbp": {
+      "at": "Sony PlayStation/global.ini:31",
+      "label": "Sony PlayStation",
+      "read": "assign"
+    },
+    "psxpbps": {
+      "at": "Sony PlayStation/global.ini:30",
+      "label": "Sony PlayStation",
+      "read": "assign"
+    },
+    "pyxel": {
+      "at": "Pyxel/global.ini:8",
+      "label": "Pyxel",
+      "read": "assign"
+    },
+    "quake": {
+      "at": "Quake/global.ini:8",
+      "label": "Quake",
+      "read": "assign"
+    },
+    "quake2": {
+      "at": "Quake II/global.ini:8",
+      "label": "Quake II",
+      "read": "assign"
+    },
+    "redream": {
+      "at": "Sega Dreamcast/global.ini:12",
+      "label": "Sega Dreamcast",
+      "read": "assign"
+    },
+    "retcom": {
+      "at": "Galaksija Retro Computer/global.ini:10",
+      "label": "Galaksija Retro Computer",
+      "read": "assign"
+    },
+    "rpgmaker": {
+      "at": "RPG Maker 2000 - 2003/global.ini:8",
+      "label": "RPG Maker 2000 - 2003",
+      "read": "assign"
+    },
+    "s32x": {
+      "at": "Sega 32X/global.ini:11",
+      "label": "Sega 32X",
+      "read": "assign"
+    },
+    "sat": {
+      "at": "Sega Saturn/global.ini:14",
+      "label": "Sega Saturn",
+      "read": "assign"
+    },
+    "satella": {
+      "at": "Nintendo SNES - SFC/global.ini:27",
+      "label": "Nintendo SNES - SFC",
+      "read": "assign"
+    },
+    "satellaview": {
+      "at": "Nintendo SNES - SFC/global.ini:26",
+      "label": "Nintendo SNES - SFC",
+      "read": "assign"
+    },
+    "satourne": {
+      "at": "Sega Saturn/global.ini:13",
+      "label": "Sega Saturn",
+      "read": "assign"
+    },
+    "saturn": {
+      "at": "Sega Saturn/global.ini:12",
+      "label": "Sega Saturn",
+      "read": "assign"
+    },
+    "scd": {
+      "at": "Sega Mega CD - Sega CD/global.ini:21",
+      "label": "Sega Mega CD - Sega CD",
+      "read": "assign"
+    },
+    "script": {
+      "at": "External - Ports/global.ini:9",
+      "label": "External - Ports",
+      "read": "assign"
+    },
+    "scripts": {
+      "at": "External - Ports/global.ini:8",
+      "label": "External - Ports",
+      "read": "assign"
+    },
+    "scumm": {
+      "at": "ScummVM/global.ini:11",
+      "label": "ScummVM",
+      "read": "assign"
+    },
+    "scummvm": {
+      "at": "ScummVM/global.ini:10",
+      "label": "ScummVM",
+      "read": "assign"
+    },
+    "sdc": {
+      "at": "Sega Dreamcast/global.ini:11",
+      "label": "Sega Dreamcast",
+      "read": "assign"
+    },
+    "sega32": {
+      "at": "Sega 32X/global.ini:10",
+      "label": "Sega 32X",
+      "read": "assign"
+    },
+    "sega32x": {
+      "at": "Sega 32X/global.ini:9",
+      "label": "Sega 32X",
+      "read": "assign"
+    },
+    "segaatomiswave": {
+      "at": "Sega Atomiswave Naomi/global.ini:10",
+      "label": "Sega Atomiswave Naomi",
+      "read": "assign"
+    },
+    "segacd": {
+      "at": "Sega Mega CD - Sega CD/global.ini:20",
+      "label": "Sega Mega CD - Sega CD",
+      "read": "assign"
+    },
+    "segadc": {
+      "at": "Sega Dreamcast/global.ini:10",
+      "label": "Sega Dreamcast",
+      "read": "assign"
+    },
+    "segadreamcast": {
+      "at": "Sega Dreamcast/global.ini:9",
+      "label": "Sega Dreamcast",
+      "read": "assign"
+    },
+    "segagamegear": {
+      "at": "Sega Game Gear/global.ini:11",
+      "label": "Sega Game Gear",
+      "read": "assign"
+    },
+    "segagenesis": {
+      "at": "Sega Mega Drive - Genesis/global.ini:11",
+      "label": "Sega Mega Drive - Genesis",
+      "read": "assign"
+    },
+    "segagenesismsu": {
+      "at": "Sega Mega Drive - Genesis/global.ini:10",
+      "label": "Sega Mega Drive - Genesis",
+      "read": "assign"
+    },
+    "segagg": {
+      "at": "Sega Game Gear/global.ini:10",
+      "label": "Sega Game Gear",
+      "read": "assign"
+    },
+    "segamastersystem": {
+      "at": "Sega Master System/global.ini:13",
+      "label": "Sega Master System",
+      "read": "assign"
+    },
+    "segamcd": {
+      "at": "Sega Mega CD - Sega CD/global.ini:19",
+      "label": "Sega Mega CD - Sega CD",
+      "read": "assign"
+    },
+    "segamdmsu": {
+      "at": "Sega Mega Drive - Genesis/global.ini:9",
+      "label": "Sega Mega Drive - Genesis",
+      "read": "assign"
+    },
+    "segamegacd": {
+      "at": "Sega Mega CD - Sega CD/global.ini:18",
+      "label": "Sega Mega CD - Sega CD",
+      "read": "assign"
+    },
+    "segamegadrive": {
+      "at": "Sega Mega Drive - Genesis/global.ini:8",
+      "label": "Sega Mega Drive - Genesis",
+      "read": "assign"
+    },
+    "segams": {
+      "at": "Sega Master System/global.ini:12",
+      "label": "Sega Master System",
+      "read": "assign"
+    },
+    "seganaomi": {
+      "at": "Sega Atomiswave Naomi/global.ini:9",
+      "label": "Sega Atomiswave Naomi",
+      "read": "assign"
+    },
+    "segapico": {
+      "at": "Sega Pico/global.ini:8",
+      "label": "Sega Pico",
+      "read": "assign"
+    },
+    "segasat": {
+      "at": "Sega Saturn/global.ini:11",
+      "label": "Sega Saturn",
+      "read": "assign"
+    },
+    "segasaturn": {
+      "at": "Sega Saturn/global.ini:10",
+      "label": "Sega Saturn",
+      "read": "assign"
+    },
+    "segascd": {
+      "at": "Sega Mega CD - Sega CD/global.ini:17",
+      "label": "Sega Mega CD - Sega CD",
+      "read": "assign"
+    },
+    "segasegacd": {
+      "at": "Sega Mega CD - Sega CD/global.ini:16",
+      "label": "Sega Mega CD - Sega CD",
+      "read": "assign"
+    },
+    "segasg1000": {
+      "at": "Sega SG-1000/global.ini:10",
+      "label": "Sega SG-1000",
+      "read": "assign"
+    },
+    "segasgone": {
+      "at": "Sega SG-1000/global.ini:9",
+      "label": "Sega SG-1000",
+      "read": "assign"
+    },
+    "segasms": {
+      "at": "Sega Master System/global.ini:11",
+      "label": "Sega Master System",
+      "read": "assign"
+    },
+    "seggg": {
+      "at": "Sega Game Gear/global.ini:9",
+      "label": "Sega Game Gear",
+      "read": "assign"
+    },
+    "segms": {
+      "at": "Sega Master System/global.ini:10",
+      "label": "Sega Master System",
+      "read": "assign"
+    },
+    "seventyeighthundred": {
+      "at": "Atari 7800/global.ini:12",
+      "label": "Atari 7800",
+      "read": "assign"
+    },
+    "sfc": {
+      "at": "Nintendo SNES - SFC/global.ini:25",
+      "label": "Nintendo SNES - SFC",
+      "read": "assign"
+    },
+    "sg1000": {
+      "at": "Sega SG-1000/global.ini:8",
+      "label": "Sega SG-1000",
+      "read": "assign"
+    },
+    "sgfx": {
+      "at": "NEC PC Engine SuperGrafx/global.ini:9",
+      "label": "NEC PC Engine SuperGrafx",
+      "read": "assign"
+    },
+    "sgg": {
+      "at": "Sega Game Gear/global.ini:8",
+      "label": "Sega Game Gear",
+      "read": "assign"
+    },
+    "sharpx1": {
+      "at": "Sharp X1/global.ini:9",
+      "label": "Sharp X1",
+      "read": "assign"
+    },
+    "sharpx68000": {
+      "at": "Sharp X68000/global.ini:9",
+      "label": "Sharp X68000",
+      "read": "assign"
+    },
+    "sinclairzx81": {
+      "at": "Sinclair ZX 81/global.ini:9",
+      "label": "Sinclair ZX 81",
+      "read": "assign"
+    },
+    "sms": {
+      "at": "Sega Master System/global.ini:9",
+      "label": "Sega Master System",
+      "read": "assign"
+    },
+    "smsgg": {
+      "at": "Sega Master System/global.ini:8",
+      "label": "Sega Master System",
+      "read": "assign"
+    },
+    "snes": {
+      "at": "Nintendo SNES - SFC/global.ini:24",
+      "label": "Nintendo SNES - SFC",
+      "read": "assign"
+    },
+    "snes9x": {
+      "at": "Nintendo SNES - SFC/global.ini:23",
+      "label": "Nintendo SNES - SFC",
+      "read": "assign"
+    },
+    "sneshacks": {
+      "at": "Nintendo SNES - SFC/global.ini:22",
+      "label": "Nintendo SNES - SFC",
+      "read": "assign"
+    },
+    "snesmsu": {
+      "at": "Nintendo SNES - SFC/global.ini:21",
+      "label": "Nintendo SNES - SFC",
+      "read": "assign"
+    },
+    "snesmsu1": {
+      "at": "Nintendo SNES - SFC/global.ini:20",
+      "label": "Nintendo SNES - SFC",
+      "read": "assign"
+    },
+    "sng": {
+      "at": "SNK Neo Geo/global.ini:9",
+      "label": "SNK Neo Geo",
+      "read": "assign"
+    },
+    "snkneogeo": {
+      "at": "SNK Neo Geo/global.ini:8",
+      "label": "SNK Neo Geo",
+      "read": "assign"
+    },
+    "snkneogeocd": {
+      "at": "SNK Neo Geo CD/global.ini:9",
+      "label": "SNK Neo Geo CD",
+      "read": "assign"
+    },
+    "snkneogeopocket": {
+      "at": "SNK Neo Geo Pocket - Color/global.ini:11",
+      "label": "SNK Neo Geo Pocket - Color",
+      "read": "assign"
+    },
+    "snkneogeopocketcolor": {
+      "at": "SNK Neo Geo Pocket - Color/global.ini:10",
+      "label": "SNK Neo Geo Pocket - Color",
+      "read": "assign"
+    },
+    "snkngcd": {
+      "at": "SNK Neo Geo CD/global.ini:8",
+      "label": "SNK Neo Geo CD",
+      "read": "assign"
+    },
+    "snkngp": {
+      "at": "SNK Neo Geo Pocket - Color/global.ini:9",
+      "label": "SNK Neo Geo Pocket - Color",
+      "read": "assign"
+    },
+    "snkngpc": {
+      "at": "SNK Neo Geo Pocket - Color/global.ini:8",
+      "label": "SNK Neo Geo Pocket - Color",
+      "read": "assign"
+    },
+    "sonyplaystation": {
+      "at": "Sony PlayStation/global.ini:29",
+      "label": "Sony PlayStation",
+      "read": "assign"
+    },
+    "sonyplaystationportable": {
+      "at": "Sony PlayStation Portable/global.ini:10",
+      "label": "Sony PlayStation Portable",
+      "read": "assign"
+    },
+    "sonyps": {
+      "at": "Sony PlayStation/global.ini:28",
+      "label": "Sony PlayStation",
+      "read": "assign"
+    },
+    "sonyps1": {
+      "at": "Sony PlayStation/global.ini:27",
+      "label": "Sony PlayStation",
+      "read": "assign"
+    },
+    "sonypsp": {
+      "at": "Sony PlayStation Portable/global.ini:9",
+      "label": "Sony PlayStation Portable",
+      "read": "assign"
+    },
+    "sonypsx": {
+      "at": "Sony PlayStation/global.ini:26",
+      "label": "Sony PlayStation",
+      "read": "assign"
+    },
+    "sound": {
+      "at": "Media Player/global.ini:11",
+      "label": "Media Player",
+      "read": "assign"
+    },
+    "ss": {
+      "at": "Sega Saturn/global.ini:9",
+      "label": "Sega Saturn",
+      "read": "assign"
+    },
+    "st": {
+      "at": "Atari ST-STE-TT-Falcon/global.ini:20",
+      "label": "Atari ST-STE-TT-Falcon",
+      "read": "assign"
+    },
+    "ste": {
+      "at": "Atari ST-STE-TT-Falcon/global.ini:21",
+      "label": "Atari ST-STE-TT-Falcon",
+      "read": "assign"
+    },
+    "story": {
+      "at": "Onscripter/global.ini:8",
+      "label": "Onscripter",
+      "read": "assign"
+    },
+    "superchip": {
+      "at": "CHIP-8/global.ini:8",
+      "label": "CHIP-8",
+      "read": "assign"
+    },
+    "superfamicom": {
+      "at": "Nintendo SNES - SFC/global.ini:19",
+      "label": "Nintendo SNES - SFC",
+      "read": "assign"
+    },
+    "supergrafx": {
+      "at": "NEC PC Engine SuperGrafx/global.ini:8",
+      "label": "NEC PC Engine SuperGrafx",
+      "read": "assign"
+    },
+    "supernes": {
+      "at": "Nintendo SNES - SFC/global.ini:18",
+      "label": "Nintendo SNES - SFC",
+      "read": "assign"
+    },
+    "supernintendo": {
+      "at": "Nintendo SNES - SFC/global.ini:17",
+      "label": "Nintendo SNES - SFC",
+      "read": "assign"
+    },
+    "supernintendoentertainmentsystem": {
+      "at": "Nintendo SNES - SFC/global.ini:16",
+      "label": "Nintendo SNES - SFC",
+      "read": "assign"
+    },
+    "superpretendo": {
+      "at": "Nintendo SNES - SFC/global.ini:15",
+      "label": "Nintendo SNES - SFC",
+      "read": "assign"
+    },
+    "supervision": {
+      "at": "Watara Supervision/global.ini:9",
+      "label": "Watara Supervision",
+      "read": "assign"
+    },
+    "svi": {
+      "at": "SVI - ColecoVision - SG1000/global.ini:8",
+      "label": "SVI - ColecoVision - SG1000",
+      "read": "assign"
+    },
+    "svicoleco": {
+      "at": "SVI - ColecoVision - SG1000/global.ini:9",
+      "label": "SVI - ColecoVision - SG1000",
+      "read": "assign"
+    },
+    "svicolecovision": {
+      "at": "SVI - ColecoVision - SG1000/global.ini:10",
+      "label": "SVI - ColecoVision - SG1000",
+      "read": "assign"
+    },
+    "t80": {
+      "at": "TIC-80/global.ini:9",
+      "label": "TIC-80",
+      "read": "assign"
+    },
+    "texasinstrumentsti83": {
+      "at": "Texas Instruments TI-83/global.ini:9",
+      "label": "Texas Instruments TI-83",
+      "read": "assign"
+    },
+    "tg": {
+      "at": "NEC PC Engine/global.ini:15",
+      "label": "NEC PC Engine",
+      "read": "assign"
+    },
+    "tg16": {
+      "at": "NEC PC Engine/global.ini:14",
+      "label": "NEC PC Engine",
+      "read": "assign"
+    },
+    "tgcd": {
+      "at": "NEC PC Engine CD/global.ini:13",
+      "label": "NEC PC Engine CD",
+      "read": "assign"
+    },
+    "tgfx": {
+      "at": "NEC PC Engine/global.ini:13",
+      "label": "NEC PC Engine",
+      "read": "assign"
+    },
+    "tgrafx": {
+      "at": "NEC PC Engine/global.ini:12",
+      "label": "NEC PC Engine",
+      "read": "assign"
+    },
+    "tgrafx16": {
+      "at": "NEC PC Engine/global.ini:11",
+      "label": "NEC PC Engine",
+      "read": "assign"
+    },
+    "thirtytwox": {
+      "at": "Sega 32X/global.ini:8",
+      "label": "Sega 32X",
+      "read": "assign"
+    },
+    "ti83": {
+      "at": "Texas Instruments TI-83/global.ini:8",
+      "label": "Texas Instruments TI-83",
+      "read": "assign"
+    },
+    "tic80": {
+      "at": "TIC-80/global.ini:8",
+      "label": "TIC-80",
+      "read": "assign"
+    },
+    "tt": {
+      "at": "Atari ST-STE-TT-Falcon/global.ini:18",
+      "label": "Atari ST-STE-TT-Falcon",
+      "read": "assign"
+    },
+    "turbografx": {
+      "at": "NEC PC Engine/global.ini:10",
+      "label": "NEC PC Engine",
+      "read": "assign"
+    },
+    "turbografx16": {
+      "at": "NEC PC Engine/global.ini:9",
+      "label": "NEC PC Engine",
+      "read": "assign"
+    },
+    "turbografxcd": {
+      "at": "NEC PC Engine CD/global.ini:12",
+      "label": "NEC PC Engine CD",
+      "read": "assign"
+    },
+    "turbographix": {
+      "at": "NEC PC Engine/global.ini:8",
+      "label": "NEC PC Engine",
+      "read": "assign"
+    },
+    "twentysixhundred": {
+      "at": "Atari 2600/global.ini:8",
+      "label": "Atari 2600",
+      "read": "assign"
+    },
+    "uzebox": {
+      "at": "Uzebox/global.ini:8",
+      "label": "Uzebox",
+      "read": "assign"
+    },
+    "varcade": {
+      "at": "Arcade/global.ini:17",
+      "label": "Arcade",
+      "read": "assign"
+    },
+    "vb": {
+      "at": "Nintendo Virtual Boy/global.ini:11",
+      "label": "Nintendo Virtual Boy",
+      "read": "assign"
+    },
+    "vectrex": {
+      "at": "GCE Vectrex/global.ini:8",
+      "label": "GCE Vectrex",
+      "read": "assign"
+    },
+    "vemulator": {
+      "at": "VeMUlator/global.ini:8",
+      "label": "VeMUlator",
+      "read": "assign"
+    },
+    "vertarcade": {
+      "at": "Arcade/global.ini:18",
+      "label": "Arcade",
+      "read": "assign"
+    },
+    "vertical": {
+      "at": "Arcade/global.ini:19",
+      "label": "Arcade",
+      "read": "assign"
+    },
+    "verticalarcade": {
+      "at": "Arcade/global.ini:20",
+      "label": "Arcade",
+      "read": "assign"
+    },
+    "vic20": {
+      "at": "Commodore VIC-20/global.ini:8",
+      "label": "Commodore VIC-20",
+      "read": "assign"
+    },
+    "video": {
+      "at": "Media Player/global.ini:8",
+      "label": "Media Player",
+      "read": "assign"
+    },
+    "videopac": {
+      "at": "Magnavox Odyssey - VideoPac/global.ini:22",
+      "label": "Magnavox Odyssey - VideoPac",
+      "read": "assign"
+    },
+    "videos": {
+      "at": "Media Player/global.ini:9",
+      "label": "Media Player",
+      "read": "assign"
+    },
+    "vircon32": {
+      "at": "Vircon32/global.ini:8",
+      "label": "Vircon32",
+      "read": "assign"
+    },
+    "virtboy": {
+      "at": "Nintendo Virtual Boy/global.ini:10",
+      "label": "Nintendo Virtual Boy",
+      "read": "assign"
+    },
+    "virtuaboy": {
+      "at": "Nintendo Virtual Boy/global.ini:9",
+      "label": "Nintendo Virtual Boy",
+      "read": "assign"
+    },
+    "virtualboy": {
+      "at": "Nintendo Virtual Boy/global.ini:8",
+      "label": "Nintendo Virtual Boy",
+      "read": "assign"
+    },
+    "visualstory": {
+      "at": "Onscripter/global.ini:9",
+      "label": "Onscripter",
+      "read": "assign"
+    },
+    "wasm4": {
+      "at": "WASM-4/global.ini:8",
+      "label": "WASM-4",
+      "read": "assign"
+    },
+    "watarasupervision": {
+      "at": "Watara Supervision/global.ini:8",
+      "label": "Watara Supervision",
+      "read": "assign"
+    },
+    "wolf": {
+      "at": "Wolfenstein 3D/global.ini:11",
+      "label": "Wolfenstein 3D",
+      "read": "assign"
+    },
+    "wolf3d": {
+      "at": "Wolfenstein 3D/global.ini:10",
+      "label": "Wolfenstein 3D",
+      "read": "assign"
+    },
+    "wolfenstein": {
+      "at": "Wolfenstein 3D/global.ini:9",
+      "label": "Wolfenstein 3D",
+      "read": "assign"
+    },
+    "wolfenstein3d": {
+      "at": "Wolfenstein 3D/global.ini:8",
+      "label": "Wolfenstein 3D",
+      "read": "assign"
+    },
+    "wonderswan": {
+      "at": "Bandai WonderSwan Color/global.ini:11",
+      "label": "Bandai WonderSwan Color",
+      "read": "assign"
+    },
+    "wonderswancolor": {
+      "at": "Bandai WonderSwan Color/global.ini:10",
+      "label": "Bandai WonderSwan Color",
+      "read": "assign"
+    },
+    "ws": {
+      "at": "Bandai WonderSwan Color/global.ini:9",
+      "label": "Bandai WonderSwan Color",
+      "read": "assign"
+    },
+    "wsc": {
+      "at": "Bandai WonderSwan Color/global.ini:8",
+      "label": "Bandai WonderSwan Color",
+      "read": "assign"
+    },
+    "x1": {
+      "at": "Sharp X1/global.ini:8",
+      "label": "Sharp X1",
+      "read": "assign"
+    },
+    "x68000": {
+      "at": "Sharp X68000/global.ini:8",
+      "label": "Sharp X68000",
+      "read": "assign"
+    },
+    "zsnes": {
+      "at": "Nintendo SNES - SFC/global.ini:14",
+      "label": "Nintendo SNES - SFC",
+      "read": "assign"
+    },
+    "zx81": {
+      "at": "Sinclair ZX 81/global.ini:8",
+      "label": "Sinclair ZX 81",
+      "read": "assign"
+    },
+    "zxs": {
+      "at": "Sinclair ZX Spectrum/global.ini:8",
+      "label": "Sinclair ZX Spectrum",
+      "read": "assign"
+    }
+  },
+  "roms": "{dst}/ROMS/{dir}",
+  "source": {
+    "commit": "f980543dd60c832013758eb6f7027a4eaa157b7a",
+    "host": "github.com",
+    "note": "muOS's current release is 2601.1 Funky Jacaranda: MustardOS/mustardos.github.io _data/releases/2601_1.yml is type current, 2606_0.yml (Andromeda) type progress. Neither repo tags a release, so the next one is found the same way: its site record, then the commits. assign: at 2601.1 each system's ROM folder aliases and BIOS files are in one global.ini in MustardOS/extra, system/<group>/<package>/assign/<System>/global.ini (base packages preinstalled, extra ones downloadable), not in MustardOS/internal, whose share/info/assign/assign.json is {} there; internal took the files back on 2026-09-14, for 2606. ref is the extra commit current while internal's config/system/version said 2601.1 (92eb57dc, 2026-03-03, to 77dd7c27, 2026-03-06); extra's system/ tree did not change from 54f097a2 (2026-02-20) to 4c64cd18 (2026-03-06 11:18). muOS creates no ROM folders and assigns one by its name, lowercased with spaces, -, _ and + removed, against these aliases (frontend common/core/common.c automatic_assign_core), so every alias is a ROM dir. BIOS files are listed bare but for same_cdi/bios, so bios_root is {dst}/MUOS/bios. init-bios and launch-scripts read MustardOS/internal at bc38efa0 (2026-03-01), the build hash in 2601.1's download names (MustardOS_RG35XX-H_2601.1_FUNKY_JACARANDA-bc38efa0.torrent); that this commit is the release is that inference. init-bios: the MUOS/bios folders muOS ships on a card (init/MUOS/bios/). launch-scripts: the launch and extract scripts, where $MUOS_STORE_DIR/bios is the card's MUOS/bios (script/mount/bind.sh binds it) and BIOS_DIR is set to it (script/mux/extract.sh); only a component a / follows is a folder ($MUOS_STORE_DIR/bios/prboom.wad is a file). docs: MustardOS/mustardos.github.io, which has no tags, read at 2db1e6b9 (2026-03-01 11:24 UTC), its last commit on the release date, the commit that updated 2601.1's release record; every page but the release archive, whose notes describe older releases. Its roms/ folders are ROMS on the card, matched without case.",
+    "reads": [
+      {
+        "bios_reader": "muos_assign_bios",
+        "bios_root": "{dst}/MUOS/bios",
+        "kind": "config",
+        "name": "assign",
+        "rom_reader": "muos_assign_ini",
+        "tree_prefix": "system/",
+        "tree_suffix": "/global.ini"
+      },
+      {
+        "bios_reader": "skeleton_bios",
+        "bios_root": "{dst}/MUOS/bios",
+        "commit": "bc38efa090ed14cb2064482a284bb4ac1346e405",
+        "kind": "config",
+        "name": "init-bios",
+        "ref": "bc38efa090ed14cb2064482a284bb4ac1346e405",
+        "repo": "MustardOS/internal",
+        "trees": [
+          "init/MUOS/bios/"
+        ]
+      },
+      {
+        "commit": "bc38efa090ed14cb2064482a284bb4ac1346e405",
+        "kind": "code",
+        "name": "launch-scripts",
+        "patterns": [
+          {
+            "dir": "{dst}/MUOS/bios/{1}",
+            "for": "bios",
+            "regex": "^(?!\\s*#).*?\\$\\{?MUOS_STORE_DIR\\}?/bios/((?:[\\w-]+/)*[\\w-]+)/"
+          },
+          {
+            "dir": "{dst}/MUOS/bios/{1}",
+            "for": "bios",
+            "regex": "^(?!\\s*#).*?\\$\\{?BIOS_DIR\\}?/((?:[\\w-]+/)*[\\w-]+)/"
+          }
+        ],
+        "ref": "bc38efa090ed14cb2064482a284bb4ac1346e405",
+        "repo": "MustardOS/internal",
+        "tree_prefix": "script/",
+        "tree_suffix": ".sh"
+      },
+      {
+        "commit": "2db1e6b900bac031a6a27dc888268b09776c259e",
+        "exclude": "^release/archive/",
+        "kind": "docs",
+        "name": "docs",
+        "patterns": [
+          {
+            "dir": "{1}",
+            "for": "rom",
+            "regex": "(?<![\\w/])/?roms/([A-Za-z][\\w.+-]*)(?=[/\\s`])"
+          },
+          {
+            "dir": "{dst}/MUOS/bios/{1}",
+            "for": "bios",
+            "regex": "MUOS/bios/((?:[\\w-]+/)*[\\w-]+)(?=[/`\\s])"
+          }
+        ],
+        "ref": "2db1e6b900bac031a6a27dc888268b09776c259e",
+        "repo": "MustardOS/mustardos.github.io",
+        "tree_suffix": ".md"
+      }
+    ],
+    "ref": "f980543dd60c832013758eb6f7027a4eaa157b7a",
+    "repo": "MustardOS/extra"
+  },
+  "systems": {
+    "arcade_finalburnneo": {
+      "rom_dirs": [
+        "arcade"
+      ]
+    },
+    "arcade_mame2003plus": {
+      "rom_dirs": [
+        "arcade"
+      ]
+    },
+    "atari_2600": {
+      "rom_dirs": [
+        "atari2600"
+      ]
+    },
+    "atari_5200": {
+      "rom_dirs": [
+        "atari5200"
+      ]
+    },
+    "atari_7800": {
+      "rom_dirs": [
+        "atari7800"
+      ]
+    },
+    "atari_jaguar": {
+      "rom_dirs": [
+        "atarijaguar"
+      ]
+    },
+    "atari_lynx": {
+      "rom_dirs": [
+        "atarilynx"
+      ]
+    },
+    "cbs_colecovision": {
+      "rom_dirs": [
+        "colecovision"
+      ]
+    },
+    "commodore_64": {
+      "rom_dirs": [
+        "c64"
+      ]
+    },
+    "nec_supergrafx": {
+      "rom_dirs": [
+        "supergrafx"
+      ]
+    },
+    "nec_turbografx_16": {
+      "rom_dirs": [
+        "tg16"
+      ]
+    },
+    "nec_turbografx_cd": {
+      "rom_dirs": [
+        "tgcd"
+      ]
+    },
+    "nintendo_64": {
+      "rom_dirs": [
+        "n64"
+      ]
+    },
+    "nintendo_ds": {
+      "rom_dirs": [
+        "nds"
+      ]
+    },
+    "nintendo_famicom_disk_system": {
+      "rom_dirs": [
+        "fds"
+      ]
+    },
+    "nintendo_game_boy": {
+      "rom_dirs": [
+        "gb"
+      ]
+    },
+    "nintendo_game_boy_advance": {
+      "rom_dirs": [
+        "gba"
+      ]
+    },
+    "nintendo_game_boy_color": {
+      "rom_dirs": [
+        "gbc"
+      ]
+    },
+    "nintendo_nes": {
+      "rom_dirs": [
+        "nes"
+      ]
+    },
+    "nintendo_pokemon_mini": {
+      "rom_dirs": [
+        "pokemini"
+      ]
+    },
+    "nintendo_snes": {
+      "rom_dirs": [
+        "snes"
+      ]
+    },
+    "nintendo_virtual_boy": {
+      "rom_dirs": [
+        "virtualboy"
+      ]
+    },
+    "pico_8": {
+      "bios_dirs": [
+        "{dst}/MUOS/bios/pico8",
+        "{dst}/MUOS/bios/pico-8"
+      ],
+      "rom_dirs": [
+        "pico8"
+      ]
+    },
+    "sega_32x": {
+      "rom_dirs": [
+        "sega32x"
+      ]
+    },
+    "sega_cd": {
+      "rom_dirs": [
+        "segacd"
+      ]
+    },
+    "sega_dreamcast": {
+      "bios_dirs": [
+        "{dst}/MUOS/bios/dc"
+      ],
+      "rom_dirs": [
+        "dreamcast"
+      ]
+    },
+    "sega_game_gear": {
+      "rom_dirs": [
+        "gamegear"
+      ]
+    },
+    "sega_genesis": {
+      "rom_dirs": [
+        "genesis"
+      ]
+    },
+    "sega_master_system": {
+      "rom_dirs": [
+        "mastersystem"
+      ]
+    },
+    "sega_naomi": {
+      "bios_dirs": [
+        "{dst}/MUOS/bios/dc"
+      ],
+      "rom_dirs": [
+        "naomi"
+      ]
+    },
+    "sega_saturn": {
+      "rom_dirs": [
+        "saturn"
+      ]
+    },
+    "sega_sg_1000": {
+      "rom_dirs": [
+        "sg1000"
+      ]
+    },
+    "snk_neo_geo": {
+      "rom_dirs": [
+        "neogeo"
+      ]
+    },
+    "snk_neo_geo_cd": {
+      "rom_dirs": [
+        "neogeocd"
+      ]
+    },
+    "snk_neo_geo_pocket": {
+      "rom_dirs": [
+        "ngp"
+      ]
+    },
+    "snk_neo_geo_pocket_color": {
+      "rom_dirs": [
+        "ngpc"
+      ]
+    },
+    "sony_playstation": {
+      "rom_dirs": [
+        "psx"
+      ]
+    },
+    "sony_playstation_portable": {
+      "bios_dirs": [
+        "{dst}/MUOS/bios/PPSSPP"
+      ],
+      "rom_dirs": [
+        "psp"
+      ]
+    }
+  }
+}
