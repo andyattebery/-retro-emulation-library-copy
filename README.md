@@ -5,15 +5,10 @@ the target platform expects: ES-DE on Android and eleven layouts for handheld OS
 suites. The Android provisioner, `provision-handheld` in retro-emulation-scripts, depends on this
 repo for the systems, the presets and the ES-DE and Android layouts.
 
-`docs/copy-library.md` is the guide; `docs/library-layouts.md` describes the layout documents.
-
 ## Copying BIOS and ROMs
 
 Run it before the provisioner's per-system configuration (`provision-handheld`, in
 retro-emulation-scripts) so the ROM folders exist.
-[docs/copy-library.md](docs/copy-library.md) is the guide: the grammar, all twelve library layouts
-and the folders each writes, the presets measured against real card sizes, and what its messages
-mean. The essentials:
 
 ```sh
 uv run copy-library android /Volumes/SDCARD 3   # a card for an Android handheld
