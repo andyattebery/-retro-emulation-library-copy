@@ -37,9 +37,9 @@ system_presets:
 
   # --- the cumulative curated levels ---------------------------------------------
   #
-  # These five reproduce the ROM pack levels exactly, including order. Levels 1-4 are
-  # fully mapped to ES-DE directories; level 5 adds sony_playstation_3, which has no
-  # ES-DE directory and no source ROMs, so copy-library reports and skips it.
+  # These five reproduce the ROM pack levels exactly, including order. Level 5 adds
+  # sony_playstation_3, which has no source ROMs (source_config.yaml says why), so
+  # copy-library prints `No source ROMS` for it and copies none.
 
   level-1:
     description: Essential 2D consoles, handhelds and arcade
@@ -91,7 +91,7 @@ system_presets:
     systems:
       - nintendo_switch
       - nintendo_wiiu
-      - sony_playstation_3   # no ES-DE directory and no source ROMs; reported, not copied
+      - sony_playstation_3   # no source ROMs; reported, not copied
 
   # --- sized to a card -------------------------------------------------------------
   #

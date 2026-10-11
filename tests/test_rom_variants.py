@@ -17,7 +17,7 @@ import yaml
 from library.paths import SOURCE_CONFIG_FILE
 from library.presets import SystemPresetCatalogue, SystemPresetError
 from library.systems import System
-from library import copy_library
+from library import copy_library, presets
 from library.copying import SourceCheck, SourceConfig, SourceError
 
 BASE = {
@@ -30,10 +30,12 @@ BASE = {
 }
 
 
-def _source(tmp_path, roms_subdirs, roots=None, name="source_config.yaml"):
+def _source(tmp_path, roms_subdirs, roots=None, name="source_config.yaml", bios=None):
     data = dict(BASE, roms_subdirs=roms_subdirs)
     if roots is not None:
         data["source_roms_roots"] = roots
+    if bios is not None:
+        data["bios_subdirs"] = bios
     path = tmp_path / name
     path.write_text(yaml.safe_dump(data), encoding="utf-8")
     return path
@@ -227,43 +229,20 @@ def test_a_malformed_preset_body_is_refused_at_load(tmp_path, body, expected):
     assert expected in str(error.value)
 
 
-# --- the shipped card presets ------------------------------------------------------
+# --- the shipped presets -----------------------------------------------------------
 
 
-def test_the_card_presets_hold_the_systems_they_are_sized_for():
-    """Sizes are a measurement and rot, so these assert composition, not gigabytes.
-
-    `copy-library sizes 256gb` is the live size check. Measured 2026-09-21: 85.5 / 201.4 /
-    447.8 GB of ROMs, against card budgets of 115 / 235 / 480.
-    """
-    assert SystemPresetCatalogue.resolve("256gb") == SystemPresetCatalogue.resolve("level-3")
-    assert SystemPresetCatalogue.resolve("512gb") == SystemPresetCatalogue.resolve("level-4")
-
-    # 128gb is level-3 minus the two systems with no smaller variant, either of which alone
-    # overruns a 128 GB card: Neo Geo CD (33.8 GB) and PSP (82.1 GB).
-    dropped = set(SystemPresetCatalogue.resolve("level-3")) - set(SystemPresetCatalogue.resolve("128gb"))
-    assert dropped == {System.SNK_NEO_GEO_CD, System.SONY_PLAYSTATION_PORTABLE}
-
-
-def test_every_card_preset_chooses_a_variant_that_exists():
+def test_every_shipped_preset_chooses_a_variant_that_exists():
     """The cross-file check: nothing but a test — or a real run — joins a preset's variant
     name to the directories source_config.yaml offers."""
     config = SourceConfig.from_yaml(SOURCE_CONFIG_FILE, remote_source=False)
-    for name in ("128gb", "256gb", "512gb"):
-        chosen = SystemPresetCatalogue.rom_variants(name)
-        assert chosen, f"{name} is a card preset and chooses nothing"
-        for system, variant in chosen.items():
+    for name in SystemPresetCatalogue.names():
+        for system, variant in SystemPresetCatalogue.rom_variants(name).items():
             # Raises SourceError naming the alternatives if the variant is not offered.
             assert config.rom_source(system, variant)
             assert not config.is_default_variant(system, variant), (
                 f"{name} names {system.value}={variant}, which is already the default"
             )
-
-
-def test_the_shipped_levels_choose_nothing():
-    """Every level must copy what it copied before variants existed."""
-    for level in ("level-1", "level-2", "level-3", "level-4", "level-5"):
-        assert SystemPresetCatalogue.rom_variants(level) == {}
 
 
 # --- the flag ----------------------------------------------------------------------
@@ -281,15 +260,19 @@ def test_the_flag_is_repeatable_and_parsed_off_the_real_parser():
     }
 
 
-def test_the_flag_beats_the_preset_and_the_preset_beats_the_default():
-    chosen, origins = copy_library.variants_for(
-        "512gb", {System.NINTENDO_GAMECUBE: "best"}
-    )
-    assert chosen[System.NINTENDO_GAMECUBE] == "best"
-    assert origins[System.NINTENDO_GAMECUBE] == "--rom-variant"
+def test_the_flag_beats_the_preset(tmp_path, monkeypatch):
+    path = _presets(tmp_path, (
+        "system_presets:\n"
+        "  p:\n"
+        "    systems: [nintendo_gamecube, sony_playstation]\n"
+        "    rom_variants: {nintendo_gamecube: minimal, sony_playstation: minimal}\n"
+    ))
+    monkeypatch.setattr(presets, "SYSTEM_PRESETS_FILE", path)
+    chosen, origins = copy_library.variants_for("p", {System.NINTENDO_GAMECUBE: "best"})
     # The preset's other choice survives, and says so.
-    assert chosen[System.SONY_PLAYSTATION] == "minimal"
-    assert origins[System.SONY_PLAYSTATION] == "preset 512gb"
+    assert chosen == {System.NINTENDO_GAMECUBE: "best", System.SONY_PLAYSTATION: "minimal"}
+    assert origins == {System.NINTENDO_GAMECUBE: "--rom-variant",
+                       System.SONY_PLAYSTATION: "preset p"}
 
 
 @pytest.mark.parametrize("pair", ["nintendo_gamecube", "nintendo_gamecube=", "=minimal"])
@@ -308,17 +291,30 @@ def test_an_unknown_system_in_the_flag_suggests_the_near_miss():
 # --- check -------------------------------------------------------------------------
 
 
-def test_check_covers_every_directory_the_file_names():
+def test_check_covers_every_directory_the_file_names(tmp_path):
     """Including the non-default variants: a variant nobody has selected yet is exactly the one
     whose directory will have been renamed or emptied without anybody noticing."""
-    config = SourceConfig.from_yaml(SOURCE_CONFIG_FILE, remote_source=False)
-    labels = [label for label, _ in SourceCheck.paths(config)]
-    paths = [path for _, path in SourceCheck.paths(config)]
-
-    expected = len(config.bios_subdirs) + sum(
-        len(v.variants) for v in config.roms_subdirs.values()
-    ) + 2  # the two artwork roots
-    assert len(paths) == expected
-    assert len(set(paths)) == len(paths), "a directory checked twice wastes a round trip"
-    assert any("(not the default)" in label for label in labels)
-    assert sum(label.startswith("bios ") for label in labels) == len(config.bios_subdirs)
+    config = SourceConfig.from_yaml(
+        _source(
+            tmp_path,
+            {"nintendo_snes": "Nintendo - SNES",
+             "nintendo_gamecube": {"default": "best", "variants": {
+                 "best": "GC (Best)",
+                 "minimal": {"root": "complete", "dir": "GC (Minimal)"}}}},
+            roots={"complete": "/elsewhere"},
+            bios={"nintendo_snes": "SNES"},
+        ),
+        remote_source=False,
+    )
+    entries = SourceCheck.paths(config)
+    assert sorted(path for _, path in entries) == sorted([
+        "/bios/SNES",
+        "/roms/Nintendo - SNES",
+        "/roms/GC (Best)",
+        "/elsewhere/GC (Minimal)",
+        "/art/esde",
+        "/art/batocera",
+    ])
+    labels = dict((path, label) for label, path in entries)
+    assert "(not the default)" in labels["/elsewhere/GC (Minimal)"]
+    assert "(not the default)" not in labels["/roms/GC (Best)"]

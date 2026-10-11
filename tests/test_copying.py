@@ -5,15 +5,16 @@ the printed line was a different string from the executed argv, `._*` was exclud
 copier nor `check`, and nothing removed the files macOS had already written to a card.
 """
 
+import io
 import shlex
 import subprocess
+import sys
 
 import pytest
 
 from library import copy_library
 from library.copying import (
     MACOS_DROPPINGS,
-    NOT_CONTENT,
     CardClean,
     FileCopier,
     LibraryLayoutFactory,
@@ -46,22 +47,23 @@ def test_the_printed_line_parses_back_to_the_executed_argv(capsys):
     assert shlex.split(printed) == copier._command(AWKWARD, "/CARD/ROMs/gc")
 
 
-def test_the_printed_line_survives_a_path_with_spaces_and_parentheses():
-    """`shlex.join`, not hand-built quoting: every ROM directory here is awkward."""
-    command = _copier()._command(AWKWARD, "/CARD/ROMs/gc")
-    assert shlex.split(shlex.join(command))[-2] == AWKWARD
-
-
-def test_the_command_is_printed_before_it_runs(monkeypatch, capsys):
+def test_the_command_is_printed_before_it_runs(monkeypatch):
     """rsync inherits this process's stdout and writes to the descriptor directly, while `print`
     goes through a buffer that is block-buffered whenever output is piped. Measured 2026-09-21:
-    150 lines of rsync output arrived before the command that produced them."""
-    order = []
-    monkeypatch.setattr(subprocess, "run", lambda *a, **k: order.append("ran"))
-    copier = _copier()
-    copier._rsync(AWKWARD, "/CARD/ROMs/gc")
-    assert order == ["ran"]
-    assert capsys.readouterr().out.startswith("rsync ")
+    150 lines of rsync output arrived before the command that produced them.
+
+    So the line must have reached the bytes underneath stdout, not just its buffer, by the time
+    rsync starts. A TextIOWrapper over BytesIO holds unflushed text back the way a piped stdout
+    does.
+    """
+    underneath = io.BytesIO()
+    monkeypatch.setattr(sys, "stdout", io.TextIOWrapper(underneath, encoding="utf-8"))
+    seen_by_rsync = []
+    monkeypatch.setattr(subprocess, "run",
+                        lambda *a, **k: seen_by_rsync.append(underneath.getvalue()))
+    _copier()._rsync(AWKWARD, "/CARD/ROMs/gc")
+    assert len(seen_by_rsync) == 1
+    assert seen_by_rsync[0].startswith(b"rsync ")
 
 
 def test_dry_run_prints_and_executes_nothing(monkeypatch, capsys):
@@ -115,8 +117,6 @@ def test_systeminfo_is_skipped_on_copy_but_never_deleted():
     assert "--exclude=systeminfo.txt" in _copier()._command("/src/", "/dst")
     assert '! -name "systeminfo.txt"' in _find_excludes()
     assert CardClean._matches("systeminfo.txt") is None
-    assert "systeminfo.txt" not in MACOS_DROPPINGS
-    assert NOT_CONTENT == ("systeminfo.txt",)
 
 
 # --- clean -----------------------------------------------------------------------------

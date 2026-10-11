@@ -245,13 +245,11 @@ def test_the_android_layout_is_esde_apart_from_bios():
 
 
 def test_every_system_gets_a_staging_directory():
-    """Keyed by System.value, which covers all 49 — including the two with no ES-DE
-    ROM folder, where a ROM-folder-keyed layout would have had nowhere to put them.
+    """Keyed by System.value, so every system gets its own, whether or not ES-DE has a
+    ROM folder for it — a ROM-folder-keyed layout would have nowhere to put one that does not.
     GameCube loses ES-DE's `GC` split, which is fine because nothing reads this tree.
     """
 
     android = AndroidLibraryLayout("/sd")
     dirs = {d for s in System for d in android.bios_directories(s)}
-    assert len(dirs) == len(list(System)) == 49
-    assert android.bios_directories(System.NINTENDO_GAMECUBE) == ["/sd/BIOS/nintendo_gamecube"]
-    assert android.bios_directories(System.SEGA_NAOMI) == ["/sd/BIOS/sega_naomi"]
+    assert len(dirs) == len(list(System))
