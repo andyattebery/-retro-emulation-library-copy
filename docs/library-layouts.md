@@ -49,8 +49,7 @@ Each is one lookup in the document's `systems`, keyed by the System (§3).
 | `_validate_library` (`retro-emulation-scripts/src/handheld/owner_config.py:1028`) | that `library.layout` names a document, and one provisioning reads (`android` or `esde`) |
 
 None of them reads a document's `source`, its citations, its labels, its unmapped dirs or the
-saved source. Those are for the person writing and mapping a document, which is why the package
-is in two halves (§2).
+saved source. Those are for the person writing and mapping a document.
 
 **Where the answers come from.** Every ROM dir and BIOS dir is read from what the platform
 itself states at its current release, in this order: its config files (the system definitions,
@@ -67,16 +66,13 @@ holds, ROM or BIOS, is a judgement, recorded in `systems` with `match`.
 - **Which systems a card gets.** That's `config/system_presets.yaml`.
 - **Which BIOS files a system needs.** Only directories are recorded; no file names, no hashes.
 - **Which emulator or core a platform runs for a system.** Several sources state it; the scan
-  keeps none of it (§9).
+  kept none of it.
 - **How to reach the platform over a network.** Every path in a document is a template under
   `{dst}`, the card's tree. Where that tree sits on a running handheld, and how to log in to it,
   are not part of a layout; the copy-library network work holds that research. The one path not
   under `{dst}` is EmuDeck's GameCube BIOS, Dolphin's flatpak directory under `$HOME`.
 
 ## 3. A document, field by field
-
-`skeleton()` is the schema: every field, empty, with a `note` in the document and in `source`
-saying what each field takes. `new` writes it.
 
 ```json
 {
@@ -150,8 +146,8 @@ Each read:
 | `trees` | directories whose subdirectories' names are the dirs |
 | `tree_prefix`, `tree_suffix` | walk the repository for files under the prefix ending in the suffix; either alone, and a suffix alone walks the whole repository. An empty file is left out |
 | `exclude` | a regex of paths not to read (translations, an archive) |
-| `rom_reader`, `bios_reader` + `bios_root` | a reader for a config shape (§2) |
-| `patterns` | `[{regex, dir, for, section?}]` (§2): `dir` built from the groups or fixed, a ROM dir's name or a BIOS dir's path under `{dst}`; `for` is `rom` or `bios` |
+| `rom_reader`, `bios_reader` + `bios_root` | a reader for a config shape |
+| `patterns` | `[{regex, dir, for, section?}]`: `dir` built from the groups or fixed, a ROM dir's name or a BIOS dir's path under `{dst}`; `for` is `rom` or `bios` |
 
 A read names at least one way to read it, and a reader or pattern that states nothing fails the
 scan.
@@ -190,25 +186,22 @@ The file's name is the layout's name; the document does not repeat it.
   MAME systems' `{dst}/ROMs/<system>`, Onion's and spruceOS's `{dst}/Roms/NEOGEO`, RetroDECK's
   Dolphin IPL under `{dst}/saves/gc/dolphin`.
 
-`discover-library-layout layouts` prints what every document holds now, and `show` one document's
-dirs (§6).
-
 ## 4. Claims, and the mapping
 
 Every fact about the platform's tree says how it was established, and carries the evidence for
-that kind. `_check_claim` (`src/library/library_layouts/documents.py:303`) enforces it.
+that kind. `_check_claim` (`src/library/library_layouts/documents.py:206`) enforces it.
 
 - **`from: source` carries a `read` and an `at`.** A config or code read stated it, at the commit
   that read records.
 - **`from: docs` with a `read` carries an `at` and the `quote`.** A docs read stated it; the line
   comes too, because a documentation page changes without a release (`_check_read_named`,
-  `src/library/library_layouts/documents.py:287`).
+  `src/library/library_layouts/documents.py:190`).
 - **`from: docs` with no `read` carries `repo`, `commit`, `at` and `quote`** (`DOCS_EVIDENCE`,
-  `src/library/library_layouts/documents.py:57`): transcribed by hand from documentation no read
+  `src/library/library_layouts/documents.py:59`): transcribed by hand from documentation no read
   covers, such as ES-DE's arcade rule, which names no path.
 - **`from: owner` carries a `basis`.** A person decided it, because nothing upstream states it.
 
-A scan rewrites every claim with a `read` (`is_scanned`); only a person removes the others. Which
+A scan rewrote every claim with a `read`; only a person removed the others. Which
 part of a document uses which:
 
 - **A ROM dir** is always read, and carries its `read`, `at` and `label`. `problems_with` refuses

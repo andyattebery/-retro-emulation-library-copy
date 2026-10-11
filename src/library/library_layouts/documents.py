@@ -1,23 +1,25 @@
-"""The library-layout documents: `discovered/library_layouts/<name>.json`, read, written and checked.
+"""The library-layout documents: `discovered/library_layouts/<name>.json`, read and checked.
 
 A document says where one platform keeps each system's ROMs, BIOS and artwork, and where in the
-platform's own source that was read. It has three parts, kept apart:
+platform's own source that was read. The JSON was written by `discover-library-layout` (`new`,
+`scan`, `match`) in retro-emulation-scripts, which was not moved, and copied here as it was. It has
+three parts, kept apart:
 
-- **`source`**: everything `scan` needs to read the platform -- its release (the repo, the host,
+- **`source`**: everything the scan needed to read the platform -- its release (the repo, the host,
   the ref) and its `reads`, in order: the config files, then the source code, then the docs, each
   saying which files and how to read them -- and the commits the last scan read. Everything about
   reading a platform that can change is here, with a `note` saying why it is what it is, so
   moving to a new release is editing the JSON.
-- **The facts**, which `scan` writes: `rom_dirs`, every ROM dir the reads state, each with the
+- **The facts**, which the scan wrote: `rom_dirs`, every ROM dir the reads state, each with the
   read and the line it was read from; and `bios_dirs`, every BIOS dir, each a claim saying how it
   was established:
-  - `from: "source"` with a `read` and an `at`: read by `scan` from the platform's config or code;
-  - `from: "docs"` with a `read`, an `at` and the `quote`: read by `scan` from the platform's
+  - `from: "source"` with a `read` and an `at`: read by the scan from the platform's config or code;
+  - `from: "docs"` with a `read`, an `at` and the `quote`: read by the scan from the platform's
     documentation, which is edited without a release, so the sentence comes too;
   - `from: "docs"` with a `repo`, a `commit`, an `at` and the `quote`, and no `read`: transcribed
     by hand from documentation no read covers;
   - `from: "owner"` with a `basis`: a person decided it, because upstream states nothing.
-- **The mapping**, `systems`, which only `match` writes: keyed by this repo's System, the ROM
+- **The mapping**, `systems`, which `match` wrote: keyed by this repo's System, the ROM
   dirs its files go into and the BIOS dirs it reads. A judgement -- upstream says `snes`, only
   this repo knows that is `nintendo_snes` -- so it carries no claim. ROM dirs and BIOS dirs are
   mapped separately, because one BIOS dir can serve several systems (Batocera's `bios/dc` is
@@ -135,86 +137,6 @@ def load(library_layout: str, resolve: bool = True) -> dict:
     return merged
 
 
-def save(library_layout: str, document: dict) -> None:
-    """Write a document, sorted and newline-terminated so a rescan diffs as content only."""
-    path = path_for(library_layout)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-
-
-# What each field takes, carried in the skeleton `new` writes, because JSON has no comments. The
-# person writing a document replaces each with why that document's values are what they are.
-DOCUMENT_NOTE = (
-    "Replace this note with anything a reader needs to know about this layout. The fields: "
-    "label: the platform's name, as copy-library prints it. "
-    "roms: where a ROM dir is, {dst} being the root passed to copy-library and {dir} a rom_dirs "
-    "key, e.g. {dst}/roms/{dir}. "
-    "media_source: which artwork tree on the NAS to copy, esde or batocera, or empty for none. "
-    "media: where artwork lands, the same placeholders as roms. "
-    "based_on: another layout whose ROM dirs and ROM mapping this one takes, as android takes "
-    "esde's; such a document states no source or rom_dirs. "
-    "rom_dirs: written by scan. "
-    "bios_dirs: scan writes the ones its reads state; add one from docs no read covers "
-    "({from: docs, repo, commit, at, quote}) or a person's decision ({from: owner, basis}) by "
-    "hand. A path may use {dst} and {system}, the System value. "
-    "default_bios_dir: the bios_dirs key a system that names none of its own gets; empty for "
-    "none. "
-    "systems: written by match, System value -> its rom_dirs and bios_dirs."
-)
-SOURCE_NOTE = (
-    "Replace this note with why the source is read this way: why this release, why these reads, "
-    "why each read's ref. The fields: "
-    "repo: owner/name on the host, the platform's release. "
-    "host: github.com, gitlab.com, or a Forgejo host. "
-    "ref: the release's tag or branch; a tag stays put, a branch moves on every scan; "
-    "`scan --ref` replaces it. "
-    "commit: written by scan, what it read. "
-    "reads: what scan reads, config files first, then source code, then docs; a dir several "
-    "reads state is cited to the first. Each read: "
-    "name: unique, and its fixture folder; "
-    "kind: config, code or docs; "
-    "repo, host, ref: only where the read is not in the release's repo, or not at its ref "
-    "(scan writes that read's commit); "
-    "paths: files to read, one ending in / meaning every file in that directory; "
-    "trees: directories whose subdirectories' names are the dirs; "
-    "tree_prefix and tree_suffix: walk the repository for files under the prefix ending in the "
-    "suffix (either alone: a suffix alone walks the whole repository); exclude: a regex of paths "
-    "to skip; "
-    "rom_reader: a name in ROM_READERS (src/emulation/library_layouts/readers.py); "
-    "bios_reader: a name in BIOS_READERS, with bios_root, where its dirs sit, e.g. {dst}/bios; "
-    "patterns: [{regex, dir, for}], a regex run on every line, dir the folder it states built "
-    "from the groups ({1}) or fixed, for rom or bios, and optionally section, a regex of the "
-    "Markdown heading under which it applies. A ROM dir is a name; a BIOS dir is a path under "
-    "{dst}."
-)
-
-
-def skeleton() -> dict:
-    """A document with every field and nothing in it, which `new` writes. This is the schema."""
-    return {
-        "format": FORMAT,
-        "label": "",
-        "based_on": "",
-        "roms": "",
-        "media_source": "",
-        "media": "",
-        "source": {
-            "repo": "", "host": "github.com", "ref": "", "commit": "",
-            "note": SOURCE_NOTE,
-            "reads": [{
-                "name": "", "kind": "config",
-                "paths": [], "trees": [], "tree_prefix": "", "tree_suffix": "", "exclude": "",
-                "rom_reader": "", "bios_reader": "", "bios_root": "", "patterns": [],
-            }],
-        },
-        "rom_dirs": {},
-        "bios_dirs": {},
-        "default_bios_dir": "",
-        "systems": {},
-        "note": DOCUMENT_NOTE,
-    }
-
-
 # ---------------------------------------------------------------------------------------------
 # Reading a document
 
@@ -235,15 +157,9 @@ def systems(document: dict) -> dict[str, dict]:
 
 
 def reads(source: object) -> list[dict]:
-    """A `source` block's reads, in the order `scan` runs them; `[]` for a malformed block."""
+    """A `source` block's reads, in the order the scan ran them; `[]` for a malformed block."""
     listed = source.get("reads") if isinstance(source, dict) else None
     return [read for read in listed if isinstance(read, dict)] if isinstance(listed, list) else []
-
-
-def is_scanned(claim: dict) -> bool:
-    """Whether `scan` wrote a BIOS dir's claim, and so a rescan replaces it. A person's claim --
-    `owner`, or `docs` transcribed by hand -- names no read, and only a person removes it."""
-    return claim.get("from") == "source" or bool(claim.get("read"))
 
 
 def dirs_for(document: dict) -> dict[str, list[str]]:
@@ -252,19 +168,6 @@ def dirs_for(document: dict) -> dict[str, list[str]]:
     mapped to it."""
     return {system: list(entry["rom_dirs"])
             for system, entry in systems(document).items() if entry.get("rom_dirs")}
-
-
-def unmatched(document: dict) -> list[str]:
-    """ROM dirs no system of ours is mapped to."""
-    named = {name for entry in systems(document).values() for name in entry.get("rom_dirs") or ()}
-    return sorted(name for name in rom_dirs(document) if name not in named)
-
-
-def unmatched_bios(document: dict) -> list[str]:
-    """BIOS dirs no system names, other than the default, which every unnamed system gets."""
-    named = {path for entry in systems(document).values() for path in entry.get("bios_dirs") or ()}
-    named.add(document.get("default_bios_dir") or "")
-    return sorted(path for path in bios_dirs(document) if path not in named)
 
 
 def fill(template: str, destination_dir: str, dir: str = "", system: str = "") -> str:
