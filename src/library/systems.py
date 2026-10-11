@@ -1,12 +1,8 @@
-"""The systems: the one vocabulary both programs are keyed on.
+"""The systems: the one vocabulary `copy-library` is keyed on.
 
-`System` is the join key: `copy-library`'s folders, the presets and `source_config.yaml` are keyed
-on it here, and every per-system file the provisioner (retro-emulation-scripts) writes is keyed on
-it there. `System.value` is the wire format for YAML keys, CLI selectors and directory names.
+`System` is the join key: the presets, `source_config.yaml` and the layout documents are all keyed
+on it. `System.value` is the wire format for YAML keys, CLI selectors and directory names.
 Beside it, the parser that turns an owner's spelling into a member.
-
-One `System` object, ever: a second enum would make every dict keyed on a System miss
-silently, which reads as "install nothing and report success". The provisioner imports this one.
 """
 
 import difflib
@@ -68,21 +64,14 @@ class System(Enum):
 
 
 def parse_system(key: object, where: str, error: type[ValueError] = ValueError) -> System:
-    """One System value, or an error naming the file, the key path and the value.
-
-    There were six places parsing a system name and four different answers to "what
-    happens when it is wrong": two raised a bare
-    `ValueError: 'nintendo_snez' is not a valid System` naming neither the file nor the
-    key, one named the preset, one named the emulator, and one of the six had no test
-    at all. This is the one answer.
+    """One System value, or an error naming the file, the key path and the value, rather than a
+    bare `ValueError: 'nintendo_snez' is not a valid System` that names neither.
 
     `where` is the location spelled as you would grep for it — "system_presets.yaml
     preset `level-3`", "source_config.yaml bios_subdirs".
 
-    `error` keeps each caller's own exception type. That is not politeness: the CLI and
-    twenty-odd tests distinguish `SystemPresetError` from `SourceError` from
-    `InstallError`, and all of them subclass ValueError, so the default keeps the two
-    bare-ValueError sites behaving as they did.
+    `error` keeps each caller's own exception type: the CLI and the tests distinguish
+    `SystemPresetError` from `SourceError`, and both subclass ValueError.
     """
     try:
         return System(key)

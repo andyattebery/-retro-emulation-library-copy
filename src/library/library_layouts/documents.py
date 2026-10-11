@@ -1,9 +1,8 @@
 """The library-layout documents: `discovered/library_layouts/<name>.json`, read and checked.
 
 A document says where one platform keeps each system's ROMs, BIOS and artwork, and where in the
-platform's own source that was read. The JSON was written by `discover-library-layout` (`new`,
-`scan`, `match`) in retro-emulation-scripts, which was not moved, and copied here as it was. It has
-three parts, kept apart:
+platform's own source that was read. Nothing in this repo writes one. It has three parts, kept
+apart:
 
 - **`source`**: everything the scan needed to read the platform -- its release (the repo, the host,
   the ref) and its `reads`, in order: the config files, then the source code, then the docs, each
@@ -25,8 +24,8 @@ three parts, kept apart:
   mapped separately, because one BIOS dir can serve several systems (Batocera's `bios/dc` is
   Dreamcast's, NAOMI's and Atomiswave's) and a system can read several.
 
-Every reader of a document -- `copy-library` and provisioning -- asks per System, through
-`LibraryLayout` (`library_layout.py`). Nothing this module imports fetches anything.
+`copy-library` asks a document per System, through `LibraryLayout` (`library_layout.py`).
+Nothing this module imports fetches anything.
 """
 
 import json
@@ -104,8 +103,8 @@ def load(library_layout: str, resolve: bool = True) -> dict:
     `source` and each system's `rom_dirs`, under this document's own label, BIOS dirs and anything
     else it states. The base's BIOS dirs, its default and every system's `bios_dirs` are the
     base's claims about the base's tree, so none is carried over -- `android` is ES-DE's dirs with
-    BIOS staged per system, and ES-DE's arcade BIOS sitting with the ROMs is exactly what Android
-    does not do. Without `resolve` it is the file as written, which is what a writer must edit.
+    BIOS per system, and ES-DE's arcade BIOS sitting with the ROMs is exactly what Android does
+    not do. Without `resolve` it is the file as written, which is what a writer must edit.
     """
     path = path_for(library_layout)
     try:
@@ -117,6 +116,8 @@ def load(library_layout: str, resolve: bool = True) -> dict:
         ) from None
     except json.JSONDecodeError as error:
         raise DocumentError(f"{path} is not valid JSON: {error}") from None
+    if not isinstance(document, dict):
+        raise DocumentError(f"{path} is not a JSON object")
 
     if document.get("format") != FORMAT:
         raise DocumentError(
@@ -347,10 +348,36 @@ def source_problems(name: str, source: object) -> list[str]:
     return problems
 
 
+# The fields `LibraryLayout` reads, by the JSON type each must be. The rules below assume these
+# types, so a document that breaks one is reported on its types alone.
+STRING_FIELDS = ("label", "roms", "media", "media_source", "default_bios_dir", "based_on")
+OBJECT_SECTIONS = ("rom_dirs", "bios_dirs", "systems")
+
+
+def _shape_problems(name: str, document: dict) -> list[str]:
+    """Fields of the wrong JSON type, which the rules would otherwise crash on."""
+    found: list[str] = []
+    for key in STRING_FIELDS:
+        if key in document and not isinstance(document[key], str):
+            found.append(f"{name} `{key}` must be a string")
+    for key in OBJECT_SECTIONS:
+        section = document.get(key)
+        if section is None:
+            continue
+        if not isinstance(section, dict):
+            found.append(f"{name} `{key}` must be an object")
+            continue
+        found += [f"{name} {key}.{entry_name} must be an object"
+                  for entry_name, entry in section.items() if not isinstance(entry, dict)]
+    return found
+
+
 def problems_with(library_layout: str, document: dict) -> list[str]:
     """Everything wrong with a resolved document, all of it, rather than the first thing found."""
-    found: list[str] = []
     name = library_layout
+    found = _shape_problems(name, document)
+    if found:
+        return found
 
     if not document.get("roms"):
         found.append(f"{name} has no `roms` template")

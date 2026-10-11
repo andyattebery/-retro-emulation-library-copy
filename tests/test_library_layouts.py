@@ -9,7 +9,7 @@ import json
 
 import pytest
 
-from library.library_layouts import AndroidLibraryLayout, EsDeLibraryLayout, LibraryLayout
+from library.library_layouts import LibraryLayout
 from library.library_layouts import documents
 from library.systems import System
 from library.copying import LibraryLayoutFactory
@@ -66,7 +66,7 @@ def test_every_shipped_document_is_valid(name):
 
 
 def test_a_library_layout_can_be_built_for_any_document():
-    """The generic class serves every library layout; only esde and android need a named one."""
+    """One class serves every library layout."""
     for name in LIBRARY_LAYOUTS:
         built = LibraryLayoutFactory.create(name, "/sd")
         assert isinstance(built, LibraryLayout)
@@ -77,7 +77,49 @@ def test_an_unknown_library_layout_is_none_not_a_crash():
     assert LibraryLayoutFactory.create("not-a-layout", "/sd") is None
 
 
-# --- what the copier and provisioning ask --------------------------------------------------
+def test_a_document_that_does_not_load_says_why(write_document):
+    """Not None: that would report a layout listed as available as "not a library layout"."""
+    write_document("old", _document(format=5))
+    with pytest.raises(documents.DocumentError) as error:
+        LibraryLayoutFactory.create("old", "/sd")
+    assert "format 5" in str(error.value)
+
+
+def test_a_document_with_problems_is_refused_when_built(write_document):
+    """The rules the shipped documents are tested against, applied to the one being used."""
+    write_document("made-up", _document(roms="{dst}/roms"))
+    with pytest.raises(documents.DocumentError) as error:
+        LibraryLayoutFactory.create("made-up", "/sd")
+    assert "names no {dir}" in str(error.value)
+
+
+@pytest.mark.parametrize("document, expected", [
+    ([], "not a JSON object"),
+    (_document(roms=5), "`roms` must be a string"),
+    (_document(default_bios_dir=["{dst}/bios"]), "`default_bios_dir` must be a string"),
+    (_document(systems=[{"nintendo_snes": {}}]), "`systems` must be an object"),
+    (_document(rom_dirs={"snes": "x"}), "rom_dirs.snes must be an object"),
+    (_document(systems={"nintendo_snes": ["snes"]}), "systems.nintendo_snes must be an object"),
+])
+def test_a_document_of_the_wrong_shape_is_refused_not_a_crash(write_document, document, expected):
+    """Each of these was an AttributeError or TypeError from the rules that read the fields."""
+    write_document("made-up", document)
+    with pytest.raises(documents.DocumentError) as error:
+        LibraryLayoutFactory.create("made-up", "/sd")
+    assert expected in str(error.value)
+
+
+def test_a_wrongly_typed_field_deep_in_source_is_refused_not_a_crash(write_document):
+    """The scan's own fields are not checked one by one; a wrong type there is still a message."""
+    document = _document()
+    document["source"]["reads"][0]["exclude"] = 5
+    write_document("made-up", document)
+    with pytest.raises(documents.DocumentError) as error:
+        LibraryLayoutFactory.create("made-up", "/sd")
+    assert "wrong type" in str(error.value)
+
+
+# --- what the copier asks -----------------------------------------------------------------
 
 
 def test_a_system_the_layout_does_not_run_has_no_directory(write_document):
@@ -85,7 +127,6 @@ def test_a_system_the_layout_does_not_run_has_no_directory(write_document):
     every such system's files in one heap; with no default BIOS dir, it gets no BIOS either."""
     write_document("made-up", _document(default_bios_dir=""))
     built = LibraryLayoutFactory.create("made-up", "/sd")
-    assert built.roms_directory(System.SONY_PLAYSTATION_2) is None
     assert built.roms_directories(System.SONY_PLAYSTATION_2) == []
     assert built.bios_directories(System.SONY_PLAYSTATION_2) == []
 
@@ -105,10 +146,9 @@ def test_one_dir_can_hold_two_systems(write_document):
         assert built.bios_directories(system) == ["/sd/bios/pce"]
 
 
-def test_a_system_reads_bios_from_every_dir_it_names_and_a_one_dir_caller_is_refused(write_document):
+def test_a_system_reads_bios_from_every_dir_it_names(write_document):
     """ROCKNIX files PlayStation 2's BIOS under both its emulators' folders; everything is copied
-    to every dir. A system in two ROM dirs is copied into both, and a caller that can address only
-    one (RetroArch's per-system files) is refused rather than handed one of them."""
+    to every dir. A system in two ROM dirs is copied into both."""
     document = _document()
     document["bios_dirs"]["{dst}/bios/a"] = {"from": "owner", "basis": "a person decided"}
     document["rom_dirs"]["sfc"] = {"at": "systems.cfg:3", "label": "", "read": "config-files"}
@@ -118,16 +158,14 @@ def test_a_system_reads_bios_from_every_dir_it_names_and_a_one_dir_caller_is_ref
     built = LibraryLayoutFactory.create("made-up", "/sd")
     assert built.bios_directories(System.NINTENDO_SNES) == ["/sd/bios/a", "/sd/bios/pce"]
     assert built.roms_directories(System.NINTENDO_SNES) == ["/sd/roms/snes", "/sd/roms/sfc"]
-    with pytest.raises(ValueError):
-        built.roms_directory(System.NINTENDO_SNES)
 
 
 def test_a_based_on_document_takes_the_bases_rom_dirs_and_none_of_its_bios(write_document):
-    """`android` is ES-DE's dirs with BIOS staged per system: the base's ROM mapping comes over,
-    its BIOS dirs and default do not, because they are claims about the base's tree."""
+    """`android` is ES-DE's dirs with BIOS per system: the base's ROM mapping comes over, its
+    BIOS dirs and default do not, because they are claims about the base's tree."""
     write_document("base", _document())
     write_document("child", {"format": documents.FORMAT, "label": "Child", "based_on": "base",
-                      "bios_dirs": {"{dst}/BIOS/{system}": {"from": "owner", "basis": "staged"}},
+                      "bios_dirs": {"{dst}/BIOS/{system}": {"from": "owner", "basis": "per system"}},
                       "default_bios_dir": "{dst}/BIOS/{system}"})
     child = documents.load("child")
     assert documents.problems_with("child", child) == []
@@ -142,13 +180,6 @@ def test_a_based_on_chain_is_refused(write_document):
     write_document("grandchild", {"format": documents.FORMAT, "based_on": "child"})
     with pytest.raises(documents.DocumentError):
         documents.load("grandchild")
-
-
-def test_roms_subdirs_is_readable_on_the_class():
-    """`adopt.match_system_presets` reads `EsDeLibraryLayout.ROMS_SUBDIRS` with nothing
-    instantiated. A plain property would hand it a property object."""
-    assert EsDeLibraryLayout.ROMS_SUBDIRS == EsDeLibraryLayout("/anywhere").ROMS_SUBDIRS
-    assert all(isinstance(system, System) for system in EsDeLibraryLayout.ROMS_SUBDIRS)
 
 
 # --- what a document must say ---------------------------------------------------------------
@@ -224,7 +255,7 @@ def test_the_reads_are_checked_before_anything_is_fetched():
     assert any("takes no placeholder" in p for p in pattern(dir="{dst}/{1}"))
 
 
-# --- the android layout stages BIOS per system ---------------------------------------------
+# --- the android layout keeps BIOS per system ----------------------------------------------
 
 
 def test_the_android_layout_is_esde_apart_from_bios():
@@ -232,9 +263,8 @@ def test_the_android_layout_is_esde_apart_from_bios():
     it. Everything except BIOS is inherited: switching layout must not restage
     the ROM or scraped-media trees already on the card."""
 
-    android, esde = AndroidLibraryLayout("/sd"), EsDeLibraryLayout("/sd")
-    assert LibraryLayoutFactory.create("android", "/sd").__class__ is AndroidLibraryLayout
-    assert "android" in LibraryLayoutFactory.available_library_layouts()
+    android = LibraryLayoutFactory.create("android", "/sd")
+    esde = LibraryLayoutFactory.create("esde", "/sd")
 
     class Source:
         esde_artwork_dir, batocera_artwork_dir = "/nas/esde", "/nas/batocera"
@@ -244,12 +274,11 @@ def test_the_android_layout_is_esde_apart_from_bios():
             esde.scraped_media_dirs(system, Source()), system
 
 
-def test_every_system_gets_a_staging_directory():
+def test_every_system_gets_its_own_android_bios_directory():
     """Keyed by System.value, so every system gets its own, whether or not ES-DE has a
     ROM folder for it — a ROM-folder-keyed layout would have nowhere to put one that does not.
-    GameCube loses ES-DE's `GC` split, which is fine because nothing reads this tree.
     """
 
-    android = AndroidLibraryLayout("/sd")
+    android = LibraryLayoutFactory.create("android", "/sd")
     dirs = {d for s in System for d in android.bios_directories(s)}
     assert len(dirs) == len(list(System))

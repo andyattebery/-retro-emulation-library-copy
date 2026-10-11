@@ -9,11 +9,13 @@ import sys
 from library.paths import SOURCE_CONFIG_FILE
 from library.presets import ALL_SYSTEMS, SystemPresetCatalogue, SystemPresetError
 from library.systems import System, parse_system
+from library.library_layouts.documents import DocumentError
 from library.copying import (
     COPY_PHASES,
     FileCopier,
     LibraryLayoutFactory,
     CardClean,
+    MissingProgramError,
     RomSizeDisplay,
     SourceCheck,
     SourceConfig,
@@ -41,26 +43,49 @@ def parse_rom_variants(pairs: list[str] | None) -> dict[System, str]:
 
 
 def variants_for(
-    selector: str, overrides: dict[System, str]
+    selector: str, overrides: dict[System, str], systems: list[System]
 ) -> tuple[dict[System, str], dict[System, str]]:
     """The preset's choices with any `--rom-variant` on top, and where each one came from.
 
-    Precedence is flag > preset > the `default:` in source_config.yaml, which is the same
-    owner-beats-shipped order the config layers use.
+    Precedence is flag > preset > the `default:` in source_config.yaml. A flag for a system the
+    selector does not select is refused, as a preset's is: it reads as a choice being made, and
+    none is.
     """
-    chosen = dict(SystemPresetCatalogue.rom_variants(selector)) if selector else {}
+    for system in overrides:
+        if system not in systems:
+            raise SourceError(
+                f"--rom-variant chooses for {system.value}, which `{selector}` does not select"
+            )
+    chosen = dict(SystemPresetCatalogue.rom_variants(selector))
     origins = {system: f"preset {selector}" for system in chosen}
     chosen.update(overrides)
     origins.update({system: "--rom-variant" for system in overrides})
     return chosen, origins
 
 
+def select(
+    selector: str, flags: list[str] | None, source_config: SourceConfig
+) -> tuple[list[System], dict[System, str], dict[System, str]] | None:
+    """The systems a selector names, the ROM variant each takes and where each choice came from,
+    checked whole before anything runs. None when the selector names nothing; what was on offer
+    has been printed.
+    """
+    systems = _resolve_or_report(selector)
+    if systems is None:
+        return None
+    chosen, origins = variants_for(selector, parse_rom_variants(flags), systems)
+    # Looked up now rather than when the ROM phase reaches the system: a variant the source does
+    # not offer stopped the run with a traceback after the BIOS phase had already copied.
+    for system, variant in chosen.items():
+        source_config.rom_source_raw(system, variant)
+    return systems, chosen, origins
+
+
 def build_parser() -> argparse.ArgumentParser:
     """The CLI, split out so tests exercise the real parser rather than a copy of it.
 
-    Matching retro-emulation-scripts' `provision_handheld.py`, which does the same. A test that rebuilt
-    the arguments would keep passing if `--only` reverted to argparse's default
-    `store`, which is the exact regression it is there to catch.
+    A test that rebuilt the arguments would keep passing if `--only` reverted to argparse's
+    default `store`, which is the exact regression it is there to catch.
     """
     parser = argparse.ArgumentParser(
         description="Copy BIOS, ROMs and media from the NAS into a library layout."
@@ -138,18 +163,8 @@ def main() -> int:
             print(value)
         return 0
 
-    remote_destination = ":" in (args.destination_dir or "")
-    yaml_path = SOURCE_CONFIG_FILE
-    try:
-        source_config = SourceConfig.from_yaml(yaml_path, remote_source=not remote_destination)
-        overrides = parse_rom_variants(args.rom_variant)
-    except SourceError as error:
-        print(error)
-        return 1
-
-    if layout_or_command in ("check", "check-sources", "check_sources"):
-        return SourceCheck.run(source_config)
-
+    # Before the source config is read: `clean` uses neither it nor `--rom-variant`, so a
+    # mistake in either must not stop it.
     if layout_or_command == "clean":
         if not args.destination_dir:
             print("clean needs the directory to clean, e.g. "
@@ -157,35 +172,46 @@ def main() -> int:
             return 1
         return CardClean.run(args.destination_dir, args.yes)
 
-    # For sizes, destination_dir is unused; treat it as the level if provided.
+    # Every refusal below is one of these, raised where it is found and reported here: a message
+    # and exit 1, never a traceback.
+    try:
+        return _run_command(parser, args, layout_or_command)
+    except (SourceError, SystemPresetError, DocumentError, MissingProgramError) as error:
+        print(error)
+        return 1
+
+
+def _run_command(parser: argparse.ArgumentParser, args: argparse.Namespace,
+                 layout_or_command: str) -> int:
+    """`check`, `sizes` or a copy."""
+    remote_destination = ":" in (args.destination_dir or "")
+    source_config = SourceConfig.from_yaml(SOURCE_CONFIG_FILE, remote_source=not remote_destination)
+
+    if layout_or_command in ("check", "check-sources", "check_sources"):
+        return SourceCheck.run(source_config)
+
+    # For sizes, destination_dir is unused; treat it as the selector if provided.
     if layout_or_command in ("sizes", "rom-sizes", "rom_sizes"):
         selector = args.destination_dir or args.selector
-        systems: list[System] = []
-        if selector:
-            resolved = _resolve_or_report(selector)
-            if resolved is None:
-                return 1
-            systems = resolved
-        try:
-            chosen, _origins = variants_for(selector, overrides)
-            RomSizeDisplay.display(systems, source_config, chosen)
-        except (SourceError, SystemPresetError) as error:
-            print(error)
+        if not selector:
+            print("sizes needs a selector, e.g. `uv run copy-library sizes 256gb`.")
             return 1
-        return 0
+        selection = select(selector, args.rom_variant, source_config)
+        if selection is None:
+            return 1
+        systems, chosen, _origins = selection
+        return RomSizeDisplay.display(systems, source_config, chosen)
 
     if not args.destination_dir:
         print("destination_dir is required.")
         parser.print_usage()
         return 1
-
-    selector = args.selector
-    systems: list[System] = []
-    if selector:
-        resolved = _resolve_or_report(selector)
-        if resolved is None:
-            return 1
-        systems = resolved
+    # Not optional: with no selector nothing was selected, nothing copied, and the run said
+    # nothing and exited 0.
+    if not args.selector:
+        print("selector is required.")
+        parser.print_usage()
+        return 1
 
     library_layout = LibraryLayoutFactory.create(layout_or_command, args.destination_dir)
     if not library_layout:
@@ -193,11 +219,10 @@ def main() -> int:
         print(f"Available: {', '.join(LibraryLayoutFactory.available_library_layouts())}")
         return 1
 
-    try:
-        chosen, origins = variants_for(selector, overrides)
-    except (SourceError, SystemPresetError) as error:
-        print(error)
+    selection = select(args.selector, args.rom_variant, source_config)
+    if selection is None:
         return 1
+    systems, chosen, origins = selection
 
     copier = FileCopier(library_layout, source_config, rom_variants=chosen,
                         dry_run=args.dry_run, rsync_dry_run=args.rsync_dry_run)
@@ -209,6 +234,11 @@ def main() -> int:
         if args.only is None or phase in args.only:
             getattr(copier, method)(systems)
 
+    if copier.failed:
+        print(f"\n{len(copier.failed)} of {copier.ran} rsync commands failed:")
+        for destination, code in copier.failed:
+            print(f"  exit {code}: {destination}")
+        return 1
     return 0
 
 

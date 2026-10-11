@@ -1,12 +1,10 @@
-# Curated system sets, shared by copy-library and provision-handheld.
+# Curated system sets for copy-library.
 #
 # `system_presets`, not `presets`: libretro calls a .slangp a shader preset, and an
 # unqualified `preset` in a message or a variable name could mean either.
 #
 # One system preset names the systems you want. copy-library uses it to decide which BIOS,
-# ROM and scraped-media directories to copy; provision-handheld uses the same preset to
-# decide which emulators to install. Sharing one file is the point: if the two drifted,
-# you would get ROM folders with no emulator, or emulators with nothing to run.
+# ROM and scraped-media directories to copy.
 #
 # `extends:` composes presets. A preset's systems are its parent's, then its own, in that
 # order — which is load-bearing, because copy-library copies in the order given. Two
@@ -100,12 +98,8 @@ system_presets:
   # level-4 is 572.9 GB (a 512 GB card holds ~480). Each of these three fits, with the ROM,
   # BIOS and ES-DE artwork a card actually receives counted together.
   #
-  # Declared *after* the levels on purpose: `adopt` scores every preset against a card's ROM
-  # folders and ranks them with a stable sort over declaration order, so `256gb` -- which holds
-  # exactly level-3's systems -- ties level-3 and loses, which is the suggestion a person wants.
-  #
-  # The totals are a measurement and they rot. `uv run copy-library sizes 256gb` is the live
-  # check.
+  # The totals are a measurement and they rot. `uv run copy-library sizes 256gb` re-measures the
+  # ROM part only; it does not measure BIOS or artwork.
 
   128gb:
     description: Fits a 128 GB card — level 2 plus the affordable 3D systems

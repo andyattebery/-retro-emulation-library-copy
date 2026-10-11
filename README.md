@@ -2,13 +2,9 @@
 
 `copy-library` copies BIOS, ROMs and scraped media from a NAS onto a card, in the library layout
 the target platform expects: ES-DE on Android and eleven layouts for handheld OSes and SteamOS
-suites. The Android provisioner, `provision-handheld` in retro-emulation-scripts, depends on this
-repo for the systems, the presets and the ES-DE and Android layouts.
+suites.
 
 ## Copying BIOS and ROMs
-
-Run it before the provisioner's per-system configuration (`provision-handheld`, in
-retro-emulation-scripts) so the ROM folders exist.
 
 ```sh
 uv run copy-library android /Volumes/SDCARD 3   # a card for an Android handheld
@@ -27,7 +23,7 @@ uv run copy-library android /Volumes/SDCARD all --only bios
 
 `all` is a selector meaning every system, alongside the system presets. It is what you want
 with `--only bios`: BIOS is a few hundred megabytes where the ROM sets are not, so
-staging the lot costs one quick pass. Systems with no BIOS source are skipped.
+copying the lot costs one quick pass. Systems with no BIOS source are skipped.
 
 Source paths live in `source_config.yaml`, and a system may name more than one. Where the
 source holds two sets for a system — GameCube's best set and its minimal one, say — the entry
@@ -65,23 +61,9 @@ every respect but one: BIOS is written to `BIOS/<system>/` instead of a single s
 `BIOS/`. ROMs and scraped media are identical, so switching between the two does not
 restage them.
 
-That one difference exists because of how Android works. Every other platform reads its
-BIOS folder directly, so it has to be one folder. An Android app cannot read outside its
-own directories at all, so nothing reads that folder — the provisioner's `configure` copies
-out of it into each emulator's own BIOS directory instead. Once it is a staging area rather than
-something an emulator points at, organising it by system means only the systems an
-emulator actually runs get copied: a PS1 emulator takes a few megabytes rather than the
-whole set.
-
-A flat card still works. `configure` prefers the per-system layout and falls back to
-copying the whole folder, and says which it did.
-
 ### System presets
 
-The system sets live in `config/system_presets.yaml`, shared by both programs — the same
-preset that decides which ROMs get copied decides which emulators get installed, so the two
-cannot
-drift into ROM folders with no emulator or emulators with nothing to run.
+The system sets live in `config/system_presets.yaml`.
 
 ```yaml
 system_presets:

@@ -1,9 +1,8 @@
 """Where the checkout keeps its files: the one module that knows the repo's shape.
 
 `REPO_ROOT` is the checkout, found from this file. That is right only for the editable install
-`uv run` makes of a checkout (here, or as the provisioner's path dependency); a wheel installed
-anywhere else would resolve into site-packages and read nothing, so the assert makes that failure
-loud instead of silent.
+`uv run` makes of a checkout; a wheel installed anywhere else would resolve into site-packages and
+read nothing, so the assert makes that failure loud instead of silent.
 """
 
 from pathlib import Path

@@ -1,8 +1,7 @@
-"""The named system sets: `config/system_presets.yaml`, read by both programs.
+"""The named system sets: `config/system_presets.yaml`.
 
-The same preset that decides which ROMs `copy-library` copies decides which apps
-`provision-handheld` installs, so the two cannot drift. A preset is a list of systems,
-composed with `extends:`; `ALL_SYSTEMS` is the selector for every member of `System`.
+A preset is a list of systems, composed with `extends:`, and may choose a ROM variant per system;
+`ALL_SYSTEMS` is the selector for every member of `System`.
 """
 
 from pathlib import Path
@@ -17,20 +16,18 @@ class SystemPresetError(ValueError):
     """A problem with system_presets.yaml, named precisely enough to fix without guessing."""
 
 
-# Resolves to every system, in both scripts. Not a preset: a preset is a hand-written
-# list, and a hand-written list of all 49 would rot the moment a System is added. Kept
-# out of `names()` for a separate reason — see there.
+# Resolves to every system. Not a preset: a preset is a hand-written list, and a hand-written
+# list of all 49 would rot the moment a System is added.
 ALL_SYSTEMS = "all"
 
 # Every key a preset body may carry. Checked at load because the file used to accept anything:
 # `rom_variant:` or `rom-variants:` was read by nobody and refused by nobody, so a preset could
-# silently choose no variant at all. `install:` and the profiles have had this since they grew a
-# second key; presets never did.
+# silently choose no variant at all.
 PRESET_KEYS = ("description", "extends", "systems", "rom_variants")
 
 
 class SystemPresetCatalogue:
-    """Named system sets from system_presets.yaml, shared by both scripts.
+    """Named system sets from system_presets.yaml.
 
     Loaded lazily rather than at import: the test suite imports this module to reach the
     System enum, so reading the file at import time would turn a malformed
@@ -56,12 +53,24 @@ class SystemPresetCatalogue:
             data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
         except FileNotFoundError:
             raise SystemPresetError(f"no preset file at {path}") from None
+        except yaml.YAMLError as error:
+            raise SystemPresetError(
+                f"{path} is not valid YAML: {' '.join(str(error).split())}") from None
 
-        presets = data.get("system_presets")
+        presets = data.get("system_presets") if isinstance(data, dict) else None
         if not isinstance(presets, dict):
             raise SystemPresetError(f"{path} has no `system_presets:` mapping")
 
         for name, body in presets.items():
+            if not isinstance(name, str):
+                # YAML reads `512:` as a number.
+                raise SystemPresetError(f"preset name `{name}` must be a string")
+            if name != name.strip().lower():
+                # A selector is matched lower-cased and stripped, so this name could never be
+                # selected by any spelling.
+                raise SystemPresetError(
+                    f"preset name `{name}` must be lower-case with no surrounding spaces"
+                )
             if ":" in name:
                 # The copy script decides the source is remote by finding a colon in its
                 # destination argument, so a colon here would flip that for `sizes`.
@@ -82,6 +91,12 @@ class SystemPresetCatalogue:
                         f"preset `{name}` has an unknown key `{key}`; a preset may carry "
                         f"{', '.join(PRESET_KEYS)}"
                     )
+            # A string here was read a letter at a time, and a list as `extends:` was unhashable.
+            if not isinstance((body or {}).get("systems") or [], list):
+                raise SystemPresetError(f"preset `{name}` `systems:` must be a list of systems")
+            parent = (body or {}).get("extends")
+            if parent is not None and not isinstance(parent, str):
+                raise SystemPresetError(f"preset `{name}` `extends:` must name one preset")
             # Eagerly, not in `_expand`. Validating on expansion meant a bad system in
             # a preset nobody selected was never detected at all — the file could ship
             # broken and only fail for whoever happened to pick that level. This makes
@@ -108,25 +123,9 @@ class SystemPresetCatalogue:
         return presets
 
     @classmethod
-    def described(cls, path: Path | None = None) -> list[tuple[str, str]]:
-        """Every preset name with its `description:`, for a listing a person reads.
-
-        The descriptions were in the file from the start and read by nothing, so an
-        unknown-preset error offered five bare names. Now it says what each one is.
-        """
-        return [
-            (name, (body or {}).get("description", ""))
-            for name, body in cls.load(path).items()
-        ]
-
-    @classmethod
     def names(cls, path: Path | None = None) -> list[str]:
-        """Every declared preset name, for listings and error messages.
-
-        `all` is deliberately absent. `adopt` scores these against the ROM folders a
-        card actually holds (`provision-handheld`), and "everything" would
-        never be the right guess for a card while outscoring the preset that is.
-        """
+        """Every declared preset name, for listings and error messages. `all` is not a preset, so
+        it is not here; a listing that offers it adds it."""
         return list(cls.load(path))
 
     @classmethod
@@ -143,11 +142,6 @@ class SystemPresetCatalogue:
         if lowered.startswith("level_"):
             candidates.append("level-" + lowered[len("level_") :])
         return next((c for c in candidates if c in presets), None)
-
-    @classmethod
-    def has(cls, selector: str, path: Path | None = None) -> bool:
-        """Whether a selector names a preset."""
-        return cls._match(selector, cls.load(path)) is not None
 
     @classmethod
     def resolve(cls, selector: str, path: Path | None = None) -> list[System] | None:

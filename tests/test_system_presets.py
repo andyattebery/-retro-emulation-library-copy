@@ -3,7 +3,7 @@ phases `--only` selects.
 
 A test that needs a particular preset writes its own file. The shipped file is never compared with
 a copy of what it holds; it is asserted on only for rules it must keep — each level extends the
-one below, every preset resolves, the levels are declared first.
+one below, and every preset resolves.
 """
 
 import sys
@@ -129,6 +129,24 @@ def test_colon_in_a_preset_name_is_rejected(tmp_path):
     assert "colon" in str(error.value)
 
 
+@pytest.mark.parametrize("text, expected", [
+    ("system_presets: [\n", "is not valid YAML"),
+    ("- a list\n", "`system_presets:`"),
+    ("system_presets:\n  5: {systems: [nintendo_snes]}\n", "must be a string"),
+    ("system_presets:\n  p: {systems: nintendo_snes}\n", "`systems:` must be a list"),
+    ("system_presets:\n  p: {extends: [q]}\n  q: {systems: []}\n", "`extends:` must name"),
+    # Selectors are matched lower-cased, so a capital letter or a space makes a preset that
+    # nothing can select.
+    ("system_presets:\n  MyPreset: {systems: [nintendo_snes]}\n", "lower-case"),
+    ("system_presets:\n  ' p': {systems: [nintendo_snes]}\n", "lower-case"),
+])
+def test_a_malformed_file_is_refused_at_load_with_a_message(tmp_path, text, expected):
+    """Each of these was a bare AttributeError or TypeError, or a preset nobody could select."""
+    with pytest.raises(SystemPresetError) as error:
+        SystemPresetCatalogue.load(_write(tmp_path, text))
+    assert expected in str(error.value)
+
+
 def test_missing_and_empty_files_are_reported_not_silently_empty(tmp_path):
     with pytest.raises(SystemPresetError):
         SystemPresetCatalogue.load(tmp_path / "absent.yaml")
@@ -175,19 +193,6 @@ def test_all_is_case_insensitive_and_beats_any_preset(tmp_path):
     with pytest.raises(SystemPresetError) as error:
         SystemPresetCatalogue.load(path)
     assert "reserved" in str(error.value)
-
-
-def test_the_levels_are_declared_before_any_other_preset():
-    """`adopt` (provision-handheld) ranks presets with a stable sort over `names()`, so a card
-    preset holding exactly a level's systems ties that level and must lose to it — which holds
-    only while the levels are declared first. The end-to-end check is
-    `test_a_card_preset_loses_a_tie_to_its_level` in retro-emulation-scripts; this is the rule
-    it rests on, so a reordering fails in this repo too."""
-    names = SystemPresetCatalogue.names()
-    levels = [i for i, name in enumerate(names) if name.startswith("level-")]
-    others = [i for i, name in enumerate(names) if not name.startswith("level-")]
-    assert levels, "no levels would make this test vacuous"
-    assert not others or max(levels) < min(others)
 
 
 def test_resolve_systems_accepts_all_like_any_other_selector():
@@ -259,8 +264,7 @@ def test_a_bad_system_in_an_unselected_preset_is_still_found(tmp_path):
     It used to happen inside `_expand`, which only runs for a preset you actually
     select. A typo in a level you never used shipped silently — verified before the
     change: `resolve("used")` returned its systems happily with a broken `unused:`
-    sitting in the same file. The only thing catching it was `match_presets` scoring
-    every preset from two `adopt` tests, which is a coincidence, not a guard.
+    sitting in the same file.
     """
     path = _write(
         tmp_path,

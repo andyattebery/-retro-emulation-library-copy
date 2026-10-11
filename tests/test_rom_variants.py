@@ -6,9 +6,8 @@ exists to prevent is silent: rsync reports a missing source per system and carri
 empty source directory copies nothing *successfully*. So every refusal here is asserted to name
 the system and what was actually on offer, not merely to be raised.
 
-The case set these were written against is the real NAS listing of 2026-09-21, recorded in
-retro-emulation-scripts' `tasks/source-dir-variants.md`: two roots, 42 systems, 30 of them with more than one directory,
-and nine directories that exist and are empty.
+The case set these were written against is the real NAS listing of 2026-09-21: two roots, 42
+systems, 30 of them with more than one directory, and nine directories that exist and are empty.
 """
 
 import pytest
@@ -134,6 +133,9 @@ def test_a_system_with_no_entry_is_none_not_an_error(tmp_path):
         ({"default": "a", "variants": {"a": {"root": "complete"}}},
          {"complete": "/c"}, "has no `dir:`"),
         ({"default": "a", "variants": {"a": 3}}, None, "must be a directory name"),
+        # An empty name resolves to the root itself, which would copy every system's ROMs.
+        ("", None, "names no directory"),
+        ({"default": "a", "variants": {"a": ""}}, None, "names no directory"),
     ],
 )
 def test_a_malformed_entry_names_the_system_and_the_problem(tmp_path, entry, roots, expected):
@@ -165,6 +167,40 @@ def test_an_unknown_root_names_the_roots_that_are_declared(tmp_path):
                                        "variants": {"a": {"root": "typo", "dir": "A"}}}},
                     roots={"complete": "/c", "archive": "/a"}))
     assert "archive, complete" in str(error.value)
+
+
+def _file(**over) -> str:
+    return yaml.safe_dump({**BASE, "roms_subdirs": {}, **over})
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("bios_subdirs: [\n", "is not valid YAML"),
+        ("- a list\n", "must be a mapping"),
+        (_file(bios_subdirs=None), "`bios_subdirs:` must be a mapping"),
+        (_file(roms_subdirs=["x"]), "`roms_subdirs:` must be a mapping"),
+        (_file(bios_subdirs={"nintendo_snes": None}), "`nintendo_snes` must name a directory"),
+        (_file(bios_subdirs={"nintendo_snes": ""}), "`nintendo_snes` must name a directory"),
+        (_file(source_bios_dir=None), "`source_bios_dir:` must be a non-empty string"),
+        (_file(remote_hostname=""), "`remote_hostname:` must be a non-empty string"),
+        (_file(source_roms_roots={"complete": None}), "`complete` must name a directory"),
+    ],
+)
+def test_a_malformed_file_is_a_source_error_naming_the_file(tmp_path, text, expected):
+    """Each of these was a bare AttributeError or TypeError, or no error at all."""
+    path = tmp_path / "source_config.yaml"
+    path.write_text(text, encoding="utf-8")
+    with pytest.raises(SourceError) as error:
+        SourceConfig.from_yaml(path)
+    assert expected in str(error.value)
+    assert str(path) in str(error.value)
+
+
+def test_a_missing_file_is_a_source_error(tmp_path):
+    with pytest.raises(SourceError) as error:
+        SourceConfig.from_yaml(tmp_path / "absent.yaml")
+    assert "absent.yaml" in str(error.value)
 
 
 # --- presets choose ----------------------------------------------------------------
@@ -268,7 +304,8 @@ def test_the_flag_beats_the_preset(tmp_path, monkeypatch):
         "    rom_variants: {nintendo_gamecube: minimal, sony_playstation: minimal}\n"
     ))
     monkeypatch.setattr(presets, "SYSTEM_PRESETS_FILE", path)
-    chosen, origins = copy_library.variants_for("p", {System.NINTENDO_GAMECUBE: "best"})
+    chosen, origins = copy_library.variants_for(
+        "p", {System.NINTENDO_GAMECUBE: "best"}, [System.NINTENDO_GAMECUBE, System.SONY_PLAYSTATION])
     # The preset's other choice survives, and says so.
     assert chosen == {System.NINTENDO_GAMECUBE: "best", System.SONY_PLAYSTATION: "minimal"}
     assert origins == {System.NINTENDO_GAMECUBE: "--rom-variant",

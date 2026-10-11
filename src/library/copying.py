@@ -19,7 +19,7 @@ from pathlib import Path, PurePosixPath
 import yaml
 
 from library.systems import System, parse_system
-from library.library_layouts import AndroidLibraryLayout, EsDeLibraryLayout, LibraryLayout, documents
+from library.library_layouts import LibraryLayout, documents
 from library.presets import ALL_SYSTEMS, SystemPresetCatalogue, SystemPresetError
 
 
@@ -34,10 +34,6 @@ from library.presets import ALL_SYSTEMS, SystemPresetCatalogue, SystemPresetErro
 # Measured on this NAS 2026-09-21: 92 `.DS_Store` and zero of the other eight. So on the copy side
 # this is mostly preventative -- it stops them spreading if a source tree is ever touched from
 # macOS -- and on the clean side it is what Finder has already written to the cards.
-#
-# retro-emulation-scripts' `adb.py:390` keeps its own two names and is deliberately not unified
-# with this: it deletes droppings off an *Android device*, which never has a Spotlight index or a
-# `.Trashes`. One list per place the files can actually occur, rather than one list in the repo.
 MACOS_DROPPINGS = (
     "._*", ".DS_Store", ".apdisk",                        # files, anywhere
     ".Spotlight-V100", ".fseventsd", ".Trashes",          # directories, usually the volume root
@@ -52,6 +48,20 @@ NOT_CONTENT = ("systeminfo.txt",)
 
 class SourceError(ValueError):
     """A source_config.yaml problem, named precisely enough to fix."""
+
+
+class MissingProgramError(ValueError):
+    """A program copy-library runs -- rsync, ssh, bash -- is not installed."""
+
+
+def _run(command: list[str], **kwargs) -> subprocess.CompletedProcess:
+    """`subprocess.run`, with a program that is not installed named rather than raised as a
+    traceback. The caller reads the exit status."""
+    try:
+        return subprocess.run(command, check=False, **kwargs)
+    except FileNotFoundError as error:
+        raise MissingProgramError(
+            f"`{error.filename or command[0]}` is not installed, or not on PATH.") from None
 
 
 # The name a bare-string `roms_subdirs` entry's one directory is given. A system with a single
@@ -123,15 +133,30 @@ class SourceConfig:
 
     @staticmethod
     def _require(data: dict, key: str, path: object) -> object:
-        """A named error for a missing section, not a bare KeyError.
-
-        Every other catalogue in the repo reports a missing top-level key by name; this
-        one used direct subscripts, so a renamed or absent `bios_subdirs:` surfaced as
-        `KeyError: 'bios_subdirs'` with no mention of the file.
-        """
+        """A named error for a missing section, not a bare KeyError: a renamed or absent
+        `bios_subdirs:` surfaced as `KeyError: 'bios_subdirs'` with no mention of the file."""
         if key not in data:
             raise SourceError(f"{path} has no `{key}:`")
         return data[key]
+
+    @classmethod
+    def _require_text(cls, data: dict, key: str, path: object) -> str:
+        """A required path or host name: a null or a number here would surface later as a
+        TypeError from path arithmetic, or as a path called `None`."""
+        value = cls._require(data, key, path)
+        if not isinstance(value, str) or not value:
+            raise SourceError(f"{path} `{key}:` must be a non-empty string")
+        return value
+
+    @classmethod
+    def _require_mapping(cls, data: dict, key: str, path: object) -> dict:
+        """A required section keyed by system. `bios_subdirs:` with every entry commented out is
+        a null, which used to surface as `AttributeError: 'NoneType' object has no attribute
+        'items'`."""
+        value = cls._require(data, key, path)
+        if not isinstance(value, dict):
+            raise SourceError(f"{path} `{key}:` must be a mapping of system to directory")
+        return value
 
     @classmethod
     def _parse_rom_dir(
@@ -139,6 +164,9 @@ class SourceConfig:
     ) -> RomDir:
         """One variant's value: a bare subdirectory, or `{root:, dir:}` naming another root."""
         if isinstance(value, str):
+            # An empty name is the root itself, which holds every system's directory.
+            if not value:
+                raise SourceError(f"{where} names no directory")
             return RomDir(value)
         if not isinstance(value, dict):
             raise SourceError(
@@ -166,7 +194,7 @@ class SourceConfig:
     ) -> RomVariants:
         """A system's entry: one directory, or a `default:`/`variants:` mapping."""
         if isinstance(value, str):
-            return RomVariants(ONLY_VARIANT, {ONLY_VARIANT: RomDir(value)})
+            return RomVariants(ONLY_VARIANT, {ONLY_VARIANT: cls._parse_rom_dir(value, roots, where)})
         if not isinstance(value, dict):
             raise SourceError(
                 f"{where} must be a directory name or a mapping with `default:` and "
@@ -196,29 +224,42 @@ class SourceConfig:
     @classmethod
     def from_yaml(cls, path: str | Path, remote_source: bool = True) -> "SourceConfig":
         """Load source configuration from a YAML file."""
-        with open(path) as f:
-            data = yaml.safe_load(f) or {}
-        bios_subdirs = {
-            parse_system(k, f"{path} bios_subdirs", SourceError): v
-            for k, v in cls._require(data, "bios_subdirs", path).items()
-        }
+        try:
+            with open(path, encoding="utf-8") as f:
+                data = yaml.safe_load(f) or {}
+        except FileNotFoundError:
+            raise SourceError(f"no source config at {path}") from None
+        except yaml.YAMLError as error:
+            raise SourceError(f"{path} is not valid YAML: {' '.join(str(error).split())}") from None
+        if not isinstance(data, dict):
+            raise SourceError(f"{path} must be a mapping of setting to value")
+
+        bios_subdirs: dict[System, str] = {}
+        for key, subdir in cls._require_mapping(data, "bios_subdirs", path).items():
+            system = parse_system(key, f"{path} bios_subdirs", SourceError)
+            if not isinstance(subdir, str) or not subdir:
+                raise SourceError(f"{path} bios_subdirs `{key}` must name a directory")
+            bios_subdirs[system] = subdir
         # Optional: a source_config.yaml naming one root is still valid, and is what every
         # checkout had before roots existed.
         roots = data.get("source_roms_roots") or {}
         if not isinstance(roots, dict):
             raise SourceError(f"{path} `source_roms_roots:` must be a mapping of name to path")
+        for name, root in roots.items():
+            if not isinstance(root, str) or not root:
+                raise SourceError(f"{path} source_roms_roots `{name}` must name a directory")
         roms_subdirs = {
             parse_system(k, f"{path} roms_subdirs", SourceError): cls._parse_variants(
                 v, roots, f"{path} roms_subdirs `{k}`"
             )
-            for k, v in cls._require(data, "roms_subdirs", path).items()
+            for k, v in cls._require_mapping(data, "roms_subdirs", path).items()
         }
         return cls(
-            source_bios_dir=cls._require(data, "source_bios_dir", path),
-            source_roms_dir=cls._require(data, "source_roms_dir", path),
-            source_batocera_artwork_dir=cls._require(data, "source_batocera_artwork_dir", path),
-            source_esde_artwork_dir=cls._require(data, "source_esde_artwork_dir", path),
-            remote_hostname=cls._require(data, "remote_hostname", path),
+            source_bios_dir=cls._require_text(data, "source_bios_dir", path),
+            source_roms_dir=cls._require_text(data, "source_roms_dir", path),
+            source_batocera_artwork_dir=cls._require_text(data, "source_batocera_artwork_dir", path),
+            source_esde_artwork_dir=cls._require_text(data, "source_esde_artwork_dir", path),
+            remote_hostname=cls._require_text(data, "remote_hostname", path),
             remote_source=remote_source,
             bios_subdirs=bios_subdirs,
             roms_subdirs=roms_subdirs,
@@ -311,6 +352,11 @@ class FileCopier:
         # one signature and `COPY_PHASES` can stay a plain name-to-method map.
         self._rom_variants = rom_variants or {}
         self._variant_origins: dict[System, str] = {}
+        # Every rsync that ran, and the destination and exit code of each that failed. A failure
+        # does not stop the run -- one missing source should not cost every other system -- so
+        # the caller reports them once the phases are done.
+        self.ran = 0
+        self.failed: list[tuple[str, int]] = []
 
     def name_the_variant_origins(self, origins: dict[System, str]) -> None:
         """Where each variant choice came from, for the line printed beside the rsync.
@@ -349,9 +395,8 @@ class FileCopier:
                 print(f"No source ROMS for {system.value}.")
                 continue
 
-            # Report a choice, never a default: every written key carrying its origin is the
-            # rule the config waterfall follows, and a source directory is the same kind of
-            # claim. The rsync line below names the directory; this names why it was picked.
+            # Report a choice, never a default. The rsync line below names the directory; this
+            # names why it was picked.
             if not self._source_config.is_default_variant(system, variant):
                 origin = self._variant_origins.get(system, "chosen")
                 # Same reason as the rsync line below: it must land beside the transfer it
@@ -374,6 +419,9 @@ class FileCopier:
     def copy_scraped_media_files(self, systems: list[System]) -> None:
         """Copy scraped media files for the given systems, one pair per folder mapped to each."""
         for system in systems:
+            # Artwork for games that are not on the card, so nothing to show it beside.
+            if self._source_config.rom_source_raw(system, self._rom_variants.get(system)) is None:
+                continue
             for source_dir, destination_dir in self._library_layout.scraped_media_dirs(
                     system, self._source_config):
                 self._rsync(source_dir + "/", destination_dir + "/")
@@ -407,7 +455,10 @@ class FileCopier:
         if self._dry_run:
             return
 
-        subprocess.run(command, check=False)
+        self.ran += 1
+        result = _run(command)
+        if result.returncode != 0:
+            self.failed.append((destination, result.returncode))
 
 
 class RomSizeDisplay:
@@ -418,8 +469,9 @@ class RomSizeDisplay:
         systems: list[System],
         source_config: SourceConfig,
         rom_variants: dict[System, str] | None = None,
-    ) -> None:
-        """Display sizes of source ROM directories."""
+    ) -> int:
+        """Display sizes of source ROM directories; 1 if ssh or du failed, which have said why on
+        stderr."""
         rom_variants = rom_variants or {}
         sorted_systems = sorted(systems, key=lambda s: s.value)
         rom_directories: list[str] = []
@@ -435,15 +487,13 @@ class RomSizeDisplay:
 
 
         if not rom_directories:
-            return
+            return 0
 
         directories_str = " ".join(rom_directories)
         command = f"du --total --summarize --human-readable {directories_str}"
 
-        subprocess.run(
-            ["ssh", source_config.remote_hostname, command],
-            check=False,
-        )
+        result = _run(["ssh", source_config.remote_hostname, command])
+        return 0 if result.returncode == 0 else 1
 
 
 def _find_excludes() -> str:
@@ -510,12 +560,11 @@ class SourceCheck:
         if source_config.remote_source:
             command = ["ssh", source_config.remote_hostname, "bash -s"]
 
-        result = subprocess.run(
+        result = _run(
             command,
             input=cls.script([path for _label, path in entries]),
             capture_output=True,
             text=True,
-            check=False,
         )
         if result.returncode != 0 and not result.stdout:
             print(f"could not read the source: {result.stderr.strip() or result.returncode}")
@@ -546,16 +595,15 @@ class CardClean:
     """Remove what macOS left on a card.
 
     Excluding these on copy does not help with the ones already there: Finder writes them every
-    time a card is mounted to copy onto, and nothing in this repo removed them. The provisioner's
-    `adb.py:390` deletes them on a *device* after seeding, but a card mounted on macOS is not a device.
+    time a card is mounted to copy onto.
 
     It deletes exactly `MACOS_DROPPINGS` -- the same nine patterns the copier excludes and `check`
     ignores -- because the owner's rule is that copying and cleaning must agree about what an
     Apple dropping is. `systeminfo.txt` is deliberately not in that list and is never deleted: it
     is a platform's own metadata, not Apple's.
 
-    Lists by default and is refused without `--yes`, the shape the provisioner's
-    `provisioning/launch.py:118-142` uses for `reset`: the safe default is the one you get by not thinking about it.
+    Lists by default and removes nothing without `--yes`: the safe default is the one you get by
+    not thinking about it.
     """
 
     @staticmethod
@@ -686,21 +734,33 @@ class LibraryLayoutFactory:
     """Every library layout with a document under `discovered/library_layouts/`.
 
     A registry of classes until 2026-09-21. Nothing is left to register: a library layout is a
-    document, and adding one means adding a file, not a class. The ES-DE and Android classes are
-    named here only because provisioning reaches for those two objects by name.
+    document, and adding one means adding a file, not a class.
     """
-
-    _NAMED: dict[str, type[LibraryLayout]] = {"esde": EsDeLibraryLayout, "android": AndroidLibraryLayout}
 
     @classmethod
     def create(cls, name: str, destination_dir: str) -> LibraryLayout | None:
-        """Build a library layout by name, or None for a name with no document."""
+        """Build a library layout by name, or None for a name with no document.
+
+        A document that is there but does not load, or breaks the format's rules, raises
+        DocumentError saying what is wrong. Returning None for it too reported a layout listed
+        as available as "not a library layout".
+        """
         key = name.lower()
-        try:
-            document = documents.load(key)
-        except documents.DocumentError:
+        if key not in documents.names():
             return None
-        return cls._NAMED.get(key, LibraryLayout)(destination_dir, document=document)
+        document = documents.load(key)
+        try:
+            problems = documents.problems_with(key, document)
+        except (TypeError, AttributeError) as error:
+            # The fields `LibraryLayout` reads are type-checked by name; the scan's own fields
+            # under `source` are not, and one of the wrong type surfaces here.
+            raise documents.DocumentError(
+                f"{documents.path_for(key)} has a field of the wrong type: {error}") from None
+        if problems:
+            raise documents.DocumentError(
+                f"{documents.path_for(key)} breaks the layout format's rules:\n  "
+                + "\n  ".join(problems))
+        return LibraryLayout(key, destination_dir, document)
 
     @classmethod
     def available_library_layouts(cls) -> list[str]:

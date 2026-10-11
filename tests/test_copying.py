@@ -11,6 +11,7 @@ import subprocess
 import sys
 
 import pytest
+import yaml
 
 from library import copy_library
 from library.copying import (
@@ -19,8 +20,10 @@ from library.copying import (
     FileCopier,
     LibraryLayoutFactory,
     SourceCheck,
+    SourceConfig,
     _find_excludes,
 )
+from library.systems import System
 
 # A path of the shape every directory on this NAS has: spaces, a dash, and parentheses.
 AWKWARD = "nas-01:/mnt/storage/Games/ROMs/Curated/Nintendo - GameCube (Retro ROMs Best Set)/"
@@ -59,8 +62,11 @@ def test_the_command_is_printed_before_it_runs(monkeypatch):
     underneath = io.BytesIO()
     monkeypatch.setattr(sys, "stdout", io.TextIOWrapper(underneath, encoding="utf-8"))
     seen_by_rsync = []
-    monkeypatch.setattr(subprocess, "run",
-                        lambda *a, **k: seen_by_rsync.append(underneath.getvalue()))
+
+    def run(command, *a, **k):
+        seen_by_rsync.append(underneath.getvalue())
+        return subprocess.CompletedProcess(command, 0)
+    monkeypatch.setattr(subprocess, "run", run)
     _copier()._rsync(AWKWARD, "/CARD/ROMs/gc")
     assert len(seen_by_rsync) == 1
     assert seen_by_rsync[0].startswith(b"rsync ")
@@ -85,6 +91,27 @@ def test_the_two_preview_flags_cannot_both_be_given():
     with pytest.raises(SystemExit):
         copy_library.build_parser().parse_args(
             ["esde", "/CARD", "level-1", "--dry-run", "--rsync-dry-run"])
+
+
+# --- what a phase copies ---------------------------------------------------------------
+
+
+def test_media_is_not_copied_for_a_system_with_no_rom_source(tmp_path, capsys):
+    """Artwork for games that are not on the card. The ROM phase already says `No source ROMS`."""
+    path = tmp_path / "source_config.yaml"
+    path.write_text(yaml.safe_dump({
+        "source_bios_dir": "/bios", "source_roms_dir": "/roms",
+        "source_batocera_artwork_dir": "/art/batocera", "source_esde_artwork_dir": "/art/esde",
+        "remote_hostname": "nas", "bios_subdirs": {},
+        "roms_subdirs": {"nintendo_snes": "SNES"},
+    }), encoding="utf-8")
+    config = SourceConfig.from_yaml(path, remote_source=False)
+    layout = LibraryLayoutFactory.create("esde", "/CARD")
+    FileCopier(layout, config, dry_run=True).copy_scraped_media_files(
+        [System.SONY_PLAYSTATION_3, System.NINTENDO_SNES])
+    printed = capsys.readouterr().out.count("rsync ")
+    # Not vacuous: the system that has ROMs still gets every one of its media dirs.
+    assert printed == len(layout.scraped_media_dirs(System.NINTENDO_SNES, config)) > 0
 
 
 # --- one list, three readers -----------------------------------------------------------

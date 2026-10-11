@@ -64,12 +64,7 @@ bios_subdirs:
   snk_neo_geo_cd: "SNK - Neo Geo CD"
   sony_playstation: "Sony - Playstation"
   sony_playstation_2: "Sony - Playstation 2"
-  # A single 197MB PS3UPDAT.PUP — nearly all of the BIOS set by size, and it can be
-  # staged but never seeded into place: PS3 firmware is a signed PUP the emulator
-  # installs itself (ARMSX2/ARMSX3 SetupRepository.kt:13-19), the same constraint
-  # Vita3K has. The pack does ship PS3 emulators — aPS3e and ARMSX3 — but neither has
-  # an adapter, so nothing here can hand them the file. Worth excluding from a card
-  # build until one of those changes.
+  # A single 197MB PS3UPDAT.PUP: nearly all of the BIOS set by size.
   sony_playstation_3: "Sony - Playstation 3"
   nintendo_switch: "Nintendo - Switch"
   sony_playstation_vita: "Sony - Playstation Vita"
