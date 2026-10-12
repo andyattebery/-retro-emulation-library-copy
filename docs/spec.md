@@ -383,24 +383,15 @@ selected.
 
 ### `discovered/library_layouts/<name>.json`
 
-copy-library reads `format` (which must match the reader), `label`, `roms` (a template with `{dst}`
-and `{dir}`), `media` (the same placeholders), `media_source` (`esde`, `batocera` or empty),
-`default_bios_dir` and each system's `bios_dirs` (templates with `{dst}` and `{system}`), each
-system's `rom_dirs`, and `based_on`.
+One document per layout holds its folder templates, the mapping of systems to folders, and the two
+fields scan-layouts adds. [layouts.md](layouts.md) covers:
+- every field;
+- how a document turns into folders on a card;
+- `based_on`;
+- what is checked when a document loads.
 
-A document `based_on` another takes the base's fields and ROM mapping but not its BIOS folders, and
-its own fields override; one level only. The base is checked against its own file before the
-merge. A document is refused, with every problem it has, for: invalid JSON; the wrong `format`; a
-field of the wrong type; a `roms` template without `{dir}`, or any template with an unknown
-placeholder; a media source without a `media` template; an unknown system; a ROM folder name
-outside the layout's root.
-
-`scan-layouts` reads two more fields, and checks them when it loads a document:
-- **`reviewed`:** `release` (a name) and `commits` (repository -> full commit hash).
-- **`not_in_source`:** mapped folder -> the reason no source states it. A person's convention,
-  or docs from another repository, for example.
-
-Each key must be a folder the mapping uses. copy-library ignores both fields.
+A document is checked whole when it loads, and refused with every problem it has. copy-library
+ignores the scan fields.
 
 ## What copy-library does not do
 

@@ -204,8 +204,8 @@ fits a card of that size, so check one against your own library with
 ### `discovered/library_layouts/`: the platforms
 
 There is one JSON document per platform, saying where it keeps each system's ROMs, BIOS and
-artwork. Adding a platform means adding a document. Each one also records where in the platform's
-own source its folders were read.
+artwork. Adding a platform means adding a document. [docs/layouts.md](docs/layouts.md) describes
+them field by field, and `scan-layouts` keeps them current (below).
 
 ## Keeping the layouts current
 

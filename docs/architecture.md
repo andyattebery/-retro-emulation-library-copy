@@ -170,7 +170,7 @@ copying it.
 
 | To | Change |
 |---|---|
-| Add a platform | A document in `discovered/library_layouts/`. No code. |
+| Add a platform | A document in `discovered/library_layouts/`, as [layouts.md](layouts.md) describes. No code. |
 | Add a system | `System` in `systems.py`, then the config, presets and layout documents that name it. |
 | Add or change a preset | `config/system_presets.yaml`. |
 | Check more in an input file | That file's loader. A check that joins two files goes in `select`. |

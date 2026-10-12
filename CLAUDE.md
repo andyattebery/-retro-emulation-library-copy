@@ -9,8 +9,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   feature's *why* is the owner's decision.
 - [docs/architecture.md](docs/architecture.md): which module owns what, the rules that keep the
   structure, a copy's steps in order, and where each kind of change goes.
-- [docs/scanning.md](docs/scanning.md): before any scan work. It covers running a scan, reading
-  its report, fixing a scanner and mapping folders.
+- [docs/layouts.md](docs/layouts.md): the layout documents (the JSON files), field by field.
+- [docs/scanning.md](docs/scanning.md): before any scan work. It covers how scanning works,
+  running a scan, reading its report, fixing a scanner and mapping folders.
 - [README.md](README.md): how a person uses it.
 
 In short: three inputs (`config/source_config.yaml`, `config/system_presets.yaml`,
