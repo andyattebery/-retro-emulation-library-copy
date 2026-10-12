@@ -11,9 +11,8 @@ import subprocess
 import pytest
 import yaml
 
-from library import copy_library, copy_plan, programs
+from library import copy_library, copy_plan, layouts, programs
 from library.copy_plan import PHASES
-from library.library_layouts import documents
 from library.programs import ProgramError
 from library.transport import Measure, Place, Rsync
 
@@ -276,10 +275,10 @@ def test_a_malformed_source_config_is_a_message(run, source):
 
 
 def test_a_layout_document_that_does_not_load_says_why(run, card, tmp_path, monkeypatch):
-    layouts = tmp_path / "layouts"
-    layouts.mkdir()
-    (layouts / "broken.json").write_text('{"format": 5}', encoding="utf-8")
-    monkeypatch.setattr(documents, "LIBRARY_LAYOUT_DIR", layouts)
+    directory = tmp_path / "layouts"
+    directory.mkdir()
+    (directory / "broken.json").write_text('{"format": 5}', encoding="utf-8")
+    monkeypatch.setattr(layouts, "LIBRARY_LAYOUT_DIR", directory)
     code, out, ran = run("copy", "broken", card, "nintendo_snes")
     assert code == 1 and ran == [] and "format 5" in out
 

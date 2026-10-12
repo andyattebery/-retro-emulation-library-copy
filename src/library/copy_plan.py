@@ -9,7 +9,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import PurePosixPath
 
 from library.exclusions import EXCLUDED
-from library.library_layouts import LibraryLayout
+from library.layouts import LibraryLayout
 from library.selection import Selection
 from library.source_config import SourceConfig
 from library.systems import System

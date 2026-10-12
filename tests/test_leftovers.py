@@ -6,8 +6,8 @@ import json
 import pytest
 import yaml
 
-from library import copy_plan, leftovers
-from library.library_layouts import documents, open_layout
+from library import copy_plan, layouts, leftovers
+from library.layouts import open_layout
 from library.selection import Selection
 from library.source_config import SourceConfig
 from library.systems import System
@@ -20,7 +20,7 @@ SOURCE = {"source_bios_dir": "/bios", "source_roms_dir": "/roms",
                            "nec_turbografx_cd": "PCECD", "sega_saturn": "Saturn"}}
 
 # TurboGrafx-16 and its CD share one dir, as on MinUI.
-LAYOUT = {"format": documents.FORMAT, "label": "Made Up", "roms": "{dst}/roms/{dir}",
+LAYOUT = {"format": layouts.FORMAT, "label": "Made Up", "roms": "{dst}/roms/{dir}",
           "systems": {"nintendo_snes": {"rom_dirs": ["snes"]},
                       "nec_turbografx_16": {"rom_dirs": ["pce"]},
                       "nec_turbografx_cd": {"rom_dirs": ["pce"]},
@@ -33,7 +33,7 @@ def card(tmp_path, monkeypatch):
     directory = tmp_path / "layouts"
     directory.mkdir()
     (directory / "made-up.json").write_text(json.dumps(LAYOUT), encoding="utf-8")
-    monkeypatch.setattr(documents, "LIBRARY_LAYOUT_DIR", directory)
+    monkeypatch.setattr(layouts, "LIBRARY_LAYOUT_DIR", directory)
     root = tmp_path / "card"
     for name, files in {"snes": {"keep.sfc": 10, "old.sfc": 3000}, "pce": {"a.pce": 10},
                         "saturn": {"big.chd": 5000}, "psx": {}}.items():

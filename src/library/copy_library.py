@@ -11,7 +11,7 @@ import time
 from library import check, clean, copy_plan, leftovers, sizes, space
 from library.copy_plan import PHASES
 from library.errors import LibraryError
-from library.library_layouts import layout_names, open_layout
+from library.layouts import layout_names, open_layout
 from library.paths import SOURCE_CONFIG_FILE, SYSTEM_PRESETS_FILE
 from library.presets import ALL_SYSTEMS, Presets
 from library.selection import select

@@ -6,10 +6,10 @@ import json
 import pytest
 import yaml
 
-from library import copy_plan
+from library import copy_plan, layouts
 from library.copy_plan import (NO_BIOS_DIR, NO_BIOS_SOURCE, NO_ROMS, NOT_IN_LAYOUT, PHASES,
                                Transfer)
-from library.library_layouts import documents, open_layout
+from library.layouts import open_layout
 from library.selection import Selection
 from library.source_config import SourceConfig
 from library.systems import System
@@ -26,7 +26,7 @@ SOURCE = {"source_bios_dir": "/bios", "source_roms_dir": "/roms",
 # SNES: BIOS dir and ROM dir. PlayStation: ROM dir, no BIOS dir and no default, so its BIOS has
 # nowhere to go. PS3: BIOS, and a ROM dir but no ROMs on the source. Saturn: ROMs, and no dir in
 # the layout.
-LAYOUT = {"format": documents.FORMAT, "label": "Made Up", "roms": "{dst}/roms/{dir}",
+LAYOUT = {"format": layouts.FORMAT, "label": "Made Up", "roms": "{dst}/roms/{dir}",
           "media_source": "esde", "media": "{dst}/media/{dir}",
           "systems": {"nintendo_snes": {"rom_dirs": ["snes"], "bios_dirs": ["{dst}/bios/snes"]},
                       "sony_playstation": {"rom_dirs": ["psx"]},
@@ -45,7 +45,7 @@ def layout(tmp_path, monkeypatch):
     directory = tmp_path / "layouts"
     directory.mkdir()
     (directory / "made-up.json").write_text(json.dumps(LAYOUT), encoding="utf-8")
-    monkeypatch.setattr(documents, "LIBRARY_LAYOUT_DIR", directory)
+    monkeypatch.setattr(layouts, "LIBRARY_LAYOUT_DIR", directory)
 
 
 def _plan(source, systems, phases=PHASES, variants=None, origins=None):

@@ -7,8 +7,8 @@ import json
 import pytest
 import yaml
 
-from library import copy_plan, space
-from library.library_layouts import documents, open_layout
+from library import copy_plan, layouts, space
+from library.layouts import open_layout
 from library.selection import Selection
 from library.sizes import show
 from library.source_config import SourceConfig
@@ -24,7 +24,7 @@ SOURCE = {"source_bios_dir": "/bios", "source_roms_dir": "/roms",
                            "sony_playstation": {"default": "tiny",
                                                 "variants": {"tiny": "PS", "minimal": "PS (M)"}}}}
 
-LAYOUT = {"format": documents.FORMAT, "label": "Made Up", "roms": "{dst}/roms/{dir}",
+LAYOUT = {"format": layouts.FORMAT, "label": "Made Up", "roms": "{dst}/roms/{dir}",
           "media_source": "esde", "media": "{dst}/media/{dir}",
           "default_bios_dir": "{dst}/bios",
           "systems": {"nintendo_snes": {"rom_dirs": ["snes"],
@@ -62,7 +62,7 @@ def layout(tmp_path, monkeypatch):
     directory = tmp_path / "layouts"
     directory.mkdir()
     (directory / "made-up.json").write_text(json.dumps(LAYOUT), encoding="utf-8")
-    monkeypatch.setattr(documents, "LIBRARY_LAYOUT_DIR", directory)
+    monkeypatch.setattr(layouts, "LIBRARY_LAYOUT_DIR", directory)
     return lambda destination: open_layout("made-up", destination)
 
 

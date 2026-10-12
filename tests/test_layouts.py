@@ -10,7 +10,8 @@ import json
 
 import pytest
 
-from library.library_layouts import LibraryLayout, documents, layout_names, open_layout
+from library import layouts
+from library.layouts import LibraryLayout, layout_names, open_layout
 from library.systems import System
 
 
@@ -18,7 +19,7 @@ def _document(**over) -> dict:
     """A valid document: two ROM dirs, a BIOS root and one BIOS subdir. Its `source` and facts are
     the shape a scan writes; nothing here checks them."""
     document = {
-        "format": documents.FORMAT, "label": "Made Up", "roms": "{dst}/roms/{dir}",
+        "format": layouts.FORMAT, "label": "Made Up", "roms": "{dst}/roms/{dir}",
         "source": {"repo": "someone/platform", "host": "github.com", "ref": "v1", "reads": []},
         "rom_dirs": {"snes": {"at": "systems.cfg:1"}, "pce": {"at": "systems.cfg:2"}},
         "bios_dirs": {"{dst}/bios": {"from": "owner", "basis": "a person decided"}},
@@ -34,7 +35,7 @@ def _document(**over) -> dict:
 @pytest.fixture
 def write_document(tmp_path, monkeypatch):
     """A layout directory of made-up documents, written by the test."""
-    monkeypatch.setattr(documents, "LIBRARY_LAYOUT_DIR", tmp_path)
+    monkeypatch.setattr(layouts, "LIBRARY_LAYOUT_DIR", tmp_path)
 
     def write(name: str, document: object) -> None:
         (tmp_path / f"{name}.json").write_text(json.dumps(document), encoding="utf-8")
@@ -42,7 +43,7 @@ def write_document(tmp_path, monkeypatch):
 
 
 def _refusal(name: str) -> str:
-    with pytest.raises(documents.DocumentError) as error:
+    with pytest.raises(layouts.DocumentError) as error:
         open_layout(name, "/sd")
     return str(error.value)
 
@@ -50,7 +51,7 @@ def _refusal(name: str) -> str:
 # --- every shipped document --------------------------------------------------------------
 
 
-@pytest.mark.parametrize("name", sorted(documents.names()))
+@pytest.mark.parametrize("name", sorted(layouts.layout_names()))
 def test_every_shipped_document_loads_and_builds(name):
     """Loading checks what copy-library reads, so a malformed hand edit fails here first."""
     built = open_layout(name, "/sd")
@@ -127,17 +128,17 @@ def test_a_based_on_document_takes_the_bases_rom_dirs_and_none_of_its_bios(write
     """`android` is ES-DE's dirs with BIOS per system: the base's ROM mapping comes over, its
     BIOS dirs and default do not, because they are claims about the base's tree."""
     write_document("base", _document())
-    write_document("child", {"format": documents.FORMAT, "label": "Child", "based_on": "base",
+    write_document("child", {"format": layouts.FORMAT, "label": "Child", "based_on": "base",
                              "default_bios_dir": "{dst}/BIOS/{system}"})
-    assert documents.dirs_for(documents.load("child")) == documents.dirs_for(documents.load("base"))
+    assert layouts.dirs_for(layouts.load("child")) == layouts.dirs_for(layouts.load("base"))
     built = open_layout("child", "/sd")
     assert built.bios_directories(System.NEC_TURBOGRAFX_16) == ["/sd/BIOS/nec_turbografx_16"]
 
 
 def test_a_based_on_chain_is_refused(write_document):
     write_document("base", _document())
-    write_document("child", {"format": documents.FORMAT, "based_on": "base"})
-    write_document("grandchild", {"format": documents.FORMAT, "based_on": "child"})
+    write_document("child", {"format": layouts.FORMAT, "based_on": "base"})
+    write_document("grandchild", {"format": layouts.FORMAT, "based_on": "child"})
     assert "one level only" in _refusal("grandchild")
 
 
@@ -150,7 +151,7 @@ def test_a_malformed_base_is_reported_against_the_base(write_document, base):
     """The base is checked against its own file before it is merged: merging first crashed on a
     wrongly typed base, and reported a base's problem against the document that named it."""
     write_document("base", base)
-    write_document("child", {"format": documents.FORMAT, "based_on": "base"})
+    write_document("child", {"format": layouts.FORMAT, "based_on": "base"})
     message = _refusal("child")
     assert "base.json" in message and "child.json" not in message
 

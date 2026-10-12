@@ -1,4 +1,13 @@
-"""The library-layout documents: `discovered/library_layouts/<name>.json`, read and checked.
+"""Library layouts: where a platform keeps each system's ROMs, BIOS and artwork.
+
+A layout is a document, `discovered/library_layouts/<name>.json`, and `LibraryLayout` answers per
+System from one -- **one class driven by a document**, not a class per platform carrying a
+hand-written table. Adding a layout means adding a document.
+
+Why this is data: as twelve hand-written classes, nothing checked any table against the platforms
+themselves. Three were aliases upstream contradicts -- Knulli reusing Batocera's table object,
+Rocknix and RetroDeck reaching for ES-DE's -- and Onion and Spruce were a copy of each other
+differing in two values.
 
 A document says where one platform keeps each system's ROMs, BIOS and artwork, and where in the
 platform's own source that was read. Nothing in this repo writes one. It has three parts, kept
@@ -25,9 +34,9 @@ apart:
   Dreamcast's, NAOMI's and Atomiswave's) and a system can read several.
 
 `copy-library` reads only the mapping and the templates beside it (`roms`, `media`,
-`media_source`, `default_bios_dir`, `label`), asking per System through `LibraryLayout`
-(`library_layout.py`), and checks only those. `source` and the facts are kept as written: they are
-what a scan needs to read the platform again, and nothing here enforces their format.
+`media_source`, `default_bios_dir`, `label`), asking per System through `LibraryLayout`, and checks
+only those. `source` and the facts are kept as written: they are what a scan needs to read the
+platform again, and nothing here enforces their format.
 """
 
 import json
@@ -64,16 +73,112 @@ class DocumentError(LibraryError):
     """A library-layout document problem, named precisely enough to fix without guessing."""
 
 
-def path_for(library_layout: str) -> Path:
-    """The document file for a library layout. The file name is the layout's name."""
-    return LIBRARY_LAYOUT_DIR / f"{library_layout}.json"
+class LibraryLayout:
+    """One library layout, read from its document.
+
+    Concrete, not abstract. It was an ABC with eleven subclasses when each layout carried its
+    own table and its own path arithmetic; now the only thing that differs between layouts is
+    data, so a subclass would be a class body with nothing in it.
+    """
+
+    def __init__(self, name: str, destination_dir: str, document: dict):
+        self._name = name
+        self._destination_dir = destination_dir
+        self._document = document
+
+    @property
+    def name(self) -> str:
+        """The layout's own name, as `copy-library` prints it."""
+        return self._document.get("label") or self._name
+
+    @property
+    def _dirs(self) -> dict[System, list[str]]:
+        """System -> the ROM dirs mapped to it, for the systems this repo models.
+
+        Keyed by `System` rather than by its value because that is what every caller wants, and
+        because a value the enum does not know is a document that should have failed validation.
+        """
+        return {System(value): dirs for value, dirs in dirs_for(self._document).items()}
+
+    def _fill(self, template: str, system: System, dir: str = "") -> str:
+        return fill(template, self._destination_dir, dir=dir, system=system.value)
+
+    def bios_directories(self, system: System) -> list[str]:
+        """Every directory this layout's platform reads a system's BIOS from.
+
+        A list, because one path cannot say what the sources say. ROCKNIX wants PlayStation 2's
+        files under both `pcsx2/bios` and `aethersx2/bios` — two emulators each reading them, not
+        a choice between them — and Onion wants Neo Geo's in its BIOS folder *and* with the ROMs.
+        Everything is copied to every directory returned here.
+
+        The system's own `bios_dirs` where it names any; otherwise the document's
+        `default_bios_dir`. Empty when there is no default and the system names none: that is
+        MinUI, whose `Bios/<TAG>` directories exist only for the systems it runs. A shared root
+        would be wrong there — it would put every unlisted system's files in one heap.
+        """
+        entry = systems(self._document).get(system.value) or {}
+        default = self._document.get("default_bios_dir")
+        named = entry.get("bios_dirs") or ([default] if default else [])
+        found: list[str] = []
+        for path in named:
+            filled = self._fill(path, system)
+            if filled not in found:
+                found.append(filled)
+        return found
+
+    def roms_directories(self, system: System) -> list[str]:
+        """Every dir this layout's platform reads a system's ROMs from; empty if it runs none.
+
+        Several when several of the platform's dirs are mapped to the system: a copy goes into
+        each, the way BIOS already goes to every directory `bios_directories` names.
+        """
+        return [self._fill(self._document["roms"], system, dir=name)
+                for name in self._dirs.get(system, [])]
+
+    @property
+    def media_source(self) -> str:
+        """The artwork tree on the source this layout takes media from, `esde` or `batocera`;
+        empty for none."""
+        return self._document.get("media_source") or ""
+
+    def media_dirs(self, system: System) -> list[tuple[str, str]]:
+        """(the dir's name in the artwork tree, where its media lands), one pair per ROM dir
+        mapped to the system; empty when this layout takes no media.
+
+        The tree's dir is looked up by this layout's own name for the ROM dir. That is right for
+        `esde` and `batocera`, whose trees these are; a layout borrowing a tree assumes it names
+        its dirs the same way, which nothing checks.
+        """
+        if not self.media_source:
+            return []
+        return [(name, self._fill(self._document["media"], system, dir=name))
+                for name in self._dirs.get(system, [])]
 
 
-def names() -> list[str]:
+def layout_names() -> list[str]:
     """Every library layout with a document, in the order `copy-library` offers them."""
     if not LIBRARY_LAYOUT_DIR.is_dir():
         return []
     return sorted(p.stem for p in LIBRARY_LAYOUT_DIR.glob("*.json") if p.is_file())
+
+
+def open_layout(name: str, destination_dir: str) -> LibraryLayout:
+    """The layout a name names, its document loaded and checked, filling paths under
+    `destination_dir`."""
+    key = name.lower()
+    if key not in layout_names():
+        raise DocumentError(f"{name} is not a library layout.\n"
+                            f"Available: {', '.join(layout_names())}")
+    return LibraryLayout(key, destination_dir, load(key))
+
+
+# ---------------------------------------------------------------------------------------------
+# Loading a document
+
+
+def path_for(library_layout: str) -> Path:
+    """The document file for a library layout. The file name is the layout's name."""
+    return LIBRARY_LAYOUT_DIR / f"{library_layout}.json"
 
 
 def load(library_layout: str) -> dict:
