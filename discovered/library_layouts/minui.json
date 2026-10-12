@@ -113,6 +113,12 @@
   "label": "MinUI",
   "media": "",
   "media_source": "",
+  "reviewed": {
+    "commits": {
+      "shauninman/MinUI": "dbf89435a5179788418ff3573042cf9c7e75d9e0"
+    },
+    "release": "v20251127-1"
+  },
   "rom_dirs": {
     "Game Boy (GB)": {
       "at": "skeleton/BASE/Roms/Game Boy (GB)",

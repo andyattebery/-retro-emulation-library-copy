@@ -707,6 +707,19 @@
   "label": "RetroDeck",
   "media": "{dst}/ES-DE/downloaded_media/{dir}",
   "media_source": "esde",
+  "not_in_source": {
+    "{dst}/bios/Vita3K": "Stated only in RetroDECK/Wiki's docs, not in the platform's source (wiki-rtd/docs/wiki_management/retrodeck-folders.md:82): | Vita3K        | Vita3K                    | PlayStation Vita emulator BIOS files and firmware.              |",
+    "{dst}/bios/citra": "Stated only in RetroDECK/Wiki's docs, not in the platform's source (wiki-rtd/docs/wiki_management/retrodeck-folders.md:68): | citra         | Citra                     | Nintendo 3DS emulator; stores required BIOS files.              |",
+    "{dst}/bios/rpcs3": "Stated only in RetroDECK/Wiki's docs, not in the platform's source (wiki-rtd/docs/wiki_management/retrodeck-folders.md:80): | rpcs3         | RPCS3                     | PlayStation 3 emulator BIOS files and firmware.                 |",
+    "{dst}/bios/switch": "Stated only in RetroDECK/Wiki's docs, not in the platform's source (wiki-rtd/docs/wiki_management/retrodeck-folders.md:81): | switch        | Nintendo Switch           | Nintendo Switch emulator BIOS files and firmware.               |"
+  },
+  "reviewed": {
+    "commits": {
+      "RetroDECK/ES-DE": "15e1b236eafd2864bd99ffcc9853d2efa2a3916c",
+      "RetroDECK/components": "fcd0d72995d7aa2e741e2753ac6914025b2ff1ac"
+    },
+    "release": "0.10.10b"
+  },
   "rom_dirs": {
     "3do": {
       "at": "es_systems.xml:5",

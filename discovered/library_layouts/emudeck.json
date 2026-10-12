@@ -262,6 +262,17 @@
   "label": "EmuDeck",
   "media": "",
   "media_source": "",
+  "not_in_source": {
+    "$HOME/.var/app/org.DolphinEmu.dolphin-emu/data/dolphin-emu/GC": "Dolphin's flatpak data directory, a literal `$HOME` path this repo does not expand -- preserved as it has always behaved. EmuDeck's functions/createFolders.sh (at main) makes only `$biosPath`'s yuzu, HdPacks and Mupen64plus/cache (:10-12) and the repository carries no bios tree, so nothing upstream has checked this path.",
+    "{dst}/Emulation/bios/citra/keys": "Stated only in EmuDeck/emudeck.github.io's docs, not in the platform's source (docs/tables/nintendo-cheat-sheet.csv:3): **Nintendo 3DS (Standalone)**,`3ds` or `n3ds`,**[Citra (Standalone)](https://citra-emu.org/)**,.3ds .3dsx .app .axf cci .cxi .elf   <br/> .cia is incompatible with ES-DE and Steam ROM Manager  <br/> .cia can only be used if installed and played through Citra's GUI,Place `aes_keys.txt` (for encrypted ROMs) in: `Emulation/bios/citra/keys`",
+    "{dst}/Emulation/roms/neogeocd": "Stated only in EmuDeck/emudeck.github.io's docs, not in the platform's source (docs/tables/snk-cheat-sheet.csv:4): **SNK Neo Geo CD (Standalone)**,`neogeocd` or `neogeocdjp`,**[MAME (Standalone)](https://www.mamedev.org/)**,.chd,Place `neocdz.zip` in `Emulation/roms/neogeocd` or `Emulation/roms/neogeocdjp` (matching the location of your ROMs)"
+  },
+  "reviewed": {
+    "commits": {
+      "dragoonDorise/EmuDeck": "dddb30229adbbd54d5ff7283cfd70e11c4322c26"
+    },
+    "release": "main"
+  },
   "rom_dirs": {
     "3do": {
       "at": "roms/3do",

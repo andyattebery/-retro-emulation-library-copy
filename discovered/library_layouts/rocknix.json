@@ -144,6 +144,12 @@
   "label": "ROCKNIX",
   "media": "",
   "media_source": "",
+  "reviewed": {
+    "commits": {
+      "ROCKNIX/distribution": "c445081a59518f37d9776e5412dd7b14910696f7"
+    },
+    "release": "20261001"
+  },
   "rom_dirs": {
     "3do": {
       "at": "3do.conf:6",

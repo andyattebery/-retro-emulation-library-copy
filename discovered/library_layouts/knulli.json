@@ -191,6 +191,12 @@
   "label": "Knulli",
   "media": "{dst}/roms/{dir}",
   "media_source": "batocera",
+  "reviewed": {
+    "commits": {
+      "knulli-cfw/knulli-linux": "c1c7de479e56691c6665723046d9f25500e5ee74"
+    },
+    "release": "20260511"
+  },
   "rom_dirs": {
     "3do": {
       "at": "es_systems.yml:2170",

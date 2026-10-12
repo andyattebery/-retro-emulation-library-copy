@@ -311,6 +311,17 @@
   "label": "NextUI",
   "media": "",
   "media_source": "",
+  "not_in_source": {
+    "Neo Geo (FBN)": "Stated only in LoveRetro/nextui-docs's docs, not in the platform's source (docs/getting-started/roms.md:188): * Use a folder ending in `(FBN)`, such as `Roms/Arcade (FBN)/` or `Roms/Neo Geo (FBN)/`.",
+    "{dst}/Roms/Arcade (FBN)": "Stated only in LoveRetro/nextui-docs's docs, not in the platform's source (docs/getting-started/bios.md:42): Roms/Arcade (FBN)/neogeo.zip",
+    "{dst}/Roms/Neo Geo (FBN)": "Stated only in LoveRetro/nextui-docs's docs, not in the platform's source (docs/getting-started/bios.md:41): Roms/Neo Geo (FBN)/neogeo.zip"
+  },
+  "reviewed": {
+    "commits": {
+      "LoveRetro/NextUI": "73e160c1a975e5f6db72e72d8b62453f13277753"
+    },
+    "release": "v6.14.0"
+  },
   "rom_dirs": {
     "Amiga (PUAE)": {
       "at": "skeleton/EXTRAS/Roms/Amiga (PUAE)",

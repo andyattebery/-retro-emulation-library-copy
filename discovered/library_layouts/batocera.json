@@ -215,6 +215,12 @@
   "label": "Batocera",
   "media": "{dst}/roms/{dir}",
   "media_source": "batocera",
+  "reviewed": {
+    "commits": {
+      "batocera-linux/batocera.linux": "155c2d8d304cbb53db52e9479dcf683392821d5c"
+    },
+    "release": "batocera-43.1"
+  },
   "rom_dirs": {
     "3do": {
       "at": "es_systems.yml:2335",

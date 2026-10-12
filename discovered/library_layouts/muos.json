@@ -65,6 +65,13 @@
   "label": "MuOS",
   "media": "",
   "media_source": "",
+  "reviewed": {
+    "commits": {
+      "MustardOS/extra": "f980543dd60c832013758eb6f7027a4eaa157b7a",
+      "MustardOS/internal": "bc38efa090ed14cb2064482a284bb4ac1346e405"
+    },
+    "release": "2601.1"
+  },
   "rom_dirs": {
     "2600": {
       "at": "Atari 2600/global.ini:12",

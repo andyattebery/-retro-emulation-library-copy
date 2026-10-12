@@ -1,6 +1,7 @@
 """Running another program: rsync, ssh, bash, diskutil."""
 
 import re
+import shlex
 import subprocess
 
 from library.errors import LibraryError
@@ -22,8 +23,8 @@ MINIMUM_RSYNC = (3, 1, 0)
 
 
 def run(command: list[str], **kwargs) -> subprocess.CompletedProcess:
-    """`subprocess.run`, with a program that is missing or not executable named rather than
-    raised as a traceback. The caller reads the exit status."""
+    """`subprocess.run`, with a program that is missing, not executable or past its `timeout`
+    named rather than raised as a traceback. The caller reads the exit status."""
     try:
         return subprocess.run(command, check=False, **kwargs)
     except FileNotFoundError as error:
@@ -32,6 +33,9 @@ def run(command: list[str], **kwargs) -> subprocess.CompletedProcess:
     except PermissionError as error:
         raise ProgramError(
             f"`{error.filename or command[0]}` is on PATH but cannot be executed.") from None
+    except subprocess.TimeoutExpired as error:
+        raise ProgramError(
+            f"`{shlex.join(command[:3])} ...` did not finish in {error.timeout:.0f}s.") from None
 
 
 def ssh(host: str, tty: bool = False, agent: bool = False) -> list[str]:

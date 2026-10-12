@@ -347,6 +347,17 @@
   "label": "ES-DE",
   "media": "{dst}/ES-DE/downloaded_media/{dir}",
   "media_source": "esde",
+  "not_in_source": {
+    "{dst}/BIOS": "ES-DE does not manage BIOS at all -- the emulators do. USERGUIDE.md:1570 (es-de/emulationstation-de@v3.5.0) says only where arcade BIOS goes, and line 312 says of the rest: \"you will not be able to place system BIOS ROMs in the RetroArch default system directory ~/Documents/RetroArch/system\" -- it points at the emulator's own directory. So `BIOS/` beside `ROMs/` is this repo's staging convention.",
+    "{dst}/GC": "hand-written in emulation/frontends.py and library/copying.py before 2026-09-21, when the tables moved into this store; nothing upstream has checked it yet",
+    "{dst}/ROMs/fbneo": "Transcribed by hand from es-de/emulationstation-de USERGUIDE.md:1570, which names no folder: BIOS and device files must be placed together with the ROM files in the game system directory and not in the MAME configuration/home directory."
+  },
+  "reviewed": {
+    "commits": {
+      "es-de/emulationstation-de": "50e4b600ae533d772bae3ff880d11a09b05dbe84"
+    },
+    "release": "v3.5.0"
+  },
   "rom_dirs": {
     "3do": {
       "at": "es_systems.xml:5",

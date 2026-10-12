@@ -1,11 +1,13 @@
 # copy-library: specification
 
 `copy-library` copies BIOS files, ROMs and scraped media from the machine that holds them onto a
-card or a handheld, in the folder layout the target platform expects.
+card or a handheld, in the folder layout the target platform expects. `scan-layouts` keeps those
+layouts current: it finds each platform's newest release and reports which of its folders changed
+([Keeping layouts current](#keeping-layouts-current-scan-layouts)).
 
-This file is what copy-library does and why. A change to its behaviour starts here: the feature it
-changes is updated first. A change that contradicts a feature's *why* is a decision for the owner,
-not an implementation detail.
+This file is what both do and why. A change to their behaviour starts here: the feature it changes
+is updated first. A change that contradicts a feature's *why* is a decision for the owner, not an
+implementation detail.
 
 ```
 copy-library copy <layout> <destination> <selector> [--device HOST] [--rom-variant S=V]...
@@ -24,14 +26,14 @@ copy-library systems [--variants]
 
 **What.** A library layout -- where one platform keeps each system's ROMs, BIOS and artwork -- is a
 JSON document under `discovered/library_layouts/`, one per platform, read by one class. Adding a
-platform is adding a document. Each document also records where every folder was read in the
-platform's own source (`source`, and the claims on `rom_dirs` and `bios_dirs`).
+platform is adding a document. A document also holds what `scan-layouts` reads (`reviewed`,
+`not_in_source`), and the record an earlier scanner left (`source`, `rom_dirs`, `bios_dirs`),
+which nothing reads.
 
 **Why.** Layouts written as code were hand-maintained tables that nothing checked against the
-platforms, and some contradicted their platform. As data they can be compared with the platform's
-source, and the record of where each folder was read is what a scan needs to refresh them.
-copy-library neither reads nor checks that record: copying does not need it, and a slip in it must
-not block a copy.
+platforms, and some contradicted their platform. As data they can be checked against the
+platform's source. copy-library neither reads nor checks the scan fields: copying does not need
+them, and a slip in them must not block a copy.
 
 ### Choosing what to copy: selectors and presets
 
@@ -243,6 +245,100 @@ exit 2.
 
 **Why.** A traceback names nothing a person can fix.
 
+## Keeping layouts current: `scan-layouts`
+
+```
+scan-layouts releases
+scan-layouts scan <platform> [--reviewed]
+scan-layouts accept <platform>
+```
+
+`docs/scanning.md` is how an agent runs a scan, reads its report, fixes a scanner and maps.
+
+### Each layout records the release it was reviewed against
+
+**What.** A scanned layout's document holds `reviewed`: the platform's release and, for each
+repository its folders are read from, the commit. `scan-layouts accept` writes it; nothing else
+does.
+
+**Why.** A mapping is right for some release of the platform. Recording which one is what lets a
+newer release be compared with it.
+
+### The newest release, found the way each platform publishes it
+
+**What.** `releases` prints, per platform, the reviewed release and the newest. Each platform has
+its own rule:
+- the newest GitHub release that is not a draft or a prerelease;
+- the newest version tag (Batocera, ES-DE);
+- a branch's head (EmuDeck, which installs `main`);
+- RetroDECK's newest release, the components build it shipped, and the ES-DE build that build
+  names;
+- muOS's current release record, and the build hash in its download names, which is a commit.
+
+A platform that cannot be reached is reported, and the rest are still listed.
+
+**Why.** Each project marks a release differently, and GitHub's own "latest" can be wrong:
+Batocera's is a 2021 bootloader tag. The rule is the platform's, worked out once.
+
+### Folders come from the platform's source at that release
+
+**What.** Each platform has a scanner that reads, at a commit, the files that declare its folders:
+- config files where the platform has them (`es_systems.xml`, `es_systems.yml`, emulator
+  `config.json` files, skeleton trees);
+- code where the platform states folders only there.
+
+Docs are read only when they live in the platform's own repository at the release. Only the files
+a scanner reads are fetched, with git.
+
+**Why.** Docs drift, and are not tied to a release. The source at the release is what runs on the
+device. Fetching only the files read keeps a scan small.
+
+### A scan compares two releases with the same scanner
+
+**What.** `scan <platform>` runs the platform's scanner at the reviewed commit and at the newest,
+and lists the ROM and BIOS folders that are new and gone. No list of folders is stored between
+scans.
+
+**Why.** A scanner's quirks are the same on both sides, so only real changes show. A stored list
+would be one more thing to keep in step.
+
+### The mapping is the test
+
+**What.** Every folder a layout's mapping uses must be found by the scan, or be listed in the
+document's `not_in_source` with a reason. That means its systems' ROM and BIOS folders, and its
+default BIOS folder. A mapped folder that is neither is reported Broken, exit 1. `scan <platform>
+--reviewed` checks this at the reviewed commit alone.
+
+**Why.** The mapping is what copy-library uses. A folder the platform no longer reads is a copy
+into nowhere. Checking only the mapped folders, not every folder, keeps the check to what matters.
+
+### A scanner that cannot read is a problem, not an empty result
+
+**What.** A scanner problem is reported, and no comparison is printed for it, when:
+- a file or tree the scanner needs is missing at a commit;
+- a file does not parse;
+- a scan finds no folders at all.
+
+It exits 1.
+
+**Why.** Otherwise a platform that moved its files would look like a platform that removed all its
+folders.
+
+### Mapping stays a judgement
+
+**What.** A scan never changes a mapping. New folders are listed for a person to map, or an agent
+following `docs/scanning.md`. `accept` refuses while anything is Broken or a scanner has a
+problem, and changes nothing in the document but `reviewed`.
+
+**Why.** Which of a platform's folders is which system is not something code can decide reliably.
+Names, emulators and conventions differ per platform.
+
+### What scan-layouts does not do
+
+- **Map folders to systems, or change a mapping.** *Why:* see above.
+- **Read docs from another repository.** *Why:* they are not tied to a release, and they drift.
+- **Store the folders it finds.** *Why:* both sides of a comparison are scanned fresh.
+
 ## Inputs
 
 ### `config/source_config.yaml`
@@ -299,6 +395,13 @@ field of the wrong type; a `roms` template without `{dir}`, or any template with
 placeholder; a media source without a `media` template; an unknown system; a ROM folder name
 outside the layout's root.
 
+`scan-layouts` reads two more fields, and checks them when it loads a document:
+- **`reviewed`:** `release` (a name) and `commits` (repository -> full commit hash).
+- **`not_in_source`:** mapped folder -> the reason no source states it. A person's convention,
+  or docs from another repository, for example.
+
+Each key must be a folder the mapping uses. copy-library ignores both fields.
+
 ## What copy-library does not do
 
 - **Delete from a destination**, except `clean`'s macOS droppings. *Why:* the person's files are
@@ -312,5 +415,5 @@ outside the layout's root.
 - **Relay files through this computer** between two other machines, or copy over adb. *Why:* when
   both are remote, rsync runs on the source host instead.
 - **Install or configure emulators.**
-- **Write or check a layout document's record of where its folders were read.** *Why:* it is data
-  for re-running a scan, which is not part of this app.
+- **Read or check a layout document's scan fields** (`reviewed`, `not_in_source`, or the old scan
+  record). *Why:* they are `scan-layouts`' data, and copying does not need them.

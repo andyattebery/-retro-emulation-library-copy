@@ -12,6 +12,7 @@ dependencies = ["pyyaml"]
 
 [project.scripts]
 copy-library = "library.copy_library:main"
+scan-layouts = "library.scan:main"
 
 [dependency-groups]
 dev = ["pytest"]

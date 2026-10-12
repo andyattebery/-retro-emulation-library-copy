@@ -37,6 +37,15 @@
   "label": "Spruce",
   "media": "",
   "media_source": "",
+  "not_in_source": {
+    "{dst}/Roms/NEOGEO": "Stated only in spruceUI/spruceOS.wiki's docs, not in the platform's source (10.-Adding-BIOS.md:17): NeoGeo BIOS goes in the `Roms/NEOGEO/` folder"
+  },
+  "reviewed": {
+    "commits": {
+      "spruceUI/spruceOS": "d45ff8dfe5756147522b04ae5863d17a90e88b54"
+    },
+    "release": "v4.5.4"
+  },
   "rom_dirs": {
     "-CUSTOM-SYSTEM-": {
       "at": "Emu/-CUSTOM-SYSTEM-/config.json",
