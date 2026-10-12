@@ -74,3 +74,41 @@ def test_make_dirs_on_a_device_is_one_mkdir_over_the_shared_connection(monkeypat
     command, kwargs = seen[0]
     assert len(seen) == 1 and command == ["ssh", *SSH_OPTIONS, "deck", "bash -s"]
     assert kwargs["input"].strip() == "mkdir -p -- /sd/ROMs/snes '/sd/ROMs/a b'"
+
+
+# --- what a copy lists ------------------------------------------------------------------------
+
+
+def test_files_lists_what_a_copy_would_send_with_sizes(tmp_path):
+    """Named relative to the directory, as tar's -C reads them; excluded names pruned, as rsync's
+    --exclude drops them; quotes and spaces kept; and a file named `total` is not wc's total."""
+    root = tmp_path / "Sega CD (Director's Cut)"
+    (root / "sub dir").mkdir(parents=True)
+    (root / "a game.chd").write_bytes(b"x" * 3000)
+    (root / "total").write_bytes(b"x" * 5)
+    (root / "sub dir" / "inner.bin").write_bytes(b"x" * 7)
+    (root / ".DS_Store").write_text("x")
+    (root / "__MACOSX").mkdir()
+    (root / "__MACOSX" / "a").write_text("x")
+    assert Place(None).files(str(root)) == {"./a game.chd": 3000, "./total": 5,
+                                            "./sub dir/inner.bin": 7}
+
+
+def test_files_of_one_file_is_that_file(tmp_path):
+    """wc prints no total line for a single file, so there is none to drop."""
+    (tmp_path / "only.bin").write_bytes(b"x" * 5)
+    assert Place(None).files(str(tmp_path)) == {"./only.bin": 5}
+
+
+def test_files_of_a_folder_that_is_not_there_is_empty(tmp_path):
+    """A folder a copy has yet to make holds nothing; it is not an error."""
+    assert Place(None).files(str(tmp_path / "absent")) == {}
+
+
+def test_a_listing_that_fails_part_way_is_a_message_not_a_short_answer(monkeypatch):
+    """A file missing from it would go unsent, or be reported as a leftover."""
+    monkeypatch.setattr(subprocess, "run", lambda command, *a, **k: subprocess.CompletedProcess(
+        command, 1, "      3 ./a\n", "find: ./b: Permission denied"))
+    with pytest.raises(TransportError) as error:
+        Place("nas").files("/roms/x")
+    assert "/roms/x" in str(error.value) and "Permission denied" in str(error.value)

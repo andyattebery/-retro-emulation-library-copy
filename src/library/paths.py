@@ -13,4 +13,5 @@ assert (REPO_ROOT / "pyproject.toml").is_file(), REPO_ROOT
 SYSTEM_PRESETS_FILE = REPO_ROOT / "config" / "system_presets.yaml"
 LIBRARY_LAYOUT_DIR = REPO_ROOT / "layouts"   # one document per library layout
 SOURCE_CONFIG_FILE = REPO_ROOT / "config" / "source_config.yaml"
+ANDROID_CONFIG_FILE = REPO_ROOT / "config" / "android.yaml"   # read only by --adb runs
 SOURCE_CACHE_DIR = REPO_ROOT / "var" / "sources"   # platforms' repositories, fetched by scan-layouts

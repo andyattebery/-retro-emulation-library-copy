@@ -30,15 +30,16 @@ def rsync_args() -> list[str]:
     return [f"--exclude={pattern}" for pattern in EXCLUDED]
 
 
-def find_args() -> str:
-    """`find`'s form, listing exactly the files rsync would send.
+def find_args(action: str = "-print") -> str:
+    """`find`'s form, listing exactly the files rsync would send -- `action` is what is done with
+    each: printed, or, for an adb copy's listings, given to the command that says its size.
 
     A directory with an excluded name is pruned whole, as rsync's `--exclude` drops it whole: a
     plain `! -name` would skip only files of that name and count everything inside
     `__MACOSX/`, so a source holding nothing else read as full while copying nothing.
     """
     names = " -o ".join(f'-name "{pattern}"' for pattern in EXCLUDED)
-    return f"\\( {names} \\) -prune -o -type f -print"
+    return f"\\( {names} \\) -prune -o -type f {action}"
 
 
 def dropping(name: str) -> str | None:

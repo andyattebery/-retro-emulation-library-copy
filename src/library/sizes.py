@@ -1,12 +1,13 @@
 """`copy-library sizes`: what a selection needs, per system and in total -- and, given a layout
-and a mounted destination, whether it fits."""
+and a destination, whether it fits."""
 
-from library import space
+from collections.abc import Callable
+
 from library.copy_plan import CopyPlan, not_copied
 from library.selection import Selection
 from library.source_config import SourceConfig
 from library.systems import System
-from library.transport import Place
+from library.transport import Measure, Place
 from library.units import human
 
 # A column's cell: bytes, None for "no source", or MISSING for a source that is not there.
@@ -15,10 +16,12 @@ LABELS = {"roms": "ROMs", "bios": "BIOS", "media": "media"}
 
 
 def show(selection: Selection, source_config: SourceConfig, source: Place,
-         plan: CopyPlan | None = None, destination: Place | None = None) -> int:
+         plan: CopyPlan | None = None,
+         fit: Callable[[dict[str, Measure | None]], list[str]] | None = None) -> int:
     """One row per system with something to copy, then the total; with a plan, every transfer
-    counts and media is a column; with a destination, the fit. A source that is not there reads
-    `missing` and is listed, as a copy skips it: not an error."""
+    counts and media is a column; with `fit`, the lines it makes of the sources measured here,
+    saying whether they fit the destination. A source that is not there reads `missing` and is
+    listed, as a copy skips it: not an error."""
     columns = ("roms", "bios", "media") if plan else ("roms", "bios")
     sources = _sources(selection, source_config, plan)
     measured = source.measure([path for paths in sources.values()
@@ -63,10 +66,9 @@ def show(selection: Selection, source_config: SourceConfig, source: Place,
     if plan:
         for line in not_copied(plan):
             print(line)
-    if plan and destination:
-        needs = space.needed(plan, measured, destination)
-        free = destination.free_bytes(plan.destination)
-        print(space.fit(needs, free, plan.destination)[0])
+    if fit:
+        for line in fit(measured):
+            print(line)
     return 0
 
 

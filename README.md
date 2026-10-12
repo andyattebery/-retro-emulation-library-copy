@@ -17,6 +17,9 @@ files macOS leaves behind, and only when you ask `clean` to.
   name. A machine copied to or from over ssh needs some rsync too, of any version.
 - **`config/source_config.yaml`** says where your BIOS, ROMs and artwork are. The one checked in
   describes the author's NAS, so edit it to describe yours (see [Configuration](#configuration)).
+- **For an Android device over adb:** `adb` on this computer (`brew install
+  android-platform-tools`), and USB debugging on in the device's developer options. The device
+  needs Android 7 or later.
 - **Optional:** run `uv tool install --editable .` from the checkout to put `copy-library` on PATH,
   so it runs from any directory. It still reads its config from the checkout. Without it, run
   `uv run copy-library` inside the checkout.
@@ -32,6 +35,7 @@ with the card mounted on it. Each other case adds one setting:
 | this computer | a handheld on the network | `--device <host>` |
 | another computer (a NAS) | a card mounted here | `source_host: <host>` in the config |
 | another computer (a NAS) | a handheld on the network | both; rsync then runs on the NAS |
+| either | an Android device (USB or wireless) | `--adb`; files pass through this computer |
 
 Reaching another machine is ordinary ssh with that machine's login. You are asked for each
 machine's password once per run, however many folders are copied. An ssh key removes the
@@ -99,6 +103,33 @@ copy-library copy esde /Volumes/SDCARD all --only bios
 but one: each system's BIOS goes into `BIOS/<system>/`, not ES-DE's shared folders. ROMs and
 scraped media go to the same places, so switching between the two does not copy them again.
 
+### An Android device over adb
+
+```sh
+copy-library sizes 256gb --layout android --destination / --adb   # will it fit?
+copy-library copy android / 256gb --adb --rsync-dry-run           # what would be sent where
+copy-library copy android / 256gb --adb
+```
+
+With `--adb` the copy goes straight onto the device that adb sees, over USB or wireless debugging,
+without taking the card out. The first time, accept the USB debugging prompt on the device. With
+several devices connected, set `ANDROID_SERIAL` to choose one, as for adb itself.
+
+- **ROMs and BIOS go on the SD card**, or on internal storage if the device has none.
+- **ES-DE's scraped media goes into ES-DE's own folder**, on the storage `config/android.yaml`
+  names. That is internal storage unless you moved it. If not all of the media fits, after the
+  space the config keeps free, none of it is copied, and the run says so. ROMs and BIOS are
+  copied either way.
+- **The destination is a folder on each storage**, relative to its root: `/` for the roots
+  themselves. It must already exist on each storage the copy writes to.
+- **In ES-DE, set the ROM directory to the card's `ROMs` folder** (`/storage/<card>/ROMs`).
+  ES-DE reads all its ROMs from that one folder, so systems are never split between the two
+  storages.
+
+`--dry-run` asks the device nothing, so it shows the storages as `<sd>` and `<internal>`.
+`--rsync-dry-run` asks it, and lists every file that would be sent. `leftovers <layout> /
+<selector> --adb` works the same way.
+
 ### sizes
 
 ```sh
@@ -149,7 +180,7 @@ This lists every system name. With `--variants`, it also shows each system's ROM
 
 ## Configuration
 
-Two files in `config/` are yours to edit. Each is checked whole when it loads, and a mistake is a
+Three files in `config/` are yours to edit. Each is checked whole when it loads, and a mistake is a
 message naming the file and the key.
 
 ### `config/source_config.yaml`: where the files are
@@ -200,6 +231,17 @@ chooses a variant per system, and the preset's own choices override those it ext
 are cumulative pack levels, not card sizes. The card-size presets each take the largest set that
 fits a card of that size, so check one against your own library with
 `copy-library sizes <preset> --layout <layout>`.
+
+### `config/android.yaml`: an Android device's storages
+
+Read only by copies with `--adb`:
+
+```yaml
+esde_dir: internal          # the storage holding ES-DE's own folder: internal or sd
+keep_free_gb:               # space a copy leaves free on each storage, in GB
+  internal: 10
+  sd: 1
+```
 
 ### `layouts/`: the platforms
 

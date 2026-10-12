@@ -28,13 +28,20 @@ They import nothing from the package but `errors.py`.
 ### Machines
 
 - `transport.py`: `Place` is one machine, this one or a host over ssh. It can run a script there,
-  measure directories, check that one exists, report free space, and make folders. `Rsync` decides
-  where rsync runs for a source host and a device. It builds the exact command, runs it and counts
-  the failures, produces the read-only delete listing, and checks each machine's rsync before
-  anything runs.
+  measure directories, list the files a copy would send with their sizes, check that one exists,
+  report free space, and make folders. `Rsync` decides where rsync runs for a source host and a
+  device. It builds the exact command, runs it and counts the failures, produces the read-only
+  delete listing, and checks each machine's rsync before anything runs.
+
+  For an Android device, `AdbPlace` asks the same questions through adb's shell, and names the
+  device's storages. `AdbCopy` stands where `Rsync` does: it lists both sides of a transfer,
+  streams what the device lacks as a tar archive from the source machine through this computer
+  into the device's tar, counts the failures, produces the delete listing from the two listings,
+  and checks what an adb copy needs. `adb_device` says which device adb will use.
 
 It knows hosts and paths, not systems or layouts, and that is why it sits below the plan. The plan
-hands it paths: `copy_plan.py` imports `Rsync` (for `run`) and `Measure` (for `without_missing`).
+hands it paths: `copy_plan.py` imports `Rsync` and `AdbCopy` (for `run`) and `Measure` (for
+`without_missing`).
 
 - `checkouts.py`: a platform's repository at one commit, for scan-layouts. It fetches the commit
   with git into a bare cache in `var/sources/`, without file contents, then lists its trees and
@@ -50,6 +57,8 @@ Each one is checked whole when it loads.
 
 - `source_config.py`: `config/source_config.yaml`. It holds the source host, the roots, each
   system's BIOS folder and ROM variants, and the rule that a folder name stays under its root.
+- `android_config.py`: `config/android.yaml`, read only by `--adb` runs: the storage that holds
+  ES-DE's folder, and what each storage keeps free.
 - `presets.py`: `config/system_presets.yaml`. Every preset is checked and resolved through
   `extends:` when the file loads, whether or not it is selected.
 - `layouts.py`: the layout documents in `layouts/`. It reads a document,
@@ -77,6 +86,10 @@ Each one is checked whole when it loads.
   `not_copied` and `describe`; and `run`, the one reader that copies.
 - `space.py`: measures a plan's sources, works out what the plan needs per destination folder
   against what that folder already holds, and says whether it fits.
+- `storages.py`: a copy onto an Android device. It says which storage each phase goes on and the
+  root it is filled under, refuses a destination folder that is not there, builds the plan as two
+  halves -- BIOS and ROMs under one root, media under another -- joined, and decides whether the
+  media has room.
 
 ### Commands
 
@@ -104,11 +117,16 @@ against it, and a copy runs it. *Why:* what a dry run shows is what a copy does.
 check reads the plan; it does not work paths out again from the layout and the config. (`sizes`
 without `--layout` has no plan, so it reads its sources from the source config.)
 
-**Only `transport.py` builds an rsync command or reaches another machine, and only
-`checkouts.py` and `releases.py` reach a git host.** Everything else hands `transport.py` a host,
-or None for this computer, and paths. The command `--verbose` prints is the same list that runs
-(`Rsync.command`). *Why:* where the files are is said once, by `source_host` and `--device`, and
-decided in one place; and copying cannot depend on GitHub being up. The exceptions are both on
+Over adb the plan is built in two halves, one per storage, and joined, and then the device's free
+space can drop its media (`storages.room`). So a dry run, which asks the device nothing, cannot
+show whether the media will go; `--rsync-dry-run` is the preview that matches the copy.
+
+**Only `transport.py` builds a copy's commands (rsync's, or an adb stream's) or reaches another
+machine, and only `checkouts.py` and `releases.py` reach a git host.** Everything else hands
+`transport.py` a host, or None for this computer, and paths. The command `--verbose` prints is the
+same list that runs (`Rsync.command`, `AdbCopy.commands`). *Why:* where the files are is said once,
+by `source_host`, `--device` and `--adb`, and decided in one place; and copying cannot depend on
+GitHub being up. The exceptions are both on
 this computer: `clean` walks and deletes on a mounted card and runs `diskutil`, and `leftovers`
 reads local file sizes.
 
@@ -166,6 +184,20 @@ effect without reinstalling.
 `sizes` and `leftovers` share the front of this (load, select, build) and read the plan instead of
 copying it.
 
+With `--adb`, `_copy` hands over to `_copy_over_adb`, which keeps the same order with these
+differences:
+
+- `AdbCopy.require` stands for 2: adb here, and, unless this is a `--dry-run`, the device and the
+  source machine's tar.
+- In place of 3, the device's storages are found and the folder is checked on each storage the
+  run writes to (`storages.check_folders`). A `--dry-run` names the storages instead.
+- 4 is `storages.build`, under the roots `storages.where` and `storages.roots` give.
+- After 5, `storages.room` measures each storage. It can drop the media before the header.
+- The header names each kind's storage.
+- 8 refuses on the ROMs and BIOS alone, and prints the media's line. Folders are made on the
+  device.
+- No `clean` line follows.
+
 ## Where a change goes
 
 | To | Change |
@@ -176,19 +208,22 @@ copying it.
 | Check more in an input file | That file's loader. A check that joins two files goes in `select`. |
 | Exclude another name | `exclusions.py`. |
 | Add a subcommand | Its own module; then its parser and its `COMMANDS` entry in `copy_library.py`. |
-| Reach a destination another way, such as adb (not done today: see the spec) | `transport.py`, as something that offers what callers use of `Place` (`measure`, `is_dir`, `free_bytes`, `make_dirs`, `run_script`) and of `Rsync` (`require`, `copy` with `ran` and `failed`, `deletions`), chosen in `copy_library.py`. `copy_plan.build` does not change. |
+| Reach a destination another way | `transport.py`, as adb is: something that offers what callers use of `Place` (`measure`, `files`, `is_dir`, `free_bytes`, `make_dirs`, `run_script`, `is_here`) and of `Rsync` (`require`, `copy` with `ran`, `failed` and `what`, `deletions`), chosen in `copy_library.py`. `copy_plan.build` does not change. |
 | Scan a new platform | Its entry in `PLATFORMS` in `platform_scans.py`: its repositories, its release rule and its scanner, each with tests on made-up trees; then `scan-layouts accept` records its first review. |
 | Fix a scanner, or a release rule | That platform's function in `platform_scans.py`, as [scanning.md](scanning.md) says. |
 
 ## Tests
 
 They live in `tests/` and run with `uv run pytest`. Each file is named for the module or command it
-tests: `test_places.py` covers `Place`, `test_transport.py` covers `Rsync`, and `test_cli.py` drives
-`main` with an argv, so it goes through the real parser.
+tests: `test_places.py` covers `Place`, `test_transport.py` covers `Rsync`, `test_adb.py` covers
+`AdbPlace` and `AdbCopy`, and `test_cli.py` drives `main` with an argv, so it goes through the real
+parser.
 
 A test makes up everything it reads: its own source config, presets and layout documents
-(monkeypatching the path constants to point at them), and fakes for ssh and rsync, so no test
-reaches another machine. The scanning tests do the same: `checkouts` runs real git against a
+(monkeypatching the path constants to point at them), and fakes for ssh, rsync and adb, so no test
+reaches another machine. `test_cli.py` fails any test that runs adb for real. The one real adb
+stream in `test_adb.py` runs tar at both ends on this computer, with `sh -c` as the device's
+shell. The scanning tests do the same: `checkouts` runs real git against a
 repository made in the test and served over `file://`, each scanner reads a made-up tree in its
 platform's shape, and the release rules run on fakes. No test reaches a git host. Whether a
 scanner reads a platform's real source correctly is checked live, by `scan-layouts scan

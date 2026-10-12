@@ -1,0 +1,14 @@
+# How `copy-library --adb` uses an Android device's two storages: `internal`, the device's own
+# shared storage (/storage/emulated/0), and `sd`, its removable card. ROMs and BIOS go on the
+# card, or on internal storage when there is none. Read only by runs with --adb.
+
+# The storage whose root holds ES-DE's own folder, `ES-DE`: chosen when ES-DE was set up, and
+# internal storage unless it was moved. ES-DE's scraped media goes into it -- all of it, or none
+# when it does not fit.
+esde_dir: internal
+
+# Space a copy leaves free on each storage, in GB (decimal, as on a card's label). Internal
+# storage is also where Android keeps apps and their data.
+keep_free_gb:
+  internal: 10
+  sd: 1

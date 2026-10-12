@@ -11,10 +11,10 @@ import subprocess
 import pytest
 import yaml
 
-from library import copy_library, copy_plan, layouts, programs
+from library import copy_library, copy_plan, layouts, programs, transport
 from library.copy_plan import PHASES
 from library.programs import ProgramError
-from library.transport import Measure, Place, Rsync
+from library.transport import AdbCopy, AdbPlace, Measure, Place, Rsync
 
 GB = 1_000_000_000
 
@@ -78,6 +78,52 @@ def machines(monkeypatch):
                         {p: None if p in nas["missing"] else Measure(1, GB) for p in paths})
     monkeypatch.setattr(Place, "free_bytes", lambda self, path: nas["free"])
     return nas
+
+
+@pytest.fixture(autouse=True)
+def no_adb(monkeypatch):
+    """No test reaches a device: adb run for real fails the test."""
+    def guarded(real):
+        def call(command, *a, **k):
+            if command and command[0] == "adb":
+                pytest.fail(f"ran {command}")
+            return real(command, *a, **k)
+        return call
+    monkeypatch.setattr(subprocess, "run", guarded(subprocess.run))
+    monkeypatch.setattr(subprocess, "Popen", guarded(subprocess.Popen))
+
+
+SD, INTERNAL = "/storage/6AA3-1574", "/storage/emulated/0"
+
+
+@pytest.fixture
+def android(tmp_path, monkeypatch):
+    """A made-up android.yaml (ES-DE's folder on internal storage, 10 GB kept free there and 1 GB
+    on the card), and a device with a card: each storage `free[root]` free, holding nothing,
+    every folder there unless `dirs` says which. It records what `require` was asked and the
+    folders made."""
+    path = tmp_path / "android.yaml"
+    path.write_text(yaml.safe_dump({"esde_dir": "internal",
+                                    "keep_free_gb": {"internal": 10, "sd": 1}}), encoding="utf-8")
+    monkeypatch.setattr(copy_library, "ANDROID_CONFIG_FILE", path)
+    device = {"free": {SD: 100 * GB, INTERNAL: 100 * GB}, "dirs": None, "asked": [], "made": []}
+
+    def require(self, contact):
+        device["asked"].append(contact)
+        if not contact:
+            return None
+        self.device = AdbPlace("Nova (6624e18)")
+        self.tar_format = "--format=gnu"
+        return "Nova (6624e18)"
+    monkeypatch.setattr(AdbCopy, "require", require)
+    monkeypatch.setattr(AdbPlace, "storages", lambda self: {"internal": INTERNAL, "sd": SD})
+    monkeypatch.setattr(AdbPlace, "is_dir", lambda self, path: device["dirs"] is None
+                        or path in device["dirs"])
+    monkeypatch.setattr(AdbPlace, "measure", lambda self, paths: {p: None for p in paths})
+    monkeypatch.setattr(AdbPlace, "free_bytes", lambda self, path: device["free"][path])
+    monkeypatch.setattr(AdbPlace, "make_dirs", lambda self, paths: device["made"].extend(paths))
+    monkeypatch.setattr(Rsync, "require", lambda self, contact: pytest.fail("asked for rsync"))
+    return device
 
 
 @pytest.fixture
@@ -216,7 +262,7 @@ def test_a_failed_rsync_is_reported_and_the_run_exits_1(run, card, monkeypatch):
     assert code == 1
     assert "0 of 3 transfers copied." in out
     assert "3 of 3 rsync commands failed" in out
-    assert f"exit 23: {card}/ROMs/snes" in out
+    assert f"\n  exit 23: {card}/ROMs/snes\n" in out
 
 
 # --- a bad input is a message ----------------------------------------------------------------
@@ -229,6 +275,7 @@ def test_a_failed_rsync_is_reported_and_the_run_exits_1(run, card, monkeypatch):
     ["sizes"],
     ["clean"],
     ["copy", "esde", "/CARD", "p", "--yes"],                           # another command's flag
+    ["copy", "esde", "/", "p", "--adb", "--device", "deck"],           # two destinations
 ])
 def test_argument_errors_are_argparses(run, argv):
     """Said by argparse, with the usage, and exit 2 -- before any file is read."""
@@ -417,3 +464,120 @@ def test_folders_are_made_before_the_first_transfer(run, card, monkeypatch):
     run("copy", "esde", card, "nintendo_snes", record=False)
     rsyncs = [i for i, step in enumerate(order) if step == "rsync"]
     assert order.index(("mkdir", 3)) < rsyncs[0]
+
+
+# --- an Android device over adb ---------------------------------------------------------------
+
+
+def test_an_adb_dry_run_contacts_nothing_and_names_the_storages(run, android, monkeypatch):
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: pytest.fail("a dry run ran something"))
+    code, out, ran = run("copy", "esde", "/", "p", "--adb", "--dry-run", "--verbose",
+                         record=False)
+    assert code == 0 and android["asked"] == [False]
+    lines = out.splitlines()
+    assert lines[0].startswith("p from nas into ES-DE at / on an Android device over adb:")
+    assert lines[1] == ("  ROMs and BIOS: the SD card, <sd> (internal storage on a device "
+                        "without one)")
+    assert lines[2] == "  media: internal storage, <internal>"
+    assert "  roms   /roms/SNES/ -> <sd>/ROMs/snes" in lines
+    assert "  media  /art/esde/snes/ -> <internal>/ES-DE/downloaded_media/snes/" in lines
+
+
+def test_an_adb_copy_puts_each_kind_on_its_storage(run, android):
+    code, out, ran = run("copy", "esde", "/", "p", "--adb")
+    assert code == 0 and ran == [PHASES] and android["asked"] == [True]
+    assert f"  ROMs and BIOS: the SD card, {SD}" in out.splitlines()
+    assert f"  media: internal storage, {INTERNAL}" in out.splitlines()
+    assert "ROMs and BIOS -- Needs 3.0 GB; 100.0 GB free on the SD card, keeping 1.0 GB" in out
+    assert "Media -- Needs 2.0 GB; 100.0 GB free on internal storage, keeping 10.0 GB" in out
+    assert f"{SD}/ROMs/snes" in android["made"]
+    assert f"{INTERNAL}/ES-DE/downloaded_media/snes/" in android["made"]
+    assert "Next: copy-library clean" not in out
+
+
+def test_media_without_room_is_left_out_whole_and_the_rest_copied(run, android):
+    android["free"][INTERNAL] = 11 * GB
+    code, out, ran = run("copy", "esde", "/", "p", "--adb")
+    assert code == 0 and ran == [("bios", "roms")]
+    assert "short by 1.0 GB. No media is copied." in out
+    assert "no room for media (2): nintendo_snes, sega_saturn" in out
+
+
+def test_roms_without_room_are_refused_unless_forced(run, android):
+    android["free"][SD] = 2 * GB
+    code, out, ran = run("copy", "esde", "/", "p", "--adb")
+    assert code == 1 and ran == []
+    assert "short by 2.0 GB. --force to copy anyway." in out
+    code, out, ran = run("copy", "esde", "/", "p", "--adb", "--force")
+    assert code == 0 and ran == [PHASES] and "Copying anyway (--force)." in out
+
+
+def test_the_folder_must_exist_on_each_storage(run, android):
+    android["dirs"] = {f"{SD}/copylib-test"}
+    code, out, ran = run("copy", "esde", "copylib-test", "p", "--adb")
+    assert code == 1 and ran == [] and android["made"] == []
+    assert f"{INTERNAL}/copylib-test does not exist on Nova (6624e18)" in out
+
+
+def test_a_source_the_nas_lacks_is_skipped_over_adb_too(run, android, machines):
+    machines["missing"] = {"/art/esde/snes/"}
+    code, out, _ran = run("copy", "esde", "/", "nintendo_snes", "--adb")
+    assert code == 0 and "media missing on the source (1): nintendo_snes" in out
+
+
+def _listing(monkeypatch, source: dict, device: dict):
+    monkeypatch.setattr(Place, "files", lambda self, directory: dict(source))
+    monkeypatch.setattr(AdbPlace, "files", lambda self, directory: dict(device))
+
+
+def test_an_adb_rsync_dry_run_lists_and_makes_nothing(run, android, monkeypatch):
+    """A fresh device: every folder is still to be made, and that is no failure."""
+    _listing(monkeypatch, {"./a.sfc": 1}, {})
+    monkeypatch.setattr(transport, "_stream", lambda *a: pytest.fail("streamed"))
+    code, out, _ran = run("copy", "esde", "/", "nintendo_snes", "--adb", "--rsync-dry-run",
+                          record=False)
+    assert code == 0 and android["made"] == [] and "failed" not in out
+    assert out.count("\na.sfc\n") == 3 and "3 of 3 transfers listed." in out
+
+
+def test_a_failed_adb_transfer_is_reported_and_the_run_exits_1(run, android, monkeypatch):
+    _listing(monkeypatch, {"./a.sfc": 1}, {})
+    monkeypatch.setattr(transport, "_stream", lambda *a: "exit 1 writing to the device")
+    code, out, _ran = run("copy", "esde", "/", "nintendo_snes", "--adb", record=False)
+    assert code == 1
+    assert "3 of 3 transfers failed:" in out
+    assert f"\n  exit 1 writing to the device: {SD}/ROMs/snes\n" in out
+
+
+def test_adb_that_is_not_installed_is_named(run, card, monkeypatch):
+    def missing(command, *a, **k):
+        raise FileNotFoundError(2, "No such file", command[0])
+    monkeypatch.setattr(subprocess, "run", missing)
+    code, out, ran = run("copy", "esde", "/", "p", "--adb", "--dry-run")
+    assert code == 1 and ran == [] and "`adb` is not installed" in out
+
+
+def test_sizes_over_adb_says_what_fits_on_each_storage(run, android, monkeypatch):
+    monkeypatch.setattr(Place, "free_bytes", lambda self, path: pytest.fail("asked this computer"))
+    code, out, _ran = run("sizes", "p", "--layout", "esde", "--destination", "/", "--adb")
+    assert code == 0
+    assert "ROMs and BIOS -- Needs 3.0 GB" in out and "Media -- Needs 2.0 GB" in out
+
+
+def test_sizes_over_adb_needs_a_destination(run, android):
+    code, out, _ran = run("sizes", "p", "--layout", "esde", "--adb")
+    assert code == 1 and "needs --destination" in out
+
+
+def test_leftovers_over_adb_compares_the_two_listings(run, android, monkeypatch):
+    _listing(monkeypatch, {"./a.sfc": 1}, {"./a.sfc": 1, "./old.sfc": 2})
+    code, out, _ran = run("leftovers", "esde", "/", "nintendo_snes", "--adb")
+    assert code == 0
+    assert out.startswith(f"Leftovers on {SD} for nintendo_snes in ES-DE")
+    assert f"  {SD}/ROMs/snes: 1 files" in out and "    old.sfc" in out
+
+
+def test_a_destination_that_climbs_out_of_the_storage_is_refused_before_the_device(run, android):
+    code, out, ran = run("copy", "esde", "../x", "p", "--adb")
+    assert code == 1 and ran == [] and android["asked"] == []
+    assert "climbs out of the storage" in out

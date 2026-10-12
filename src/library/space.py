@@ -1,7 +1,7 @@
 """Will a plan fit? What it needs on the destination, measured against what is free there."""
 
 from library.copy_plan import CopyPlan
-from library.transport import Measure, Place
+from library.transport import AdbPlace, Measure, Place
 from library.units import human
 
 
@@ -10,7 +10,8 @@ def source_sizes(plan: CopyPlan, source: Place) -> dict[str, Measure | None]:
     return source.measure([transfer.source for transfer in plan.transfers])
 
 
-def needed(plan: CopyPlan, sources: dict[str, Measure | None], destination: Place) -> int:
+def needed(plan: CopyPlan, sources: dict[str, Measure | None],
+           destination: Place | AdbPlace) -> int:
     """Bytes the plan adds to the destination.
 
     Per destination directory: everything copied into it, less what it already holds, never
@@ -27,9 +28,11 @@ def needed(plan: CopyPlan, sources: dict[str, Measure | None], destination: Plac
                for path, total in into.items())
 
 
-def fit(needs: int, free: int, destination: str) -> tuple[str, bool]:
-    """The line the preflight and `sizes` print, and whether it fits."""
-    line = f"Needs {human(needs)}; {human(free)} free on {destination}"
-    if needs <= free:
-        return f"{line}: fits, {human(free - needs)} spare.", True
-    return f"{line}: short by {human(needs - free)}.", False
+def fit(needs: int, free: int, destination: str, keep: int = 0) -> tuple[str, bool]:
+    """The line the preflight and `sizes` print, and whether it fits: into what is free, less
+    what the destination keeps free (an Android device's storages keep some)."""
+    kept = f", keeping {human(keep)}" if keep else ""
+    line = f"Needs {human(needs)}; {human(free)} free on {destination}{kept}"
+    if needs <= free - keep:
+        return f"{line}: fits, {human(free - keep - needs)} spare.", True
+    return f"{line}: short by {human(needs - (free - keep))}.", False

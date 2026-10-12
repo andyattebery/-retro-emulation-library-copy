@@ -8,16 +8,17 @@ import argparse
 import sys
 import time
 
-from library import check, clean, copy_plan, leftovers, sizes, space
-from library.copy_plan import PHASES
+from library import check, clean, copy_plan, leftovers, sizes, space, storages
+from library.android_config import AndroidConfig
+from library.copy_plan import PHASES, CopyPlan
 from library.errors import LibraryError
 from library.layouts import layout_names, open_layout
-from library.paths import SOURCE_CONFIG_FILE, SYSTEM_PRESETS_FILE
+from library.paths import ANDROID_CONFIG_FILE, SOURCE_CONFIG_FILE, SYSTEM_PRESETS_FILE
 from library.presets import ALL_SYSTEMS, Presets
-from library.selection import select
+from library.selection import Selection, select
 from library.source_config import SourceConfig
 from library.systems import System
-from library.transport import DestinationError, Place, Rsync
+from library.transport import AdbCopy, DestinationError, Place, Rsync
 from library.units import elapsed
 
 SELECTOR_HELP = (f"a preset from config/system_presets.yaml (level-1..level-5, or 1-5 for short), "
@@ -44,9 +45,14 @@ def build_parser() -> argparse.ArgumentParser:
                              help=f"the library layout: {', '.join(layouts)}")
 
     def add_device(command: argparse.ArgumentParser) -> None:
-        command.add_argument("--device", metavar="HOST",
-                             help="the destination is on this machine, reached over ssh; "
-                                  "without it, on this computer")
+        where = command.add_mutually_exclusive_group()
+        where.add_argument("--device", metavar="HOST",
+                           help="the destination is on this machine, reached over ssh; "
+                                "without it, on this computer")
+        where.add_argument("--adb", action="store_true",
+                           help="the destination is the Android device adb reaches (with "
+                                "several, the one ANDROID_SERIAL names): ROMs and BIOS on its "
+                                "SD card, media where config/android.yaml says")
 
     def add_selection(command: argparse.ArgumentParser) -> None:
         command.add_argument("selector", help=SELECTOR_HELP)
@@ -57,7 +63,8 @@ def build_parser() -> argparse.ArgumentParser:
                                description="Copy a selection's BIOS, ROMs and media.")
     add_layout(copy)
     copy.add_argument("destination",
-                      help="the root to fill: a mounted card, or a folder on the --device")
+                      help="the root to fill: a mounted card, a folder on the --device, or with "
+                           "--adb a folder on each of the device's storages (/ for their roots)")
     add_selection(copy)
     add_device(copy)
     # Two different questions, and asking both at once is a contradiction rather than a
@@ -125,13 +132,15 @@ def _copy(args: argparse.Namespace) -> int:
     presets = Presets.load(SYSTEM_PRESETS_FILE)
     layout = open_layout(args.layout, args.destination)
     selection = select(args.selector, args.rom_variant, presets, source_config)
+    phases = tuple(phase for phase in PHASES if args.only is None or phase in args.only)
+    if args.adb:
+        return _copy_over_adb(args, source_config, selection, layout.media_source, phases)
     rsync = Rsync(source_config.source_host, args.device, dry_run=args.dry_run,
                   rsync_dry_run=args.rsync_dry_run, verbose=args.verbose)
     # A dry run contacts nothing: only this computer's rsync is asked, and a device is not asked
     # whether the destination exists.
     rsync.require(contact=not args.dry_run)
     destination = _destination(args.destination, args.device, contact=not args.dry_run)
-    phases = tuple(phase for phase in PHASES if args.only is None or phase in args.only)
     plan = copy_plan.build(selection, layout, source_config, args.destination, args.selector,
                            phases)
     source = Place(source_config.source_host)
@@ -168,37 +177,125 @@ def _copy(args: argparse.Namespace) -> int:
     started = time.monotonic()
     print()
     copy_plan.run(plan, rsync, announce=True)
+    return _ending(args, plan, rsync, started, clean_next=args.device is None)
 
-    done = rsync.ran - len(rsync.failed)
+
+def _copy_over_adb(args: argparse.Namespace, source_config: SourceConfig, selection: Selection,
+                   media_source: str, phases: tuple[str, ...]) -> int:
+    """`copy --adb`: `_copy`'s steps, with each kind on its storage of the device (`storages`)."""
+    under = storages.folder(args.destination)
+    android = AndroidConfig.load(ANDROID_CONFIG_FILE)
+    copier = AdbCopy(source_config.source_host, dry_run=args.dry_run,
+                     rsync_dry_run=args.rsync_dry_run, verbose=args.verbose)
+    device = copier.require(contact=not args.dry_run)
+    # A dry run asks the device nothing, so it names the storages, assuming a card.
+    found = storages.SYMBOLIC if args.dry_run else copier.device.storages()
+    on, roots = _placed(found, media_source, android, phases, under)
+    if not args.dry_run:
+        storages.check_folders(copier.device, roots, phases)
+    plan = storages.build(selection, args.layout, source_config, args.selector, phases, roots)
+    source = Place(source_config.source_host)
+    room = None
+    if not args.dry_run:
+        print(f"Measuring the sources on {source.label}...", flush=True)
+        measured = space.source_sizes(plan, source)
+        plan = copy_plan.without_missing(plan, measured)
+        room = storages.room(plan, measured, copier.device, found, on, android)
+        plan = room.plan
+    lines = copy_plan.header(plan, source.label, f"{device or 'an Android device'} over adb",
+                             where=args.destination)
+    lines[1:1] = storages.describe(on, roots, phases, bool(media_source), offline=args.dry_run)
+    for line in lines:
+        print(line)
+
+    if args.dry_run:
+        # No commands, even with --verbose: they need the device's paths, and a dry run does not
+        # ask for them.
+        print()
+        for line in copy_plan.describe(plan):
+            print(line)
+        return 0
+
+    if room.roms_line and not args.rsync_dry_run:
+        if not room.fits and not args.force:
+            raise DestinationError(f"{room.roms_line} --force to copy anyway.")
+        print(room.roms_line + ("" if room.fits else " Copying anyway (--force)."))
+    if room.media_line:
+        print(room.media_line)
+    if not args.rsync_dry_run:
+        copier.device.make_dirs([transfer.destination for transfer in plan.transfers])
+
+    started = time.monotonic()
+    print()
+    copy_plan.run(plan, copier, announce=True)
+    return _ending(args, plan, copier, started, clean_next=False)
+
+
+def _placed(found: dict[str, str], media_source: str, android: AndroidConfig,
+            phases: tuple[str, ...], under: str):
+    """Where each phase goes on the device, and the `{dst}` it is filled with there."""
+    on = storages.where(found, media_source, android, phases)
+    return on, storages.roots(found, on, under)
+
+
+def _ending(args: argparse.Namespace, plan: CopyPlan, copier: Rsync | AdbCopy, started: float,
+            clean_next: bool) -> int:
+    """The summary, and the exit code: 1 if anything failed."""
+    done = copier.ran - len(copier.failed)
     print(f"\nDone in {elapsed(time.monotonic() - started)}: {done} of {len(plan.transfers)} "
           f"transfers {'listed' if args.rsync_dry_run else 'copied'}.")
     for line in copy_plan.not_copied(plan):
         print(line)
-    if rsync.failed:
-        print(f"{len(rsync.failed)} of {rsync.ran} rsync commands failed:")
-        for path, code in rsync.failed:
-            print(f"  exit {code}: {path}")
-    if not args.rsync_dry_run and args.device is None:
+    if copier.failed:
+        print(f"{len(copier.failed)} of {copier.ran} {copier.what} failed:")
+        for path, reason in copier.failed:
+            print(f"  {reason}: {path}")
+    if clean_next and not args.rsync_dry_run:
         print(f"Next: copy-library clean {args.destination} --yes --eject")
-    return 1 if rsync.failed else 0
+    return 1 if copier.failed else 0
 
 
 def _sizes(args: argparse.Namespace) -> int:
     if args.destination and not args.layout:
         raise LibraryError("sizes --destination needs --layout: what lands on a card depends on "
                            "the layout.")
+    if args.adb and not args.destination:
+        raise LibraryError("sizes --adb needs --destination: the folder on each of the device's "
+                           "storages, / for their roots.")
     source_config = SourceConfig.load(SOURCE_CONFIG_FILE)
     selection = select(args.selector, args.rom_variant, Presets.load(SYSTEM_PRESETS_FILE),
                        source_config)
-    plan = destination = None
+    source = Place(source_config.source_host)
+    plan = fit = None
+    if args.adb:
+        under = storages.folder(args.destination)
+        android = AndroidConfig.load(ANDROID_CONFIG_FILE)
+        copier = AdbCopy(source_config.source_host)
+        copier.require(contact=True)
+        found = copier.device.storages()
+        on, roots = _placed(found, open_layout(args.layout, "/").media_source, android, PHASES,
+                            under)
+        storages.check_folders(copier.device, roots, PHASES)
+        plan = storages.build(selection, args.layout, source_config, args.selector, PHASES,
+                              roots)
+
+        def fit(measured):
+            room = storages.room(plan, measured, copier.device, found, on, android)
+            return [line for line in (room.roms_line, room.media_line) if line]
+        return sizes.show(selection, source_config, source, plan, fit)
+
     if args.layout:
         layout = open_layout(args.layout, args.destination or "/")
         plan = copy_plan.build(selection, layout, source_config, args.destination or "",
                                args.selector)
     if args.destination:
         destination = _destination(args.destination, args.device, contact=True)
-    return sizes.show(selection, source_config, Place(source_config.source_host), plan,
-                      destination)
+
+        def fit(measured):
+            needs = space.needed(plan, measured, destination)
+            return [space.fit(needs, destination.free_bytes(plan.destination),
+                              plan.destination)[0]]
+    return sizes.show(selection, source_config, source, plan, fit)
 
 
 def _presets(_args: argparse.Namespace) -> int:
@@ -217,16 +314,28 @@ def _leftovers(args: argparse.Namespace) -> int:
     layout = open_layout(args.layout, args.destination)
     selection = select(args.selector, args.rom_variant, Presets.load(SYSTEM_PRESETS_FILE),
                        source_config)
-    rsync = Rsync(source_config.source_host, args.device)
-    rsync.require(contact=True)
-    destination = _destination(args.destination, args.device, contact=True)
-    plan = copy_plan.build(selection, layout, source_config, args.destination, args.selector,
-                           ("roms",))
+    if args.adb:
+        under = storages.folder(args.destination)
+        android = AndroidConfig.load(ANDROID_CONFIG_FILE)
+        copier = AdbCopy(source_config.source_host)
+        copier.require(contact=True)
+        on, roots = _placed(copier.device.storages(), layout.media_source, android, ("roms",),
+                            under)
+        storages.check_folders(copier.device, roots, ("roms",))
+        plan = storages.build(selection, args.layout, source_config, args.selector, ("roms",),
+                              roots)
+        lister, destination = copier, copier.device
+    else:
+        lister = Rsync(source_config.source_host, args.device)
+        lister.require(contact=True)
+        destination = _destination(args.destination, args.device, contact=True)
+        plan = copy_plan.build(selection, layout, source_config, args.destination, args.selector,
+                               ("roms",))
     # A dir whose source is missing will be sent nothing, so it counts as unfilled -- and rsync is
     # not asked to compare it against a source that is not there.
     plan = copy_plan.without_missing(
         plan, space.source_sizes(plan, Place(source_config.source_host)))
-    return leftovers.report(plan, rsync, destination)
+    return leftovers.report(plan, lister, destination)
 
 
 def _check(_args: argparse.Namespace) -> int:

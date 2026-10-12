@@ -13,7 +13,7 @@ from library.layouts import LibraryLayout
 from library.selection import Selection
 from library.source_config import SourceConfig
 from library.systems import System
-from library.transport import Measure, Rsync
+from library.transport import AdbCopy, Measure, Rsync
 
 # The three phases, in the order they run, keyed by the name `--only` accepts.
 PHASES = ("bios", "roms", "media")
@@ -27,13 +27,16 @@ NOT_IN_LAYOUT = "not in this layout"
 # measures its sources, so a dry run, which contacts nothing, cannot know.
 MISSING = {"bios": "BIOS missing on the source", "roms": "ROMs missing on the source",
            "media": "media missing on the source"}
-REASONS = (NO_BIOS_SOURCE, NO_BIOS_DIR, NO_ROMS, NOT_IN_LAYOUT, *MISSING.values())
+# Over adb: media whose storage cannot take all of it is not copied at all (see `storages`).
+NO_ROOM_FOR_MEDIA = "no room for media"
+REASONS = (NO_BIOS_SOURCE, NO_BIOS_DIR, NO_ROMS, NOT_IN_LAYOUT, *MISSING.values(),
+           NO_ROOM_FOR_MEDIA)
 
 
 @dataclass(frozen=True)
 class Transfer:
-    """One rsync: the contents of `source` (a path on the source machine, ending in `/`) into
-    `destination`."""
+    """One rsync, or over adb one stream: the contents of `source` (a path on the source machine,
+    ending in `/`) into `destination`."""
 
     phase: str
     system: System
@@ -150,11 +153,14 @@ def without_missing(plan: CopyPlan, measured: dict[str, Measure | None]) -> Copy
 # Reading a plan
 
 
-def header(plan: CopyPlan, source_label: str, device: str | None = None) -> list[str]:
-    """What a run is, and what it leaves out: printed before anything else."""
+def header(plan: CopyPlan, source_label: str, device: str | None = None,
+           where: str | None = None) -> list[str]:
+    """What a run is, and what it leaves out: printed before anything else. `where` is the
+    destination as given, when the plan's own is one of several (over adb, one per storage)."""
     on = f" on {device}" if device else ""
-    lines = [f"{plan.selector} from {source_label} into {plan.layout.name} at {plan.destination}"
-             f"{on}: {len(plan.systems)} systems, {len(plan.transfers)} transfers."]
+    lines = [f"{plan.selector} from {source_label} into {plan.layout.name} at "
+             f"{where or plan.destination}{on}: {len(plan.systems)} systems, "
+             f"{len(plan.transfers)} transfers."]
     return lines + not_copied(plan)
 
 
@@ -186,7 +192,7 @@ def describe(plan: CopyPlan) -> list[str]:
     return lines
 
 
-def run(plan: CopyPlan, rsync: Rsync, announce: bool) -> None:
+def run(plan: CopyPlan, copier: Rsync | AdbCopy, announce: bool) -> None:
     """Every transfer, in order. `announce` prints `[n/m] phase system -> destination` before
     each one; a dry run's printed commands need no announcement."""
     noted: set[System] = set()
@@ -194,9 +200,9 @@ def run(plan: CopyPlan, rsync: Rsync, announce: bool) -> None:
         if transfer.phase == "roms" and transfer.system in plan.variants \
                 and transfer.system not in noted:
             noted.add(transfer.system)
-            # Flushed: it must land beside the transfer it describes, ahead of rsync's output.
+            # Flushed: it must land beside the transfer it describes, ahead of the copy's output.
             print(variant_line(plan, transfer.system), flush=True)
         if announce:
             print(f"[{number}/{len(plan.transfers)}] {transfer.phase} {transfer.system.value} "
                   f"-> {transfer.destination}", flush=True)
-        rsync.copy(transfer.source, transfer.destination)
+        copier.copy(transfer.source, transfer.destination)

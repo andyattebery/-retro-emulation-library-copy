@@ -120,7 +120,7 @@ def test_a_failed_transfer_is_recorded_and_the_next_still_runs(monkeypatch):
     rsync = Rsync("nas", None)
     rsync.copy("/roms/a/", "/CARD/a")
     rsync.copy("/roms/b/", "/CARD/b")
-    assert rsync.ran == 2 and rsync.failed == [("/CARD/a", 23)]
+    assert rsync.ran == 2 and rsync.failed == [("/CARD/a", "exit 23")]
 
 
 # --- the delete listing --------------------------------------------------------------------

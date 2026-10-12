@@ -15,10 +15,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - [README.md](README.md): how a person uses it.
 
 In short: three inputs (`config/source_config.yaml`, `config/system_presets.yaml`,
-`layouts/*.json`) are each checked when they load. `copy_plan.build` turns a
-selection and a layout into a list of transfers without touching anything. `transport.py` runs
-those transfers with rsync, here or over ssh. A dry run, `sizes`, the space check and a copy all
-read that one plan.
+`layouts/*.json`) are each checked when they load, and `--adb` runs read a fourth,
+`config/android.yaml`. `copy_plan.build` turns a selection and a layout into a list of transfers
+without touching anything. `transport.py` runs those transfers with rsync, here or over ssh, or,
+for an Android device over adb, as tar streams through this computer. A dry run, `sizes`, the
+space check and a copy all read that one plan.
 
 ## Commands
 
@@ -35,12 +36,14 @@ There is no build step, and no linter is configured.
 ## Running it
 
 `config/source_config.yaml` names the owner's NAS as `source_host`. So `check`, `sizes`,
-`leftovers` and any `copy` without `--dry-run` connect to it over ssh, and `--device` connects to
-a handheld. Do neither without the owner's yes.
+`leftovers` and any `copy` without `--dry-run` connect to it over ssh, `--device` connects to a
+handheld, and `--adb` to the Android device adb reaches. Do none of these without the owner's
+yes.
 
 - `copy --dry-run` contacts nothing and copies nothing. To see what a change does, point it at a
   scratch directory.
 - `--rsync-dry-run` connects, but writes nothing.
+- The tests never run adb: `tests/test_cli.py` fails any test that does.
 - If a fake `rsync` on PATH is not executable, the shell skips it and runs the real rsync. Run any
   probe with `--dry-run` or `--rsync-dry-run`, even with a fake in place.
 - `scan-layouts` reads public GitHub and GitLab, caches what it fetches in `var/sources/`, and

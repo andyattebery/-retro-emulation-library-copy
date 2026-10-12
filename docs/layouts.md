@@ -37,6 +37,11 @@ A template is filled when copy-library runs, and the result is normalised, so a 
 
 A template with any other `{…}` is refused, since it would otherwise land in the path literally.
 
+Copying to an Android device over adb fills `{dst}` per kind. ROMs and BIOS get the SD card's root,
+or internal storage's when there is no card. ES-DE's media gets the root of the storage `esde_dir`
+names in `config/android.yaml`. In each case the destination folder is added under the root (see
+the spec's "An Android device").
+
 ## The mapping: `systems`
 
 `systems` is keyed by system name (`copy-library systems` lists them all). Each entry has either

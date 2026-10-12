@@ -1,22 +1,30 @@
 """How files move and where they are: rsync for copying, and `Place` for asking a machine -- this
-one, or one over ssh -- what exists, how big it is and what is free.
+one, or one over ssh -- what exists, how big it is and what is free; and, for an Android device
+over adb, `AdbPlace` and `AdbCopy`.
 
-The one place that knows how a copy happens, and so where copying over adb would go.
+The one place that knows how a copy happens.
 
 Where the files are is said, never inferred: the sources are on `source_host` (from
-source_config.yaml) or this computer, and the destination on `--device` or this computer. rsync
-connects two machines, one of them the one it runs on, so it runs here unless both are elsewhere,
-and then on the source host.
+source_config.yaml) or this computer, and the destination on `--device`, on the device adb reaches
+with `--adb`, or on this computer. rsync connects two machines, one of them the one it runs on, so
+it runs here unless both are elsewhere, and then on the source host. Over adb there is no rsync:
+each transfer streams a tar archive from the source machine through this computer into the
+device's tar.
 """
 
 import os
 import shlex
 import shutil
+import subprocess
+import sys
+import threading
+import time
 from dataclasses import dataclass
 
 from library.errors import LibraryError
 from library.exclusions import find_args, rsync_args
-from library.programs import SSH_OPTIONS, ProgramError, rsync_too_old, run, ssh
+from library.programs import SSH_OPTIONS, ProgramError, rsync_too_old, run, ssh, start
+from library.units import human
 
 
 class TransportError(LibraryError):
@@ -35,25 +43,17 @@ class Measure:
     bytes: int
 
 
-@dataclass(frozen=True)
-class Place:
-    """This machine (`host` None) or one reached over the run's shared ssh connection."""
+class _Scripted:
+    """What a run asks of a machine, each question one script its shell runs: `Place` here or
+    over ssh, `AdbPlace` through adb. Each says how it runs a script, and what it is called."""
 
-    host: str | None
+    # What `find` does with each file it lists, to print its size: GNU and BSD `wc -c` read the
+    # size from `stat`, without reading the file.
+    SIZE = "-exec wc -c {} +"
+    label: str
 
-    @property
-    def label(self) -> str:
-        return self.host or "here"
-
-    def run_script(self, script: str):
-        """A bash script run here or on the host, its output captured. A host that cannot be
-        reached is a TransportError rather than an empty answer."""
-        command = ["bash", "-s"] if self.host is None else ssh(self.host) + ["bash -s"]
-        result = run(command, input=script, capture_output=True, text=True)
-        if result.returncode != 0 and not result.stdout:
-            raise TransportError(f"could not read {self.label}: "
-                                 f"{result.stderr.strip() or f'exit {result.returncode}'}")
-        return result
+    def run_script(self, script: str) -> subprocess.CompletedProcess:
+        raise NotImplementedError
 
     def measure(self, paths: list[str]) -> dict[str, Measure | None]:
         """Each path's file count and size, from one `find` and one `du` each, in one round trip;
@@ -75,16 +75,32 @@ class Place:
             found[path] = Measure(int(files), int(kilobytes) * 1024)
         return found
 
+    def files(self, directory: str) -> dict[str, int]:
+        """Every file under `directory` that a copy would send, as `./name` -> bytes, from one
+        `find`: named as tar's `-C` reads them. Empty when the directory is not there, as a folder
+        a copy has yet to make. A listing that fails part-way is a TransportError, never a short
+        answer: a file missing from it would go unsent, or be reported as a leftover."""
+        result = self.run_script(f"d={shlex.quote(directory)}\n"
+                                 '[ -d "$d" ] || exit 0\n'
+                                 f'cd "$d" && find . {find_args(self.SIZE)}\n')
+        if result.returncode != 0:
+            raise TransportError(f"could not list {directory} on {self.label}: "
+                                 f"{result.stderr.strip() or f'exit {result.returncode}'}")
+        found: dict[str, int] = {}
+        for line in result.stdout.splitlines():
+            # `wc` pads its counts, and ends each batch of several files with a `total` line.
+            # Every name starts `./`, so a bare `total` is only ever wc's.
+            size, _, name = line.lstrip(" ").partition(" ")
+            if name.startswith("./"):
+                found[name] = int(size)
+        return found
+
     def is_dir(self, path: str) -> bool:
-        if self.host is None:
-            return os.path.isdir(path)
         return self.run_script(f"[ -d {shlex.quote(path)} ] && echo yes || true").stdout.strip() \
             == "yes"
 
     def free_bytes(self, path: str) -> int:
         """Space available to a non-root user on the filesystem holding `path`."""
-        if self.host is None:
-            return shutil.disk_usage(path).free
         lines = self.run_script(f"df -Pk {shlex.quote(path)}").stdout.splitlines()
         return int(lines[-1].split()[3]) * 1024
 
@@ -92,16 +108,59 @@ class Place:
         """Every folder in `paths`, with its parents, in one go. Made here rather than with rsync's
         `--mkpath`, which the far end's rsync would have to understand."""
         unique = list(dict.fromkeys(path.rstrip("/") for path in paths))
+        if unique:
+            self.run_script(f"mkdir -p -- {' '.join(shlex.quote(path) for path in unique)}\n")
+
+
+@dataclass(frozen=True)
+class Place(_Scripted):
+    """This machine (`host` None) or one reached over the run's shared ssh connection."""
+
+    host: str | None
+
+    @property
+    def label(self) -> str:
+        return self.host or "here"
+
+    @property
+    def is_here(self) -> bool:
+        return self.host is None
+
+    def run_script(self, script: str) -> subprocess.CompletedProcess:
+        """A bash script run here or on the host, its output captured. A host that cannot be
+        reached is a TransportError rather than an empty answer."""
+        command = ["bash", "-s"] if self.host is None else ssh(self.host) + ["bash -s"]
+        result = run(command, input=script, capture_output=True, text=True)
+        if result.returncode != 0 and not result.stdout:
+            raise TransportError(f"could not read {self.label}: "
+                                 f"{result.stderr.strip() or f'exit {result.returncode}'}")
+        return result
+
+    def is_dir(self, path: str) -> bool:
         if self.host is None:
-            for path in unique:
+            return os.path.isdir(path)
+        return super().is_dir(path)
+
+    def free_bytes(self, path: str) -> int:
+        """Space available to a non-root user on the filesystem holding `path`."""
+        if self.host is None:
+            return shutil.disk_usage(path).free
+        return super().free_bytes(path)
+
+    def make_dirs(self, paths: list[str]) -> None:
+        if self.host is None:
+            for path in dict.fromkeys(path.rstrip("/") for path in paths):
                 os.makedirs(path, exist_ok=True)
             return
-        self.run_script(f"mkdir -p -- {' '.join(shlex.quote(path) for path in unique)}\n")
+        super().make_dirs(paths)
 
 
 class Rsync:
     """Copies directories with rsync between the source machine and the destination's, keeping
     count of what ran and what failed."""
+
+    # How the summary counts what failed.
+    what = "rsync commands"
 
     def __init__(self, source_host: str | None, device: str | None, dry_run: bool = False,
                  rsync_dry_run: bool = False, verbose: bool = False):
@@ -114,11 +173,11 @@ class Rsync:
         self._dry_run = dry_run
         self._rsync_dry_run = rsync_dry_run
         self._verbose = verbose
-        # Every rsync that ran, and the destination and exit code of each that failed. A failure
-        # does not stop the run -- one missing source should not cost every other system -- so
-        # the caller reports them once the copying is done.
+        # Every rsync that ran, and the destination of each that failed, with its exit code. A
+        # failure does not stop the run -- one missing source should not cost every other system
+        # -- so the caller reports them once the copying is done.
         self.ran = 0
-        self.failed: list[tuple[str, int]] = []
+        self.failed: list[tuple[str, str]] = []
 
     @property
     def runs_on(self) -> str | None:
@@ -169,7 +228,7 @@ class Rsync:
         self.ran += 1
         result = run(command)
         if result.returncode != 0:
-            self.failed.append((destination, result.returncode))
+            self.failed.append((destination, f"exit {result.returncode}"))
 
     def deletions(self, source: str, destination: str) -> list[str]:
         """The files a `--delete` would remove from `destination` -- what it holds that `source`
@@ -205,3 +264,288 @@ class Rsync:
             if not Place(far_end).run_script("command -v rsync || true\n").stdout.strip():
                 raise ProgramError(f"`{far_end}` has no rsync; copying to or from it needs one "
                                    "(any version).")
+
+
+# ---------------------------------------------------------------------------------------------
+# An Android device, over adb
+
+# adb's shell on the device, with no `-s`: adb picks the one device connected, or the one
+# ANDROID_SERIAL names. `-T` asks for no terminal, so data passes unaltered and the device's exit
+# code comes back (Android 7's shell protocol).
+ADB_SHELL = ["adb", "shell", "-T"]
+
+# Android's own shared storage. A card is mounted beside it as /storage/<its volume id>.
+INTERNAL = "/storage/emulated/0"
+
+# A stream passes through this computer in pieces this big.
+CHUNK = 1 << 20
+
+
+@dataclass(frozen=True)
+class AdbPlace(_Scripted):
+    """The Android device adb reaches, asked through its shell, which runs the same scripts a
+    `Place` sends over ssh. It is never this computer, so none of `Place`'s shortcuts apply."""
+
+    label: str = "the Android device"
+    # toybox's `stat` says a size without reading the file; its `wc -c` reads it all.
+    SIZE = "-exec stat -c '%s %n' {} +"
+    is_here = False
+
+    def run_script(self, script: str) -> subprocess.CompletedProcess:
+        """A script run by the device's `sh`, its output captured. A device adb cannot reach is a
+        TransportError rather than an empty answer."""
+        result = run(ADB_SHELL + ["sh -s"], input=script, capture_output=True, text=True)
+        if result.returncode != 0 and not result.stdout:
+            raise TransportError(f"could not read {self.label}: "
+                                 f"{result.stderr.strip() or f'exit {result.returncode}'}")
+        return result
+
+    def storages(self) -> dict[str, str]:
+        """Each storage's root: `internal`, and `sd` when the device has a card. A second
+        removable volume -- a USB drive beside the card -- is refused, naming both: which of them
+        is the card is not something to guess."""
+        found = self.run_script('for d in /storage/*; do\n'
+                                '  case "${d##*/}" in emulated|self) ;; '
+                                '*) [ -d "$d" ] && echo "$d" ;; esac\n'
+                                'done\n'
+                                f'[ -d {INTERNAL} ] && echo {INTERNAL}\n'
+                                'true\n').stdout.splitlines()
+        if INTERNAL not in found:
+            raise TransportError(f"{self.label} has no {INTERNAL}.")
+        removable = [root for root in found if root != INTERNAL]
+        if len(removable) > 1:
+            raise DestinationError(f"{self.label} has several removable volumes "
+                                   f"({', '.join(removable)}); remove all but the SD card.")
+        return {"internal": INTERNAL} | ({"sd": removable[0]} if removable else {})
+
+
+def adb_device() -> str:
+    """The device adb will copy to -- the one connected, or the one ANDROID_SERIAL names -- as
+    its model and serial, once it is ready; otherwise a TransportError saying what to do."""
+    devices: dict[str, tuple[str, str | None]] = {}
+    listing = run(["adb", "devices", "-l"], capture_output=True, text=True).stdout
+    for line in listing.splitlines()[1:]:
+        fields = line.split()
+        if len(fields) >= 2:
+            model = next((field.removeprefix("model:") for field in fields[2:]
+                          if field.startswith("model:")), None)
+            devices[fields[0]] = (fields[1], model)
+
+    def name(serial: str) -> str:
+        model = devices[serial][1]
+        return f"{model} ({serial})" if model else serial
+    seen = ", ".join(name(serial) for serial in devices)
+    wanted = os.environ.get("ANDROID_SERIAL")
+    if wanted and wanted not in devices:
+        raise TransportError(f"ANDROID_SERIAL is {wanted}, which adb does not see"
+                             + (f"; it sees {seen}." if seen else "."))
+    if not wanted and not devices:
+        raise TransportError("adb sees no Android device: connect one with USB debugging on, or "
+                             "`adb connect <host>:<port>` one with wireless debugging.")
+    if not wanted and len(devices) > 1:
+        raise TransportError(f"adb sees several devices ({seen}); set ANDROID_SERIAL to the one "
+                             "to copy to.")
+    serial = wanted or next(iter(devices))
+    state = devices[serial][0]
+    if state == "unauthorized":
+        raise TransportError(f"{name(serial)} has not authorized this computer: accept the USB "
+                             "debugging prompt on the device.")
+    if state != "device":
+        raise TransportError(f"{name(serial)} is {state}: reconnect it.")
+    return name(serial)
+
+
+class AdbCopy:
+    """Copies directories into the Android device adb reaches. Each transfer lists both sides
+    and streams what the device lacks, or holds at another size, as one tar archive: from the
+    source machine's tar, through this computer, into the device's."""
+
+    # How the summary counts what failed.
+    what = "transfers"
+
+    def __init__(self, source_host: str | None, dry_run: bool = False,
+                 rsync_dry_run: bool = False, verbose: bool = False):
+        self._source = Place(source_host)
+        # Named once `require` has found it.
+        self.device = AdbPlace()
+        # As `Rsync`'s: `dry_run` runs nothing; `rsync_dry_run` lists what would be sent.
+        self._dry_run = dry_run
+        self._rsync_dry_run = rsync_dry_run
+        self._verbose = verbose
+        # GNU format, as the source machine's tar spells it; set by `require`. toybox's tar reads
+        # GNU long names and sizes over 8 GiB, and of a pax archive's sizes nothing.
+        self.tar_format: str | None = None
+        # Every transfer that ran, and the destination of each that failed, with what failed.
+        self.ran = 0
+        self.failed: list[tuple[str, str]] = []
+
+    def require(self, contact: bool) -> str | None:
+        """Refuse before anything runs if something is missing: adb on this computer, always;
+        with `contact`, a ready device with Android 7's shell protocol and toybox's tools, and
+        GNU tar or bsdtar on the source machine. Returns the device's name when it was asked."""
+        run(["adb", "version"], capture_output=True)
+        if not contact:
+            return None
+        device = adb_device()
+        self.device = AdbPlace(device)
+        features = run(["adb", "features"], capture_output=True, text=True).stdout.split()
+        if "shell_v2" not in features:
+            raise ProgramError(f"{device} is older than Android 7: its adb can neither carry a "
+                               "copy's data unaltered nor say how it ended.")
+        missing = self.device.run_script("for c in tar find stat du df mkdir; do\n"
+                                         '  command -v "$c" >/dev/null || echo "$c"\n'
+                                         "done\n").stdout.split()
+        if missing:
+            raise ProgramError(f"{device} has no {', '.join(missing)}; an adb copy needs toybox's "
+                               "tar, find, stat, du, df and mkdir there.")
+        version = self._source.run_script("tar --version 2>/dev/null | head -n 1\n").stdout
+        if "GNU tar" in version:
+            self.tar_format = "--format=gnu"
+        elif "bsdtar" in version:
+            self.tar_format = "--format=gnutar"
+        else:
+            where = f"`{self._source.host}`" if self._source.host else "this computer"
+            raise ProgramError(f"{where} has {version.strip() or 'no tar'}; an adb copy needs "
+                               "GNU tar or bsdtar there.")
+        return device
+
+    def commands(self, source: str, destination: str) -> tuple[list[str], list[str]]:
+        """The stream's two commands, exactly as they run: the source machine's tar, reading the
+        names to send on its stdin -- over ssh when that machine is another -- and the device's.
+        COPYFILE_DISABLE keeps macOS's tar from adding `._` files."""
+        reader = ["env", "COPYFILE_DISABLE=1", "tar", "-c", "-f", "-", self.tar_format, "-C",
+                  source, "--no-recursion", "--null", "-T", "-"]
+        if self._source.host:
+            reader = ssh(self._source.host) + [shlex.join(reader)]
+        return reader, ADB_SHELL + [f"tar -x -f - -C {shlex.quote(destination)}"]
+
+    @staticmethod
+    def line(names: list[str], reader: list[str], writer: list[str]) -> str:
+        """What `--verbose` prints: the stream as one shell pipeline, `printf` feeding it the
+        names. Pasted into a shell, it does the same transfer."""
+        return " | ".join([shlex.join(["printf", "%s\\0", *names]), shlex.join(reader),
+                           shlex.join(writer)])
+
+    def copy(self, source: str, destination: str) -> None:
+        """One transfer, unless this is a dry run: what the device lacks, streamed -- or, with
+        `rsync_dry_run`, listed. A failure is recorded and the run goes on."""
+        if self._dry_run:
+            return
+        self.ran += 1
+        try:
+            sizes = self._source.files(source)
+            held = self.device.files(destination)
+        except TransportError as error:
+            self.failed.append((destination, str(error)))
+            return
+        names = [name for name, size in sizes.items() if held.get(name) != size]
+        if not names:
+            return
+        reader, writer = self.commands(source, destination)
+        if self._verbose:
+            # Flushed, so the line lands above the stream's own output, as `Rsync.copy`'s does.
+            print(self.line(names, reader, writer), flush=True)
+        if self._rsync_dry_run:
+            for name in names:
+                print(name.removeprefix("./"), flush=True)
+            return
+        problem = _stream(names, reader, writer, sum(sizes[name] for name in names))
+        if problem:
+            self.failed.append((destination, problem))
+
+    def deletions(self, source: str, destination: str) -> list[str]:
+        """The files under `destination` on the device that `source` does not have, as paths
+        relative to it: what a `--delete` would remove. Read-only on both sides, and both
+        listings leave out the excluded names, as rsync's `--exclude` keeps them from a
+        `--delete`."""
+        sent = self._source.files(source)
+        return [name.removeprefix("./") for name in self.device.files(destination)
+                if name not in sent]
+
+
+def _stream(names: list[str], reader_argv: list[str], writer_argv: list[str],
+            total: int) -> str | None:
+    """One stream: `names` fed to the reader, its archive pumped into the writer, a progress line
+    on a terminal. None when both ends succeed, or else what failed; each end's own errors go to
+    the terminal, as rsync's do."""
+    reader = start(reader_argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    try:
+        writer = start(writer_argv, stdin=subprocess.PIPE)
+    except ProgramError:
+        reader.kill()
+        reader.wait()
+        raise
+    # Fed from a thread: tar reads the names while it writes the archive, so writing them all
+    # first would wait on a full pipe that nothing is reading yet.
+    feeder = threading.Thread(target=_feed, args=(reader.stdin, names), daemon=True)
+    feeder.start()
+    progress = _Progress(total)
+    stopped = False
+    try:
+        while chunk := reader.stdout.read(CHUNK):
+            try:
+                writer.stdin.write(chunk)
+            except BrokenPipeError:
+                # The device's tar has stopped, and said why on the terminal.
+                stopped = True
+                reader.kill()
+                break
+            progress.add(len(chunk))
+    except BaseException:
+        reader.kill()
+        writer.kill()
+        raise
+    finally:
+        progress.end()
+        for pipe in (writer.stdin, reader.stdout):
+            try:
+                pipe.close()
+            except BrokenPipeError:
+                pass
+    feeder.join()
+    read, wrote = reader.wait(), writer.wait()
+    # One end failing fails the other too, so the one that stopped first is named: the device's,
+    # when it stopped taking the archive and the source's tar was killed for it.
+    if read and not stopped:
+        return f"exit {read} reading the source"
+    if wrote or stopped:
+        return f"exit {wrote} writing to the device"
+    return None
+
+
+def _feed(pipe, names: list[str]) -> None:
+    """The names, NUL-separated, as tar's `--null -T -` reads them."""
+    try:
+        pipe.write(b"".join(os.fsencode(name) + b"\0" for name in names))
+        pipe.close()
+    except BrokenPipeError:
+        pass   # the reader has stopped; its exit code says why
+
+
+class _Progress:
+    """How much of a stream has passed: one line, rewritten at most twice a second, and only on a
+    terminal, as rsync's own progress is."""
+
+    def __init__(self, total: int):
+        self._total = total
+        self._done = 0
+        self._started = self._shown = time.monotonic()
+        self._live = sys.stdout.isatty()
+        self._printed = False
+
+    def add(self, count: int) -> None:
+        self._done += count
+        now = time.monotonic()
+        if not self._live or now - self._shown < 0.5:
+            return
+        self._shown = now
+        rate = int(self._done / (now - self._started))
+        # The archive's headers make it a little larger than the files it carries.
+        share = min(100, self._done * 100 // max(self._total, 1))
+        print(f"\r  {human(self._done)} of {human(self._total)} ({share}%), {human(rate)}/s  ",
+              end="", flush=True)
+        self._printed = True
+
+    def end(self) -> None:
+        if self._printed:
+            print(flush=True)

@@ -1,8 +1,9 @@
-"""Running another program: rsync, ssh, bash, diskutil."""
+"""Running another program: rsync, ssh, bash, diskutil, adb, tar."""
 
 import re
 import shlex
 import subprocess
+from contextlib import contextmanager
 
 from library.errors import LibraryError
 
@@ -25,8 +26,21 @@ MINIMUM_RSYNC = (3, 1, 0)
 def run(command: list[str], **kwargs) -> subprocess.CompletedProcess:
     """`subprocess.run`, with a program that is missing, not executable or past its `timeout`
     named rather than raised as a traceback. The caller reads the exit status."""
-    try:
+    with _named(command):
         return subprocess.run(command, check=False, **kwargs)
+
+
+def start(command: list[str], **kwargs) -> subprocess.Popen:
+    """`subprocess.Popen`, for the two ends of an adb copy's stream, with a program that is
+    missing or not executable named as `run` names it."""
+    with _named(command):
+        return subprocess.Popen(command, **kwargs)
+
+
+@contextmanager
+def _named(command: list[str]):
+    try:
+        yield
     except FileNotFoundError as error:
         raise ProgramError(
             f"`{error.filename or command[0]}` is not installed, or not on PATH.") from None

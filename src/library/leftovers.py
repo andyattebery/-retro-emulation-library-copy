@@ -10,11 +10,11 @@ from collections.abc import Iterable
 
 from library.copy_plan import CopyPlan
 from library.systems import System
-from library.transport import Place, Rsync
+from library.transport import AdbCopy, AdbPlace, Place, Rsync
 from library.units import human
 
 
-def report(plan: CopyPlan, rsync: Rsync, destination: Place) -> int:
+def report(plan: CopyPlan, lister: Rsync | AdbCopy, destination: Place | AdbPlace) -> int:
     """Print the leftovers for a plan of ROM transfers. Always 0: a report, not a check."""
     users: dict[str, list[System]] = {}
     sources: dict[str, str] = {}
@@ -47,11 +47,11 @@ def report(plan: CopyPlan, rsync: Rsync, destination: Place) -> int:
             extra.append(f"  {path}: shared by {', '.join(s.value for s in systems)}, "
                          "not checked")
             continue
-        names = rsync.deletions(sources[path], path)
+        names = lister.deletions(sources[path], path)
         if not names:
             continue
         anything = True
-        size = _local_size(path, names) if destination.host is None else None
+        size = _local_size(path, names) if destination.is_here else None
         extra.append(f"  {path}: {len(names)} files" + (f", {human(size)}" if size is not None
                                                           else ""))
         extra += [f"    {name}" for name in names]

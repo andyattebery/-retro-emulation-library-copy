@@ -25,3 +25,9 @@ def test_systeminfo_is_skipped_on_copy_but_never_deleted():
     assert "--exclude=systeminfo.txt" in rsync_args()
     assert '-name "systeminfo.txt"' in find_args()
     assert dropping("systeminfo.txt") is None
+
+
+def test_a_listing_prunes_the_same_names_with_its_own_action():
+    """The adb copy's listings print each file's size instead of its name, from the same list."""
+    listing = find_args("-exec wc -c {} +")
+    assert listing.replace("-exec wc -c {} +", "-print") == find_args()

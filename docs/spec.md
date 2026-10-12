@@ -10,11 +10,13 @@ is updated first. A change that contradicts a feature's *why* is a decision for 
 implementation detail.
 
 ```
-copy-library copy <layout> <destination> <selector> [--device HOST] [--rom-variant S=V]...
+copy-library copy <layout> <destination> <selector> [--device HOST | --adb] [--rom-variant S=V]...
                   [--only PHASE]... [--dry-run | --rsync-dry-run] [--verbose] [--force]
-copy-library sizes <selector> [--layout L] [--destination PATH [--device HOST]] [--rom-variant S=V]...
+copy-library sizes <selector> [--layout L] [--destination PATH [--device HOST | --adb]]
+                   [--rom-variant S=V]...
 copy-library presets
-copy-library leftovers <layout> <destination> <selector> [--device HOST] [--rom-variant S=V]...
+copy-library leftovers <layout> <destination> <selector> [--device HOST | --adb]
+                       [--rom-variant S=V]...
 copy-library check
 copy-library clean <directory> [--yes] [--eject]
 copy-library systems [--variants]
@@ -63,8 +65,9 @@ what a card receives.
 
 **What.** The sources are on the machine named by `source_host` in `source_config.yaml`, or -- with
 it left out -- on the computer running copy-library. The destination is on the machine named by
-`--device`, or on this computer. Nothing is inferred from a path. rsync connects two machines, one
-of them the one it runs on, so where it runs follows:
+`--device`, on the Android device adb reaches with `--adb`, or on this computer. Nothing is
+inferred from a path. rsync connects two machines, one of them the one it runs on, so where it
+runs follows:
 
 | sources | destination | rsync runs |
 |---|---|---|
@@ -74,18 +77,56 @@ of them the one it runs on, so where it runs follows:
 | `source_host` | `--device`, the same machine | on that machine |
 | `source_host` | `--device`, another machine | on the source host (`ssh -t -A`) |
 
+With `--adb` no rsync runs: the files stream from the source machine -- over ssh when it is
+`source_host` -- through this computer into the device ([An Android
+device](#an-android-device-sd-card-and-internal-storage)).
+
 **Why.** The simplest setup -- run on the computer with the files, card mounted on it -- needs no
 ssh at all, and each other case is one explicit setting. Inferring placement from a colon in the
 destination could not express every case. Files are not relayed through this computer between two
-other machines; when both are remote, rsync runs on the source host.
+ssh machines; when both are remote, rsync runs on the source host. An adb device is attached to
+this computer, by USB or by wireless debugging, so its files pass through here, and nothing has to
+be installed on the source machine (the owner's choice).
+
+### An Android device: SD card and internal storage
+
+**What.** With `--adb`, the destination is the Android device adb sees: the only one connected, or
+the one `ANDROID_SERIAL` names. Its storages are found when the run starts: internal storage
+(`/storage/emulated/0`) and, when there is one, the SD card (`/storage/<volume id>`). A device
+with more than one removable volume is refused. The destination argument is a folder on each
+storage, relative to its root -- `/` for the root -- and must exist on each storage the run writes
+to.
+
+- ROMs and BIOS go on the SD card, or on internal storage when the device has none.
+- ES-DE's media -- that of a layout whose `media_source` is `esde` -- goes on the storage
+  `esde_dir` names in `config/android.yaml`, into its `ES-DE` folder. Any other layout's media goes
+  with its ROMs.
+- Each storage keeps `keep_free_gb` free. ROMs and BIOS are measured against that first, and the
+  run refuses when they do not fit, unless `--force`. Media gets the room left on its storage:
+  when not all of it fits, none of it is copied, and it is listed under `Not copied` as `no room
+  for media`. ROMs and BIOS are copied either way, and `--force` does not change this.
+
+The header names the storage each kind goes to. Where a kind goes depends only on whether there
+is a card and on `esde_dir`, so nothing moves between runs, and a re-run onto the same device
+needs almost nothing.
+
+**Why.** ES-DE reads every system's ROMs from one ROM folder and all its media from one media
+folder; a system kept elsewhere needs its own entry in ES-DE's `custom_systems`, which ES-DE's own
+guide advises against. So each kind goes to one storage, the ROMs to the card when there is one
+(the owner's choice). Where ES-DE keeps its own folder was chosen when ES-DE was set up, and only
+the person knows it, so the config says it rather than copy-library guessing. Internal storage is
+also where Android keeps apps and their data, so some of it stays free; media is the part ES-DE
+runs without, so it is the part left out, and it is copied whole or not at all (the owner's
+choice).
 
 ### ssh without setup
 
-**What.** Every ssh connection a run opens -- rsync's, and those that measure, check or make
-folders -- shares one connection per machine (`ControlMaster`, `ControlPath=/tmp/copy-library-%C`,
-`ControlPersist=60`). A password is asked once per machine per run. When rsync runs on the source
-host, `-t` lets that host's own password question reach the terminal, and `-A` forwards an ssh
-agent so a key on this computer works one hop further.
+**What.** Every ssh connection a run opens -- rsync's, an adb copy's stream from the source, and
+those that measure, list, check or make folders -- shares one connection per machine
+(`ControlMaster`, `ControlPath=/tmp/copy-library-%C`, `ControlPersist=60`). A password is asked
+once per machine per run. When rsync runs on the source host, `-t` lets that host's own password
+question reach the terminal, and `-A` forwards an ssh agent so a key on this computer works one hop
+further.
 
 **Why.** Setting up ssh keys between machines is beyond most people, so a key must be an
 improvement, never a requirement. One connection also saves a handshake per folder.
@@ -101,20 +142,35 @@ conversation -- so the far end needs rsync and must understand every option it i
 folders ourselves means a handheld's older rsync is enough. `--info=progress2`, one progress line
 per transfer, is what needs 3.1 on the running side.
 
+### What an adb copy needs
+
+**What.** With `--adb`, rsync is not used. This computer needs `adb`. The device needs Android 7
+or later, and toybox's `tar`, `find`, `stat`, `du`, `df` and `mkdir`. The source machine needs GNU
+tar or bsdtar. Each is checked before anything runs.
+
+**Why.** The copy is tar at both ends, joined through this computer. From Android 7, adb's shell
+carries binary data unaltered and returns the device's exit code. The archive is GNU format,
+because toybox's tar reads GNU long names and sizes over 8 GiB, but not a pax archive's sizes.
+
 ### Everything is checked before the first copy
 
 **What.** A copy reads and checks, in order, refusing with a message at the first problem:
 
-1. `source_config.yaml`, `system_presets.yaml` and the layout's document;
+1. `source_config.yaml`, `system_presets.yaml` and the layout's document, and with `--adb`
+   `android.yaml`;
 2. the selection: the selector, every `--rom-variant`, and every chosen variant against the config;
-3. rsync on each machine involved;
-4. that the destination exists (``... does not exist -- is the card mounted?``);
+3. rsync on each machine involved; with `--adb`, what an adb copy needs;
+4. that the destination exists (``... does not exist -- is the card mounted?``); with `--adb`, that
+   the device is connected and authorized and the folder exists on each storage the run writes to;
 5. the sources, measured in one round trip -- a source that is not there is skipped (below);
 6. that the selection fits: per destination folder, what is copied into it less what it already
-   holds, against the free space. `--force` copies anyway.
+   holds, against the free space. `--force` copies anyway. With `--adb` it is per storage, less
+   what that storage keeps free, and media that does not fit is left out rather than refused.
 
 `--dry-run` contacts no other machine, so it checks 1 and 2, this computer's rsync when that is the
-one that would run, and a destination on this computer. `--rsync-dry-run` checks all but 6.
+one that would run (with `--adb`, this computer's adb), and a destination on this computer.
+`--rsync-dry-run` checks all but 6; with `--adb` it still leaves out media that does not fit, since
+that changes what it lists.
 
 **Why.** A copy either starts with everything valid or does not start: a problem found halfway
 through a long copy wastes it and leaves a card half-made. Space is counted per folder, less what
@@ -143,6 +199,10 @@ and transfers -- and the `Not copied` groups. `--dry-run` then shows the plan: t
 and each system's transfers, source -> destination. `--dry-run --verbose` shows instead the exact
 rsync commands.
 
+Over adb the header also names the storage each kind goes to. A dry run does not ask the device,
+so it shows the storages as `<sd>` and `<internal>`, cannot know whether media fits, and has no
+commands for `--verbose` to show: they need the device's paths. `--rsync-dry-run` shows all three.
+
 **Why.** What goes where, and what is left out, should be visible before anything is copied,
 offline, and readable rather than a dump of commands. Skips are grouped so that a layout that cannot
 hold several of a preset's systems says so once, up front.
@@ -150,7 +210,9 @@ hold several of a preset's systems says so once, up front.
 ### Copying
 
 **What.** Each transfer is one rsync -- the contents of a source directory into a destination
-folder -- announced as `[n/total] phase system -> destination` before it runs.
+folder -- announced as `[n/total] phase system -> destination` before it runs. Over adb, a transfer
+lists the files on both sides and streams those the device lacks or holds at another size, as one
+tar archive, with a progress line.
 
 - **BIOS** goes to every BIOS folder the layout names for the system, or else its default BIOS
   folder.
@@ -158,10 +220,11 @@ folder -- announced as `[n/total] phase system -> destination` before it runs.
 - **Media** comes from the artwork tree the layout names (`esde` or `batocera`), looked up by the
   layout's own folder name, and is copied whole, whatever the variant.
 
-A failed rsync does not stop the run. The run ends with the time taken, what was copied, the
-`Not copied` groups, any failed transfers with rsync's exit code (and then exit 1), and, for a
-destination on this computer, the `clean` command to run next. `--rsync-dry-run` runs rsync's own
-dry run instead, listing the files that would move.
+A failed transfer does not stop the run. The run ends with the time taken, what was copied, the
+`Not copied` groups, any failed transfers with what failed -- rsync's exit code; over adb, an exit
+code or a listing that could not be read -- (and then exit 1), and, for a destination on this
+computer, the `clean` command to run next. `--rsync-dry-run` runs rsync's own dry run instead,
+listing the files that would move; over adb it lists the files each transfer would stream.
 
 **Why.** One missing or failing source should not cost every other system; failures are listed
 together where they can be acted on. BIOS goes to every folder because some platforms read the
@@ -170,7 +233,8 @@ same files from several places.
 ### Re-runs are cheap, and nothing is deleted
 
 **What.** rsync runs with `-a --partial --size-only` and never `--delete`. A file already on the
-destination at the same size is not copied again, and a copy removes nothing.
+destination at the same size is not copied again, and a copy removes nothing. Over adb the files
+are compared the same way, by size, and nothing is deleted either.
 
 **Why.** A card is re-filled often, so a re-run must cost little, and size is a good enough test
 for ROM sets. Deleting is never a copy's call: it would remove the person's own files, and other
@@ -180,7 +244,8 @@ systems' files in shared folders. `leftovers` shows what a delete would remove.
 
 **What.** With `--verbose`, each rsync command is printed before it runs, and the printed line is
 exactly the command run: pasted into a shell, it does the same transfer. It is flushed first, so it
-lands above rsync's own output.
+lands above rsync's own output. Over adb the line is the stream: `printf` of the files it sends,
+piped into the source machine's tar, piped into the device's.
 
 **Why.** The printed line and the command were once built separately and differed, so the line a
 person copied did a different transfer from the one that ran.
@@ -199,7 +264,8 @@ list. `systeminfo.txt` is a platform's own file, not Apple's, so it is skipped b
 **What.** Measures a selection on the source machine, one row per system -- variant, ROMs, BIOS
 and, with `--layout`, media -- then the total. With `--layout` it counts exactly what that layout's
 copy would send. With `--destination` (and `--device` for a device) it says whether the selection
-fits there, and by how much. Sizes are decimal, as on a card's label.
+fits there, and by how much; with `--adb`, per storage, and whether the media fits. Sizes are
+decimal, as on a card's label.
 
 **Why.** A card receives ROMs, BIOS and artwork, and what fits depends on the layout. The question
 asked of `sizes` is whether a preset fits a card.
@@ -208,9 +274,10 @@ asked of `sizes` is whether a preset fits a card.
 
 **What.** Lists, removing nothing, what is on the destination that the selection does not send: the
 layout's ROM folders that hold files and that nothing in the selection fills, and files in a filled
-ROM folder that its source does not have, found with rsync's own dry-run `--delete`. A folder
-several selected systems share is not checked. When rsync runs on the source host for a device, the
-listing is captured, so that host must reach the device without a password prompt.
+ROM folder that its source does not have, found with rsync's own dry-run `--delete` -- over adb,
+by comparing the two sides' listings. A folder several selected systems share is not checked.
+When rsync runs on the source host for a device, the listing is captured, so that host must reach
+the device without a password prompt.
 
 **Why.** Since a copy never deletes, switching preset or variant leaves the old files in place.
 This shows what they are and how big, and leaves the deleting to the person.
@@ -390,6 +457,18 @@ selected.
 
 **Why whole:** a typo in a preset nobody selected used to ship unnoticed.
 
+### `config/android.yaml`
+
+| key | holds |
+|---|---|
+| `esde_dir` | `internal` or `sd`: the storage whose root holds ES-DE's own `ES-DE` folder |
+| `keep_free_gb` | `internal` and `sd`: how much to leave free on each, in decimal GB |
+
+Only a run with `--adb` reads it, so a mistake in it stops no other run. It is checked whole when
+it loads: both keys are required, and the file is refused for any other key, an `esde_dir` that is
+not `internal` or `sd`, and a `keep_free_gb` that does not give both storages a number of at least
+zero.
+
 ### `layouts/<name>.json`
 
 One document per layout holds its folder templates, the mapping of systems to folders, and the two
@@ -412,8 +491,13 @@ ignores the scan fields.
   each artwork tree's naming.
 - **Map a borrowed artwork tree.** A layout using another platform's tree assumes that tree names
   its folders the same way. *Why:* the mapping is not known, and nothing checks it.
-- **Relay files through this computer** between two other machines, or copy over adb. *Why:* when
-  both are remote, rsync runs on the source host instead.
+- **Relay files through this computer** between two ssh machines. *Why:* when both are remote,
+  rsync runs on the source host instead. An adb device is attached to this computer, so an adb
+  copy does pass through it.
+- **Split one kind of file across an Android device's storages.** *Why:* ES-DE reads one ROM
+  folder and one media folder.
+- **Set up ES-DE**: its ROM folder, its own folder, or `custom_systems` entries. *Why:* they are
+  the person's choices, made in ES-DE; copy-library is told where they are (`esde_dir`).
 - **Install or configure emulators.**
 - **Read or check a layout document's scan fields** (`reviewed`, `not_in_source`). *Why:* they are
   `scan-layouts`' data, and copying does not need them.

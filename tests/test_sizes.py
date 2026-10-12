@@ -105,13 +105,14 @@ def test_a_source_the_nas_lacks_reads_missing_and_is_listed(source, monkeypatch,
     assert "Missing on the source: nintendo_snes BIOS" in out
 
 
-def test_with_a_destination_it_says_whether_it_fits(source, nas, layout, tmp_path, capsys,
-                                                    monkeypatch):
+def test_with_a_destination_its_fit_lines_follow_from_the_sources_measured(source, nas, layout,
+                                                                          tmp_path, capsys):
+    """`fit` is handed the sources as measured for the table, and its lines are printed."""
     card = tmp_path / "card"
     card.mkdir()
     plan = copy_plan.build(SELECTION, layout(str(card)), source, str(card), "p")
-    monkeypatch.setattr(Place, "free_bytes", lambda self, path: 30 * GB)
-    show(SELECTION, source, Place("nas"), plan, Place(None))
+    show(SELECTION, source, Place("nas"), plan, lambda measured: [
+        space.fit(space.needed(plan, measured, Place(None)), 30 * GB, str(card))[0]])
     assert f"Needs 26.0 GB; 30.0 GB free on {card}: fits, 4.0 GB spare." in capsys.readouterr().out
 
 
