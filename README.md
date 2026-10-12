@@ -201,7 +201,7 @@ are cumulative pack levels, not card sizes. The card-size presets each take the 
 fits a card of that size, so check one against your own library with
 `copy-library sizes <preset> --layout <layout>`.
 
-### `discovered/library_layouts/`: the platforms
+### `layouts/`: the platforms
 
 There is one JSON document per platform, saying where it keeps each system's ROMs, BIOS and
 artwork. Adding a platform means adding a document. [docs/layouts.md](docs/layouts.md) describes

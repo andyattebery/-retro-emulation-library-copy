@@ -25,7 +25,7 @@ copy-library systems [--variants]
 ### Layouts are data
 
 **What.** A library layout -- where one platform keeps each system's ROMs, BIOS and artwork -- is a
-JSON document under `discovered/library_layouts/`, one per platform, read by one class. Adding a
+JSON document under `layouts/`, one per platform, read by one class. Adding a
 platform is adding a document. A document also holds what `scan-layouts` reads (`reviewed`,
 `not_in_source`). [layouts.md](layouts.md) describes every field.
 
@@ -390,7 +390,7 @@ selected.
 
 **Why whole:** a typo in a preset nobody selected used to ship unnoticed.
 
-### `discovered/library_layouts/<name>.json`
+### `layouts/<name>.json`
 
 One document per layout holds its folder templates, the mapping of systems to folders, and the two
 fields scan-layouts adds. [layouts.md](layouts.md) covers:

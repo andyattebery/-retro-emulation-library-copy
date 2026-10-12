@@ -1,6 +1,6 @@
 # The layout documents
 
-`discovered/library_layouts/<name>.json` holds one document per platform layout, and the file name
+`layouts/<name>.json` holds one document per platform layout, and the file name
 is the layout's name: `copy-library copy esde …` reads `esde.json`. Each document says where its
 platform keeps every system's ROMs, BIOS and scraped media on a card. copy-library reads it to
 copy, and scan-layouts reads it to check against the platform's source

@@ -15,7 +15,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - [README.md](README.md): how a person uses it.
 
 In short: three inputs (`config/source_config.yaml`, `config/system_presets.yaml`,
-`discovered/library_layouts/*.json`) are each checked when they load. `copy_plan.build` turns a
+`layouts/*.json`) are each checked when they load. `copy_plan.build` turns a
 selection and a layout into a list of transfers without touching anything. `transport.py` runs
 those transfers with rsync, here or over ssh. A dry run, `sizes`, the space check and a copy all
 read that one plan.

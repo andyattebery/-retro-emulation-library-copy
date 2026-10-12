@@ -11,6 +11,6 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 assert (REPO_ROOT / "pyproject.toml").is_file(), REPO_ROOT
 
 SYSTEM_PRESETS_FILE = REPO_ROOT / "config" / "system_presets.yaml"
-LIBRARY_LAYOUT_DIR = REPO_ROOT / "discovered" / "library_layouts"   # one document per library layout
+LIBRARY_LAYOUT_DIR = REPO_ROOT / "layouts"   # one document per library layout
 SOURCE_CONFIG_FILE = REPO_ROOT / "config" / "source_config.yaml"
 SOURCE_CACHE_DIR = REPO_ROOT / "var" / "sources"   # platforms' repositories, fetched by scan-layouts

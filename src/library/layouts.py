@@ -1,6 +1,6 @@
 """Library layouts: where a platform keeps each system's ROMs, BIOS and artwork.
 
-A layout is a document, `discovered/library_layouts/<name>.json`, and `LibraryLayout` answers per
+A layout is a document, `layouts/<name>.json`, and `LibraryLayout` answers per
 System from one -- **one class driven by a document**, not a class per platform carrying a
 hand-written table. Adding a layout means adding a document.
 

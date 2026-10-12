@@ -133,7 +133,7 @@ platform's source is the cost this process exists to avoid.
 
 ## 4. Map folders
 
-The mapping is `systems` in `discovered/library_layouts/<layout>.json`: each System (the names
+The mapping is `systems` in `layouts/<layout>.json`: each System (the names
 `uv run copy-library systems` lists) -> its `rom_dirs` and `bios_dirs`. The layout's folder
 templates (`roms`, `default_bios_dir`) say where those land on a card. [layouts.md](layouts.md)
 describes the document field by field.

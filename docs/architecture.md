@@ -52,7 +52,7 @@ Each one is checked whole when it loads.
   system's BIOS folder and ROM variants, and the rule that a folder name stays under its root.
 - `presets.py`: `config/system_presets.yaml`. Every preset is checked and resolved through
   `extends:` when the file loads, whether or not it is selected.
-- `layouts.py`: the layout documents in `discovered/library_layouts/`. It reads a document,
+- `layouts.py`: the layout documents in `layouts/`. It reads a document,
   checks the fields copy-library reads, and merges in its `based_on` base. `LibraryLayout` then
   answers per system from it, giving its ROM, BIOS and media folders, and `open_layout` builds one
   by name. The fields scan-layouts reads are not checked here.
@@ -170,7 +170,7 @@ copying it.
 
 | To | Change |
 |---|---|
-| Add a platform | A document in `discovered/library_layouts/`, as [layouts.md](layouts.md) describes. No code. |
+| Add a platform | A document in `layouts/`, as [layouts.md](layouts.md) describes. No code. |
 | Add a system | `System` in `systems.py`, then the config, presets and layout documents that name it. |
 | Add or change a preset | `config/system_presets.yaml`. |
 | Check more in an input file | That file's loader. A check that joins two files goes in `select`. |
