@@ -7,19 +7,21 @@ suites.
 ## Copying BIOS and ROMs
 
 ```sh
-uv run copy-library android /Volumes/SDCARD 3   # a card for an Android handheld
-uv run copy-library esde /Volumes/SDCARD 3      # any other ES-DE install
-uv run copy-library sizes 256gb                 # how big a preset's sets are
-uv run copy-library systems                     # valid system names
-uv run copy-library check                       # is every source directory still there, and non-empty?
-uv run copy-library clean /Volumes/SDCARD       # remove what macOS left on the card (--yes to do it)
+uv run copy-library copy android /Volumes/SDCARD 3   # a card for an Android handheld
+uv run copy-library copy esde /Volumes/SDCARD 3      # any other ES-DE install
+uv run copy-library sizes 256gb                      # how big a preset's ROM sets are
+uv run copy-library systems                          # valid system names
+uv run copy-library check                            # is every source directory still there, and non-empty?
+uv run copy-library clean /Volumes/SDCARD            # remove what macOS left on the card (--yes to do it)
 
 # See what a run would do. --dry-run prints the commands; --rsync-dry-run asks rsync itself.
-uv run copy-library esde /Volumes/SDCARD 3 --dry-run
+uv run copy-library copy esde /Volumes/SDCARD 3 --dry-run
 
 # Only one kind of file. Repeat --only to select several.
-uv run copy-library android /Volumes/SDCARD all --only bios
+uv run copy-library copy android /Volumes/SDCARD all --only bios
 ```
+
+`uv run copy-library <command> --help` lists each command's arguments.
 
 `all` is a selector meaning every system, alongside the system presets. It is what you want
 with `--only bios`: BIOS is a few hundred megabytes where the ROM sets are not, so
@@ -50,11 +52,12 @@ is printed with the directory it resolved to and where the choice came from.
 
 ```sh
 uv run copy-library check                       # does every named directory exist, and hold files?
+uv run copy-library check --local               # the same, run on the NAS itself
 ```
 
-Run it after editing `source_config.yaml`. It counts files rather than testing existence,
-because both failures here are silent: rsync reports a missing source per system and carries
-on, and an empty source directory copies nothing *successfully*.
+Run it after editing `source_config.yaml`. It counts the files a copy would send rather than
+testing existence, because both failures here are silent: rsync reports a missing source per
+system and carries on, and an empty source directory copies nothing *successfully*.
 
 **Use `android` for a card going into an Android device.** It is the `esde` layout in
 every respect but one: BIOS is written to `BIOS/<system>/` instead of a single shared
@@ -97,12 +100,13 @@ parent-then-own with the *child* winning, so a preset that extends another can c
 and not card sizes — measured in September 2026, level-2 is 126.5 GB against the ~115 GB a
 128 GB card holds, and level-4 is 572.9 GB against a 512 GB card's ~480. Each card preset takes
 the largest set that fits, counting the ROMs, BIOS and scraped media a card actually receives.
-`uv run copy-library sizes 256gb` measures one live; the figures in the file are a dated
-comment, not a promise.
+`uv run copy-library sizes 256gb` re-measures the ROM part live; it does not measure BIOS or
+media. The figures in the file are a dated comment, not a promise.
 
-Unknown system names, unknown `extends` targets, cycles, an unknown key in a preset body, and a
-variant for a system the preset does not include are all load errors that name the offending
-value.
+The whole file is checked when it loads, every preset whether selected or not: unknown system
+names, unknown `extends` targets, cycles, an unknown key in a preset body, a variant for a
+system the preset does not include, and a preset that selects no systems are all load errors
+that name the offending value.
 
 ## Tests
 

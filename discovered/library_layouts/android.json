@@ -2,7 +2,7 @@
   "based_on": "esde",
   "bios_dirs": {
     "{dst}/BIOS/{system}": {
-      "basis": "The ES-DE layout except BIOS, which is staged per system because most Android emulators cannot read this tree -- only an app with all-files access can open it by path (`shared_access`), and most have none: provision-handheld copies out of it into each emulator's own directory, so an app that wants 4 MB of PS1 BIOS does not receive all 137 MB. No other destination can do this -- the rest read their BIOS directory directly.",
+      "basis": "The ES-DE layout except BIOS, which is staged per system because most Android emulators cannot read this tree -- only an app with all-files access can open it by path (`shared_access`), and most have none: each emulator's BIOS has to be copied out of it into that emulator's own directory, and per system an app that wants 4 MB of PS1 BIOS does not receive all 137 MB. No other destination can do this -- the rest read their BIOS directory directly.",
       "from": "owner"
     }
   },

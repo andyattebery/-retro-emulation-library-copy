@@ -1,7 +1,7 @@
 {
   "bios_dirs": {
     "{dst}/BIOS": {
-      "basis": "ES-DE does not manage BIOS at all -- the emulators do. USERGUIDE.md:1570 (es-de/emulationstation-de@v3.5.0) says only where arcade BIOS goes, and line 312 says of the rest: \"you will not be able to place system BIOS ROMs in the RetroArch default system directory ~/Documents/RetroArch/system\" -- it points at the emulator's own directory. So `BIOS/` beside `ROMs/` is this repo's staging convention, read back by provisioning's bios_source_dirs.",
+      "basis": "ES-DE does not manage BIOS at all -- the emulators do. USERGUIDE.md:1570 (es-de/emulationstation-de@v3.5.0) says only where arcade BIOS goes, and line 312 says of the rest: \"you will not be able to place system BIOS ROMs in the RetroArch default system directory ~/Documents/RetroArch/system\" -- it points at the emulator's own directory. So `BIOS/` beside `ROMs/` is this repo's staging convention.",
       "from": "owner"
     },
     "{dst}/GC": {
@@ -1328,7 +1328,7 @@
   "source": {
     "commit": "50e4b600ae533d772bae3ff880d11a09b05dbe84",
     "host": "gitlab.com",
-    "note": "ES-DE's own repository, on GitLab. ref is the newest release tag on GitLab: bump it when ES-DE releases. Every read is at that tag. es-systems: the Android es_systems.xml, read rather than the Linux one because this repo provisions Android handhelds and ES-DE ships one per platform; the four declare the same 195 ROM dirs. Its MAME4droid commands pass -rompath '%GAMEDIRRAW%;%ROMPATHRAW%/<system>', so MAME looks for BIOS in that system's ROM dir, which its pattern reads as a BIOS dir. guide: USERGUIDE.md and ANDROID.md: the system tables (whose System name column \"corresponds to the directory where you should put your game files\", USERGUIDE.md:4955), read only from rows whose Needs BIOS cell is Yes, No, Depends or blank, since ANDROID.md's device table has six cells too; and the lines that put a system's BIOS in its ROM dir (dragon32, tanodragon, fmtowns, coco, oric, ti99, atarijaguar, 3do). ES-DE manages no BIOS folder itself -- the emulators do -- so {dst}/BIOS is the owner's staging convention, and the arcade rule (USERGUIDE.md:1570) names no path, so ROMs/fbneo is transcribed by hand.",
+    "note": "ES-DE's own repository, on GitLab. ref is the newest release tag on GitLab: bump it when ES-DE releases. Every read is at that tag. es-systems: the Android es_systems.xml, read rather than the Linux one because the owner's ES-DE devices are Android handhelds and ES-DE ships one per platform; the four declare the same 195 ROM dirs. Its MAME4droid commands pass -rompath '%GAMEDIRRAW%;%ROMPATHRAW%/<system>', so MAME looks for BIOS in that system's ROM dir, which its pattern reads as a BIOS dir. guide: USERGUIDE.md and ANDROID.md: the system tables (whose System name column \"corresponds to the directory where you should put your game files\", USERGUIDE.md:4955), read only from rows whose Needs BIOS cell is Yes, No, Depends or blank, since ANDROID.md's device table has six cells too; and the lines that put a system's BIOS in its ROM dir (dragon32, tanodragon, fmtowns, coco, oric, ti99, atarijaguar, 3do). ES-DE manages no BIOS folder itself -- the emulators do -- so {dst}/BIOS is the owner's staging convention, and the arcade rule (USERGUIDE.md:1570) names no path, so ROMs/fbneo is transcribed by hand.",
     "reads": [
       {
         "kind": "config",

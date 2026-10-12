@@ -11,12 +11,12 @@
 # parents naming the same system is fine; it is de-duplicated, keeping the first position.
 #
 # Every key under `systems:` must be a System enum value (`uv run copy-library systems`
-# lists them). An unknown name, an unknown `extends:` target, or a cycle is a load error
-# naming the offending value — never a silently smaller set.
+# lists them). An unknown name, an unknown `extends:` target, a cycle, or a preset that selects
+# no systems is a load error naming the offending value — never a silently smaller set. The
+# whole file is checked when it loads, every preset whether it is selected or not.
 #
-# Preset names may not contain a colon: copy-library decides whether the *source* is
-# remote by looking for one in its destination argument, so a colon in a selector would
-# flip that.
+# Preset names are lower-case with no surrounding spaces, because a selector is matched
+# lower-cased; `all` is taken, meaning every system.
 #
 # `rom_variants:` chooses *which* source directory a system is copied from, where
 # source_config.yaml offers more than one -- GameCube's best set or its minimal one, say. The

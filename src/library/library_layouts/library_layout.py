@@ -5,33 +5,15 @@ under a root -- **one class driven by a document**, not twelve classes carrying 
 tables. The documents are `discovered/library_layouts/<name>.json` (`documents.py`); this module is
 the behaviour that reads them.
 
-Why this is data: until 2026-09-21 the tables were twelve classes across this module's
-predecessor and `library/copying.py`, and nothing checked any against the platforms themselves. Three were aliases upstream contradicts —
-Knulli reusing Batocera's table object, Rocknix and RetroDeck reaching for ES-DE's — and Onion and
-Spruce were a copy of each other differing in two values.
+Why this is data: as twelve hand-written classes, nothing checked any table against the platforms
+themselves. Three were aliases upstream contradicts -- Knulli reusing Batocera's table object,
+Rocknix and RetroDeck reaching for ES-DE's -- and Onion and Spruce were a copy of each other
+differing in two values.
 """
 
-from pathlib import PurePosixPath
-from typing import Protocol
-
 from library.library_layouts import documents
+from library.library_layouts.documents import DocumentError
 from library.systems import System
-
-
-class ArtworkSource(Protocol):
-    """The one thing a library layout asks of a source configuration.
-
-    A protocol rather than the concrete `SourceConfig`, which is built only in `copy-library`.
-    Naming that class here would point an import from this module back at a program that imports
-    it — exactly the arrow this file exists to remove — and leaving the annotation as an
-    unresolvable string would tell a reader nothing.
-    """
-
-    @property
-    def esde_artwork_dir(self) -> str: ...
-
-    @property
-    def batocera_artwork_dir(self) -> str: ...
 
 
 class LibraryLayout:
@@ -97,23 +79,37 @@ class LibraryLayout:
         return [self._fill(self._document["roms"], system, dir=name)
                 for name in self._dirs.get(system, [])]
 
-    def scraped_media_dirs(self, system: System,
-                           source_config: ArtworkSource) -> list[tuple[str, str]]:
-        """(where the artwork comes from, where it lands), one pair per ROM dir mapped to the
-        system; empty when this layout takes none."""
-        source = self._document.get("media_source")
-        if not source:
+    @property
+    def media_source(self) -> str:
+        """The NAS artwork tree this layout takes media from, `esde` or `batocera`; empty for
+        none."""
+        return self._document.get("media_source") or ""
+
+    def media_dirs(self, system: System) -> list[tuple[str, str]]:
+        """(the dir's name in the artwork tree, where its media lands), one pair per ROM dir
+        mapped to the system; empty when this layout takes no media.
+
+        The tree's dir is looked up by this layout's own name for the ROM dir. That is right for
+        `esde` and `batocera`, whose trees these are; a layout borrowing a tree assumes it names
+        its dirs the same way, which nothing checks.
+        """
+        if not self.media_source:
             return []
-        # Both prefixed. The Batocera side read the *raw* field until 2026-09-21 while ES-DE read
-        # the prefixed property, so with a remote source -- the default -- Batocera and Knulli
-        # media copies were handed `/mnt/storage/...` with no `nas-01:`, and rsync looked for a
-        # local path that does not exist. `SourceConfig.batocera_artwork_dir` had existed all
-        # along with no callers.
-        root = (source_config.esde_artwork_dir if source == "esde"
-                else source_config.batocera_artwork_dir)
-        # The NAS artwork tree is named by the platform's own dirs, so the dir's name is the key
-        # on both sides.
-        return [(str(PurePosixPath(root) / name),
-                 self._fill(self._document["media"], system, dir=name))
+        return [(name, self._fill(self._document["media"], system, dir=name))
                 for name in self._dirs.get(system, [])]
+
+
+def layout_names() -> list[str]:
+    """Every library layout with a document."""
+    return documents.names()
+
+
+def open_layout(name: str, destination_dir: str) -> LibraryLayout:
+    """The layout a name names, its document loaded and checked, filling paths under
+    `destination_dir`. Adding a layout means adding a document, not a class."""
+    key = name.lower()
+    if key not in documents.names():
+        raise DocumentError(f"{name} is not a library layout.\n"
+                            f"Available: {', '.join(documents.names())}")
+    return LibraryLayout(key, destination_dir, documents.load(key))
 
