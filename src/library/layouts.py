@@ -9,34 +9,21 @@ themselves. Three were aliases upstream contradicts -- Knulli reusing Batocera's
 Rocknix and RetroDeck reaching for ES-DE's -- and Onion and Spruce were a copy of each other
 differing in two values.
 
-A document says where one platform keeps each system's ROMs, BIOS and artwork, and where in the
-platform's own source that was read. Nothing in this repo writes one. It has three parts, kept
-apart:
+A document says where one platform keeps each system's ROMs, BIOS and artwork:
 
-- **`source`**: everything the scan needed to read the platform -- its release (the repo, the host,
-  the ref) and its `reads`, in order: the config files, then the source code, then the docs, each
-  saying which files and how to read them -- and the commits the last scan read. Everything about
-  reading a platform that can change is here, with a `note` saying why it is what it is, so
-  moving to a new release is editing the JSON.
-- **The facts**, which the scan wrote: `rom_dirs`, every ROM dir the reads state, each with the
-  read and the line it was read from; and `bios_dirs`, every BIOS dir, each a claim saying how it
-  was established:
-  - `from: "source"` with a `read` and an `at`: read by the scan from the platform's config or code;
-  - `from: "docs"` with a `read`, an `at` and the `quote`: read by the scan from the platform's
-    documentation, which is edited without a release, so the sentence comes too;
-  - `from: "docs"` with a `repo`, a `commit`, an `at` and the `quote`, and no `read`: transcribed
-    by hand from documentation no read covers;
-  - `from: "owner"` with a `basis`: a person decided it, because upstream states nothing.
-- **The mapping**, `systems`, which `match` wrote: keyed by this repo's System, the ROM
-  dirs its files go into and the BIOS dirs it reads. A judgement -- upstream says `snes`, only
-  this repo knows that is `nintendo_snes` -- so it carries no claim. ROM dirs and BIOS dirs are
-  mapped separately, because one BIOS dir can serve several systems (Batocera's `bios/dc` is
-  Dreamcast's, NAOMI's and Atomiswave's) and a system can read several.
+- **The mapping**, `systems`: keyed by this repo's System, the ROM dirs its files go into and the
+  BIOS dirs it reads. A judgement -- upstream says `snes`, only this repo knows that is
+  `nintendo_snes` -- made by a person, or an agent following docs/scanning.md. ROM dirs and BIOS
+  dirs are mapped separately, because one BIOS dir can serve several systems (Batocera's
+  `bios/dc` is Dreamcast's, NAOMI's and Atomiswave's) and a system can read several.
+- **The templates** beside it: `roms`, `media`, `media_source`, `default_bios_dir`, `label`.
+- **What `scan-layouts` reads** (`reviews.py`): `reviewed`, the release the mapping was checked
+  against, which only `scan-layouts accept` writes; and `not_in_source`, the mapped folders no
+  source states, each with its reason.
+- **The record an earlier scanner left**: `source`, `rom_dirs` and `bios_dirs`. Nothing reads it.
 
-`copy-library` reads only the mapping and the templates beside it (`roms`, `media`,
-`media_source`, `default_bios_dir`, `label`), asking per System through `LibraryLayout`, and checks
-only those. `source` and the facts are kept as written: they are what a scan needs to read the
-platform again, and nothing here enforces their format.
+`copy-library` reads only the mapping and the templates, asking per System through
+`LibraryLayout`, and checks only those: a slip in the scan fields must not block a copy.
 """
 
 import json

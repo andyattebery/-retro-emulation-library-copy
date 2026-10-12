@@ -4,11 +4,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Read first
 
-- [docs/spec.md](docs/spec.md): what copy-library does and why, feature by feature. A behaviour
-  change starts there, with the feature updated first. A change that contradicts a feature's
-  *why* is the owner's decision.
+- [docs/spec.md](docs/spec.md): what copy-library and scan-layouts do and why, feature by feature.
+  A behaviour change starts there, with the feature updated first. A change that contradicts a
+  feature's *why* is the owner's decision.
 - [docs/architecture.md](docs/architecture.md): which module owns what, the rules that keep the
   structure, a copy's steps in order, and where each kind of change goes.
+- [docs/scanning.md](docs/scanning.md): before any scan work. It covers running a scan, reading
+  its report, fixing a scanner and mapping folders.
 - [README.md](README.md): how a person uses it.
 
 In short: three inputs (`config/source_config.yaml`, `config/system_presets.yaml`,
@@ -24,6 +26,7 @@ uv run pytest                                # the suite; needs no device and no
 uv run pytest tests/test_copy_plan.py        # one file
 uv run pytest tests/test_cli.py -k dry_run   # the tests whose names match
 uv run copy-library <command> --help
+uv run scan-layouts releases                 # then: scan <platform>, accept <platform>
 ```
 
 There is no build step, and no linter is configured.
@@ -39,6 +42,9 @@ a handheld. Do neither without the owner's yes.
 - `--rsync-dry-run` connects, but writes nothing.
 - If a fake `rsync` on PATH is not executable, the shell skips it and runs the real rsync. Run any
   probe with `--dry-run` or `--rsync-dry-run`, even with a fake in place.
+- `scan-layouts` reads public GitHub and GitLab, caches what it fetches in `var/sources/`, and
+  contacts no device. Never print a whole platform file or tree listing: the scanner reads the
+  source, you read its report, and `docs/scanning.md` says which lines to look at.
 
 ## Working with the owner
 
@@ -48,6 +54,7 @@ a handheld. Do neither without the owner's yes.
   list, no trailers and no co-author lines. Group commits by what is useful by itself, not one per
   step.
 - A layout document's `systems` mapping, which says which of a platform's folders is which system,
-  is a judgement the owner makes. Don't change one in order to fix something else.
+  is a judgement. Map only what `docs/scanning.md` calls certain, and ask the owner about the
+  rest. Don't change one in order to fix something else.
 - Don't read outside the repo without asking: mounted cards, network shares and other checkouts
   all count.

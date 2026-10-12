@@ -1,13 +1,13 @@
-# copy-library: architecture
+# copy-library and scan-layouts: architecture
 
-How the code is arranged, and the rules that keep it arranged that way. What the app does, and
-why, is in [spec.md](spec.md); this file does not restate it. A change that breaks a rule here is
-a decision for the owner, not an implementation detail.
+How the code is arranged, and the rules that keep it arranged that way. What the two commands
+do, and why, is in [spec.md](spec.md); this file does not restate it. A change that breaks a rule
+here is a decision for the owner, not an implementation detail.
 
 ## Modules
 
 Everything is under `src/library/`, listed in import order: a module imports only from modules
-listed above it, and nothing imports `copy_library.py`.
+listed above it, and nothing imports `copy_library.py` or `scan.py`.
 
 ### Foundations
 
@@ -36,6 +36,14 @@ They import nothing from the package but `errors.py`.
 It knows hosts and paths, not systems or layouts, and that is why it sits below the plan. The plan
 hands it paths: `copy_plan.py` imports `Rsync` (for `run`) and `Measure` (for `without_missing`).
 
+- `checkouts.py`: a platform's repository at one commit, for scan-layouts. It fetches the commit
+  with git into a bare cache in `var/sources/`, without file contents, then lists its trees and
+  reads the files a scanner asks for in one batch.
+- `releases.py`: the pieces each platform's release rule is made of: tags and branches from
+  `git ls-remote`, GitHub releases and commits from its API, and a file attached to a release.
+
+No copy-library module imports these two, so copying never touches a git host.
+
 ### Inputs
 
 Each one is checked whole when it loads.
@@ -47,8 +55,18 @@ Each one is checked whole when it loads.
 - `layouts.py`: the layout documents in `discovered/library_layouts/`. It reads a document,
   checks the fields copy-library reads, and merges in its `based_on` base. `LibraryLayout` then
   answers per system from it, giving its ROM, BIOS and media folders, and `open_layout` builds one
-  by name. A document's scan record (its `source` and the claims on its folders) is kept as written
-  and never checked.
+  by name. The fields scan-layouts reads, and the record an earlier scanner left, are not checked
+  here.
+
+### Scanning
+
+- `platform_scans.py`: every platform scan-layouts knows. Each has its repositories, its release
+  rule, and its scanner: a function that reads the platform's folders from its source at a commit,
+  with real parsers (XML, YAML, JSON, INI, Python's `ast`, the git tree) and a targeted regex only
+  where the platform states a folder in code alone. Platforms that share a format share a parser.
+- `reviews.py`: a document's `reviewed` and `not_in_source`, checked when they load, with the
+  mapping checked as copy-library checks it. `missing` is the mapping-as-test, `compare` gives the
+  new and gone folders, and `record` writes `reviewed` and nothing else.
 
 ### The plan
 
@@ -71,6 +89,7 @@ Each one is checked whole when it loads.
 - `copy_library.py` holds the parser, one function per subcommand, and `main`, which catches
   `LibraryError` in one place. `copy` has no module of its own: it is the order of the steps under
   "A copy, in order" below.
+- `scan.py` is `scan-layouts`: `releases`, `scan` and `accept`, and the report's layout.
 
 ## Rules the structure keeps
 
@@ -85,17 +104,26 @@ against it, and a copy runs it. *Why:* what a dry run shows is what a copy does.
 check reads the plan; it does not work paths out again from the layout and the config. (`sizes`
 without `--layout` has no plan, so it reads its sources from the source config.)
 
-**Only `transport.py` builds an rsync command or reaches another machine.** Everything else hands
-it a host, or None for this computer, and paths. The command `--verbose` prints is the same list
-that runs (`Rsync.command`). *Why:* where the files are is said once, by `source_host` and
-`--device`, and decided in one place. The exceptions are both on this computer: `clean` walks and
-deletes on a mounted card and runs `diskutil`, and `leftovers` reads local file sizes.
+**Only `transport.py` builds an rsync command or reaches another machine, and only
+`checkouts.py` and `releases.py` reach a git host.** Everything else hands `transport.py` a host,
+or None for this computer, and paths. The command `--verbose` prints is the same list that runs
+(`Rsync.command`). *Why:* where the files are is said once, by `source_host` and `--device`, and
+decided in one place; and copying cannot depend on GitHub being up. The exceptions are both on
+this computer: `clean` walks and deletes on a mounted card and runs `diskutil`, and `leftovers`
+reads local file sizes.
 
-**A bad input is a raised `LibraryError`.** Most modules raise a subclass of their own, and `main`
-catches the root once: it prints a message and exits 1. *Why:* a new kind of refusal cannot
-fall through to a traceback by being left off a list of exceptions. A new error type subclasses
-`LibraryError`. `clean` is the exception: it prints its own refusals and returns 1. argparse's own
-errors exit 2.
+**A bad input is a raised `LibraryError`.** Most modules raise a subclass of their own, and each
+`main` catches the root once: it prints a message and exits 1. *Why:* a new kind of refusal
+cannot fall through to a traceback by being left off a list of exceptions. A new error type
+subclasses `LibraryError`. Two exceptions: `clean` prints its own refusals and returns 1, and
+`scan-layouts releases` prints a platform's error in its place so the others are still listed.
+argparse's own errors exit 2.
+
+**A scanner is one platform's function, and its knowledge stays there.** The files a platform
+declares folders in, and their shapes, live in its scanner; the shared parsers know formats, not
+platforms. *Why:* when a platform restructures, one function changes and its error names the file
+that moved. The earlier attempts kept this knowledge as generic regexes in the documents, which
+nobody could read or fix.
 
 **Inputs are checked when they load, and the code after trusts them.** A loader checks the whole
 file and names the file and the key in its message. After that, code converts with `System(value)`
@@ -149,7 +177,8 @@ copying it.
 | Exclude another name | `exclusions.py`. |
 | Add a subcommand | Its own module; then its parser and its `COMMANDS` entry in `copy_library.py`. |
 | Reach a destination another way, such as adb (not done today: see the spec) | `transport.py`, as something that offers what callers use of `Place` (`measure`, `is_dir`, `free_bytes`, `make_dirs`, `run_script`) and of `Rsync` (`require`, `copy` with `ran` and `failed`, `deletions`), chosen in `copy_library.py`. `copy_plan.build` does not change. |
-| Scan a platform for its layout (not part of this app today) | A scanner writes documents. `layouts.py` stays the reader and still does not check the scan record. |
+| Scan a new platform | Its entry in `PLATFORMS` in `platform_scans.py`: its repositories, its release rule and its scanner, each with tests on made-up trees; then `scan-layouts accept` records its first review. |
+| Fix a scanner, or a release rule | That platform's function in `platform_scans.py`, as [scanning.md](scanning.md) says. |
 
 ## Tests
 
@@ -159,7 +188,11 @@ tests: `test_places.py` covers `Place`, `test_transport.py` covers `Rsync`, and 
 
 A test makes up everything it reads: its own source config, presets and layout documents
 (monkeypatching the path constants to point at them), and fakes for ssh and rsync, so no test
-reaches another machine. The shipped files are loaded only to assert rules they must keep: every
+reaches another machine. The scanning tests do the same: `checkouts` runs real git against a
+repository made in the test and served over `file://`, each scanner reads a made-up tree in its
+platform's shape, and the release rules run on fakes. No test reaches a git host. Whether a
+scanner reads a platform's real source correctly is checked live, by `scan-layouts scan
+<platform> --reviewed` against the mapping. The shipped files are loaded only to assert rules they must keep: every
 preset resolves, each level extends the one below, every layout document loads, and every variant a
 preset chooses exists and is not already the default. They are never compared with a copy of what
 they hold. *Why:* a copy of shipped

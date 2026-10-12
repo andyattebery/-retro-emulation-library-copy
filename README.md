@@ -207,6 +207,26 @@ There is one JSON document per platform, saying where it keeps each system's ROM
 artwork. Adding a platform means adding a document. Each one also records where in the platform's
 own source its folders were read.
 
+## Keeping the layouts current
+
+Platforms move folders between releases: between batocera-41 and 43.1, Batocera renamed its Sega
+CD folder from `segacd` to `megacd`. `scan-layouts` checks each layout against its platform's
+newest release:
+
+```sh
+scan-layouts releases          # which platforms have released since their layout was reviewed
+scan-layouts scan batocera     # what changed in its folders, and whether the mapping still holds
+scan-layouts accept batocera   # record the release as reviewed, once the mapping is right
+```
+
+It reads the platforms' source from GitHub and GitLab, only the files it needs, and keeps them in
+`var/sources/`. GitHub allows 60 requests an hour; set `GITHUB_TOKEN` if a run uses them up.
+Deciding which new folder is which system is a judgement, and
+[docs/scanning.md](docs/scanning.md) says how to make it, and when to leave it to the owner.
+
+If you installed copy-library with `uv tool install` before `scan-layouts` existed, install it
+again to put the new command on PATH. `uv run scan-layouts` works inside the checkout either way.
+
 ## Changing copy-library
 
 [docs/spec.md](docs/spec.md) says what copy-library does and why, and
