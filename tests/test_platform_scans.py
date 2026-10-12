@@ -270,6 +270,20 @@ def test_muos_assign_data_in_internal_in_a_form_not_read_is_a_problem():
                                    "share/info/assign/assign.json": '{"atari2600": {}}\n'}})
 
 
+def test_spruces_custom_system_template_is_not_a_system():
+    """`Emu/-CUSTOM-SYSTEM-/` is spruceOS's template for adding your own system (label "Display
+    Name"). It is not a ROM folder, and a typo in it -- v3.3.2's began `{{` -- must not stop the
+    scan."""
+    found = scan("spruce", {"spruceUI/spruceOS": {
+        "Emu/-CUSTOM-SYSTEM-/config.json": '{{\n  "label": "Display Name",\n'
+                                           '  "requiredfiles": [["/mnt/SDCARD/BIOS/template/x.bin"]]\n}\n',
+        "Emu/NDS/config.json": '{"label": "DS"}\n',
+        "BIOS/dc/.gitkeep": "",
+    }})
+    assert sorted(found.roms) == ["NDS"]
+    assert "{dst}/BIOS/template" not in found.bios
+
+
 def test_a_config_that_is_not_json_is_a_problem():
     with pytest.raises(platform_scans.ScannerProblem, match="Emu/NDS/config.json"):
         scan("spruce", {"spruceUI/spruceOS": {"Emu/NDS/config.json": "{not json",

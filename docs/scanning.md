@@ -72,7 +72,7 @@ A layout's mapping is right for some release of its platform, the one named in t
 | rocknix | `config/emulators/*.conf`: `SYSTEM_PATH` under `/storage/roms` | the `rocknix-systems` table; `/storage/roms/bios/x` in the standalone emulators' scripts |
 | minui, nextui | the skeleton's `Roms/` folders (`skeleton/BASE`, `skeleton/EXTRAS`) | the skeleton's `Bios/` folders, and `Bios/<TAG>` for every Roms folder's `(TAG)` |
 | onion | each `static/packages/…/config.json`'s `rompath` (`../../Roms/X`) | `/mnt/SDCARD/BIOS` in its shipped configs and launch scripts; BIOS folders its own docs (`website/docs/04-emulators/`) state |
-| spruce | each `Emu/<DIR>/config.json`: the folder, and its `alternativeFolderNames` | `requiredfiles` under `/mnt/SDCARD/BIOS`; the `BIOS/` folders it ships; its scripts |
+| spruce | each `Emu/<DIR>/config.json`: the folder, and its `alternativeFolderNames`. The `-CUSTOM-SYSTEM-` template is not a system, and is not read | `requiredfiles` under `/mnt/SDCARD/BIOS`; the `BIOS/` folders it ships; its scripts |
 | emudeck | the `roms/` folders it copies onto the card | `$biosPath/x` in `functions/checkBIOS.sh` and `functions/EmuScripts/`; the ROM folders those scripts give MAME and Cemu for BIOS |
 | muos | each `assign/<System>/global.ini`'s `[friendly]` aliases, since muOS matches a ROM folder by name against them. They're read from MustardOS/extra, or from MustardOS/internal once internal holds them (from 2606); held there in another form, they are a scanner problem | the files each `[bios]` lists; `init/MUOS/bios/`; `$MUOS_STORE_DIR/bios/x/` in its scripts |
 

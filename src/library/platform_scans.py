@@ -482,16 +482,22 @@ def onion(repo: Repo) -> Callable[[dict[str, Source]], Found]:
     return scan
 
 
+# spruceOS's template for adding your own system (its label is "Display Name"): not a system.
+SPRUCE_TEMPLATE = "Emu/-CUSTOM-SYSTEM-/"
+
+
 def spruce(repo: Repo) -> Callable[[dict[str, Source]], Found]:
     """spruceOS: one `Emu/<DIR>/config.json` per system. It states no rompath: the ROM folder
     is the directory, and every name in `alternativeFolderNames` is one too, since its UI reads a
     system from each. BIOS: `requiredfiles` under `/mnt/SDCARD/BIOS`, the `BIOS/` folders it
-    ships, and its launch scripts in `spruce/scripts/`."""
+    ships, and its launch scripts in `spruce/scripts/`. The custom-system template is not read:
+    it is no system, and a typo in it (v3.3.2's began `{{`) would otherwise stop the scan."""
     def scan(sources: dict[str, Source]) -> Found:
         source = sources[repo.path]
         found = Found()
         configs = [path for path in source.files("Emu/")
-                   if path.endswith("/config.json") and path.count("/") == 2]
+                   if path.endswith("/config.json") and path.count("/") == 2
+                   and not path.startswith(SPRUCE_TEMPLATE)]
         if not configs:
             raise NotInTree(f"Emu/*/config.json is not in {source.label}")
         for path, text in source.read(configs).items():
