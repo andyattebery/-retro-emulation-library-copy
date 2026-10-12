@@ -1,9 +1,9 @@
-"""The command line: what each subcommand runs, and what it does with a bad input -- a message and
+"""The command line: what each subcommand does, and what it does with a bad input -- a message and
 exit 1, never a traceback, and nothing copied before the problem is found.
 
-Each test points `main` at made-up files: a source_config.yaml, a preset file, and where needed a
-layout document. The copy phases are replaced by a recorder unless the test is about what they
-run, so nothing is copied.
+Each test points `main` at made-up files and a made-up card. rsync's version check is passed, the
+NAS answers `measure` from made-up sizes, and the plan's run is recorded unless the test is about
+what it runs, so nothing is copied.
 """
 
 import subprocess
@@ -11,9 +11,13 @@ import subprocess
 import pytest
 import yaml
 
-from library import copy_library
-from library.copier import PHASES
+from library import copy_library, copy_plan, programs
+from library.copy_plan import PHASES
 from library.library_layouts import documents
+from library.programs import ProgramError
+from library.transport import Measure, Place, Rsync
+
+GB = 1_000_000_000
 
 SOURCE = {
     "source_bios_dir": "/bios",
@@ -51,29 +55,52 @@ def preset_file(tmp_path, monkeypatch):
     def write(text: str) -> None:
         path.write_text(text, encoding="utf-8")
 
-    write("system_presets:\n  p: {systems: [nintendo_snes, sega_saturn]}\n")
+    write("system_presets:\n  p: {description: Two systems, systems: [nintendo_snes, sega_saturn]}\n")
     monkeypatch.setattr(copy_library, "SYSTEM_PRESETS_FILE", path)
     return write
 
 
 @pytest.fixture
-def run(monkeypatch, capsys, source, preset_file):
-    """`main` on these arguments: its exit code, what it printed, and the phases that ran."""
+def card(tmp_path):
+    root = tmp_path / "card"
+    root.mkdir()
+    return str(root)
 
-    def run(*argv: str, record_phases: bool = True) -> tuple[int, str, list[str]]:
-        ran: list[str] = []
-        if record_phases:
-            for phase in PHASES:
-                monkeypatch.setitem(PHASES, phase,
-                                    lambda copier, systems, phase=phase: ran.append(phase))
+
+@pytest.fixture(autouse=True)
+def machines(monkeypatch):
+    """rsync passes its version check; the NAS answers every `measure` with 1 GB per directory,
+    except the paths in `nas["missing"]`; the card has `nas["free"]` bytes free."""
+    monkeypatch.setattr(programs, "require_rsync", lambda: None)
+    nas = {"free": 100 * GB, "missing": set()}
+    real = Place.measure
+    monkeypatch.setattr(Place, "measure", lambda self, paths: real(self, paths)
+                        if self.host is None else
+                        {p: None if p in nas["missing"] else Measure(1, GB) for p in paths})
+    monkeypatch.setattr(Place, "free_bytes", lambda self, path: nas["free"])
+    return nas
+
+
+@pytest.fixture
+def run(monkeypatch, capsys, source, preset_file):
+    """`main` on these arguments: its exit code, what it printed, and the plans it ran (each as
+    its phases), with the run recorded rather than made unless `record` is False."""
+
+    def run(*argv: str, record: bool = True) -> tuple[int, str, list[tuple[str, ...]]]:
+        ran: list[tuple[str, ...]] = []
+        if record:
+            monkeypatch.setattr(copy_plan, "run", lambda plan, rsync, announce: ran.append(
+                tuple(dict.fromkeys(t.phase for t in plan.transfers))))
         code = copy_library.main(list(argv))
         return code, capsys.readouterr().out, ran
     return run
 
 
 def _returning(code: int):
-    """A `subprocess.run` that runs nothing and reports this exit code."""
-    return lambda command, *a, **k: subprocess.CompletedProcess(command, code, "", "")
+    """A `subprocess.run` that runs nothing, and reports this exit code for rsync (anything else,
+    such as measuring the card, succeeds with nothing to say)."""
+    return lambda command, *a, **k: subprocess.CompletedProcess(
+        command, code if command[0] == "rsync" else 0, "", "")
 
 
 def _raising(error: OSError):
@@ -82,27 +109,118 @@ def _raising(error: OSError):
     return run
 
 
-# --- the subcommands -----------------------------------------------------------------------
+# --- copy: what runs ---------------------------------------------------------------------
 
 
-def test_a_copy_runs_all_three_phases_by_default(run):
-    code, _out, ran = run("copy", "esde", "/CARD", "p", "--dry-run")
-    assert code == 0 and ran == list(PHASES)
+def test_a_copy_runs_all_three_phases_by_default(run, card):
+    code, _out, ran = run("copy", "esde", card, "p")
+    assert code == 0 and ran == [PHASES]
 
 
 @pytest.mark.parametrize("flags, expected", [
-    (["--only", "bios"], ["bios"]),
-    (["--only", "media"], ["media"]),
+    (["--only", "bios"], ("bios",)),
+    (["--only", "media"], ("media",)),
     # Repeating adds rather than replaces (argparse's default `store` would keep only the last)...
-    (["--only", "bios", "--only", "roms"], ["bios", "roms"]),
+    (["--only", "bios", "--only", "roms"], ("bios", "roms")),
     # ...in the phases' own order, not the arguments'...
-    (["--only", "media", "--only", "bios"], ["bios", "media"]),
+    (["--only", "media", "--only", "bios"], ("bios", "media")),
     # ...and a repeated value runs its phase once.
-    (["--only", "bios", "--only", "bios"], ["bios"]),
+    (["--only", "bios", "--only", "bios"], ("bios",)),
 ])
-def test_only_selects_phases(run, flags, expected):
-    _code, _out, ran = run("copy", "esde", "/CARD", "p", "--dry-run", *flags)
-    assert ran == expected
+def test_only_selects_phases(run, card, flags, expected):
+    _code, _out, ran = run("copy", "esde", card, "p", *flags)
+    assert ran == [expected]
+
+
+def test_the_dry_run_shows_the_plan_and_runs_nothing(run, card, monkeypatch):
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: pytest.fail("a dry run ran something"))
+    code, out, ran = run("copy", "esde", card, "p", "--dry-run", record=False)
+    assert code == 0
+    assert out.startswith(f"p from nas into ES-DE at {card}: 2 systems,")
+    assert "Excluded everywhere:" in out
+    assert f"  roms   /roms/SNES/ -> {card}/ROMs/snes" in out
+
+
+def test_a_verbose_dry_run_prints_each_exact_command(run, card, monkeypatch):
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: pytest.fail("a dry run ran something"))
+    _code, out, _ran = run("copy", "esde", card, "nintendo_snes", "--dry-run", "--verbose",
+                           record=False)
+    assert "rsync -a --partial --mkpath --size-only" in out
+    assert "nas:/roms/SNES/" in out
+
+
+def test_a_destination_that_does_not_exist_is_refused_before_anything(run, tmp_path):
+    code, out, ran = run("copy", "esde", str(tmp_path / "CARD"), "p")
+    assert code == 1 and ran == []
+    assert "does not exist -- is the card mounted?" in out
+
+
+def test_an_rsync_too_old_is_refused_before_anything(run, card, monkeypatch):
+    def refuse():
+        raise ProgramError("`/usr/bin/rsync` is openrsync; copy-library needs rsync 3.2.3")
+    monkeypatch.setattr(programs, "require_rsync", refuse)
+    code, out, ran = run("copy", "esde", card, "p", "--dry-run")
+    assert code == 1 and ran == [] and "openrsync" in out
+
+
+# --- copy: will it fit ---------------------------------------------------------------------
+
+
+def test_what_does_not_fit_is_refused_and_force_copies_anyway(run, card, machines):
+    """Two systems' ROMs, BIOS and media at 1 GB a directory, on a card with 2 GB free."""
+    machines["free"] = 2 * GB
+    code, out, ran = run("copy", "esde", card, "p")
+    assert code == 1 and ran == []
+    assert "short by" in out and "--force to copy anyway" in out
+    code, out, ran = run("copy", "esde", card, "p", "--force")
+    assert code == 0 and ran == [PHASES]
+    assert "Copying anyway (--force)." in out
+
+
+def test_what_fits_says_so_before_copying(run, card):
+    code, out, _ran = run("copy", "esde", card, "p")
+    assert code == 0 and f"free on {card}: fits," in out
+
+
+# --- copy: how it ends ---------------------------------------------------------------------
+
+
+def test_a_run_ends_with_a_summary_and_the_next_step(run, card, monkeypatch):
+    monkeypatch.setattr(subprocess, "run", _returning(0))
+    code, out, _ran = run("copy", "esde", card, "nintendo_snes", record=False)
+    assert code == 0
+    assert "[1/3] bios nintendo_snes ->" in out
+    assert "transfers copied." in out and "failed" not in out
+    assert f"Next: copy-library clean {card} --yes --eject" in out
+
+
+@pytest.mark.parametrize("flag", [[], ["--rsync-dry-run"]])
+def test_a_source_the_nas_lacks_is_skipped_and_listed_not_failed(run, card, machines,
+                                                                  monkeypatch, flag):
+    """ES-DE's artwork tree has no folder for some systems; that is not a failure of the run."""
+    machines["missing"] = {"/art/esde/snes/"}
+    sent = []
+    monkeypatch.setattr(subprocess, "run", lambda command, *a, **k: sent.append(command)
+                        or subprocess.CompletedProcess(command, 0, "", ""))
+    code, out, _ran = run("copy", "esde", card, "nintendo_snes", *flag, record=False)
+    assert code == 0 and "failed" not in out
+    assert "media missing on the source (1): nintendo_snes" in out
+    assert not any("/art/esde/snes/" in " ".join(c) for c in sent if c[0] == "rsync")
+    assert "of 2 transfers" in out
+
+
+def test_a_failed_rsync_is_reported_and_the_run_exits_1(run, card, monkeypatch):
+    """Every transfer still runs -- one missing source should not cost the other systems -- and
+    the failures are listed at the end."""
+    monkeypatch.setattr(subprocess, "run", _returning(23))
+    code, out, _ran = run("copy", "esde", card, "nintendo_snes", record=False)
+    assert code == 1
+    assert "0 of 3 transfers copied." in out
+    assert "3 of 3 rsync commands failed" in out
+    assert f"exit 23: {card}/ROMs/snes" in out
+
+
+# --- a bad input is a message ----------------------------------------------------------------
 
 
 @pytest.mark.parametrize("argv", [
@@ -120,51 +238,22 @@ def test_argument_errors_are_argparses(run, argv):
     assert exit_.value.code == 2
 
 
-def test_systems_lists_every_system(run):
-    code, out, _ran = run("systems")
-    assert code == 0 and "nintendo_snes" in out.splitlines()
+def test_an_unknown_variant_is_refused_before_anything(run, card):
+    code, out, ran = run("copy", "esde", card, "p", "--rom-variant", "sega_saturn=nope")
+    assert code == 1 and ran == [] and "best, minimal" in out
 
 
-def test_clean_does_not_read_the_source_config(run, source, tmp_path):
-    """`clean` uses no config, so a mistake in one must not stop it."""
-    source("bios_subdirs: [\n")
-    card = tmp_path / "card"
-    card.mkdir()
-    code, out, _ran = run("clean", str(card))
-    assert code == 0 and "nothing macOS left behind" in out
-
-
-def test_check_runs_here_with_local(run, monkeypatch):
-    seen = []
-    monkeypatch.setattr(subprocess, "run",
-                        lambda command, *a, **k: seen.append(command)
-                        or subprocess.CompletedProcess(command, 0, "", ""))
-    run("check", "--local")
-    run("check")
-    assert seen[0] == ["bash", "-s"] and seen[1][:2] == ["ssh", "nas"]
-
-
-# --- a bad input is a message ----------------------------------------------------------------
-
-
-def test_an_unknown_variant_is_refused_before_any_phase(run):
-    code, out, ran = run("copy", "esde", "/CARD", "p", "--rom-variant", "sega_saturn=nope")
-    assert code == 1 and ran == []
-    assert "best, minimal" in out
-
-
-def test_every_repeated_rom_variant_reaches_the_selection(run):
+def test_every_repeated_rom_variant_reaches_the_selection(run, card):
     """Through the real parser: with argparse's default `store`, the first flag -- the bad one
     here -- would be dropped silently and the run would go ahead."""
-    code, out, ran = run("copy", "esde", "/CARD", "p", "--rom-variant", "sega_saturn=nope",
+    code, out, ran = run("copy", "esde", card, "p", "--rom-variant", "sega_saturn=nope",
                          "--rom-variant", "nintendo_snes=curated")
     assert code == 1 and ran == [] and "nope" in out
 
 
-def test_an_unknown_selector_names_what_was_on_offer(run):
-    code, out, ran = run("copy", "esde", "/CARD", "nope")
-    assert code == 1 and ran == []
-    assert "Presets: p, all" in out
+def test_an_unknown_selector_names_what_was_on_offer(run, card):
+    code, out, ran = run("copy", "esde", card, "nope")
+    assert code == 1 and ran == [] and "Presets: p, all" in out
 
 
 @pytest.mark.parametrize("text, expected", [
@@ -173,12 +262,11 @@ def test_an_unknown_selector_names_what_was_on_offer(run):
     ("system_presets:\n  todo: {description: fill in later}\n", "selects no systems"),
     ("system_presets: [\n", "system_presets.yaml"),
 ])
-def test_a_malformed_preset_file_is_a_message_whatever_the_selector(run, preset_file, text,
+def test_a_malformed_preset_file_is_a_message_whatever_the_selector(run, card, preset_file, text,
                                                                      expected):
     preset_file(text)
-    code, out, ran = run("copy", "esde", "/CARD", "nintendo_snes")
-    assert code == 1 and ran == []
-    assert expected in out
+    code, out, ran = run("copy", "esde", card, "nintendo_snes")
+    assert code == 1 and ran == [] and expected in out
 
 
 def test_a_malformed_source_config_is_a_message(run, source):
@@ -187,53 +275,104 @@ def test_a_malformed_source_config_is_a_message(run, source):
     assert code == 1 and "source_config.yaml" in out
 
 
-def test_a_layout_document_that_does_not_load_says_why(run, tmp_path, monkeypatch):
+def test_a_layout_document_that_does_not_load_says_why(run, card, tmp_path, monkeypatch):
     layouts = tmp_path / "layouts"
     layouts.mkdir()
     (layouts / "broken.json").write_text('{"format": 5}', encoding="utf-8")
     monkeypatch.setattr(documents, "LIBRARY_LAYOUT_DIR", layouts)
-    code, out, ran = run("copy", "broken", "/CARD", "nintendo_snes")
-    assert code == 1 and ran == []
-    assert "format 5" in out
-
-
-# --- what rsync, ssh and du report reaches the exit code -------------------------------------
-
-
-def test_a_failed_rsync_is_reported_and_the_run_exits_1(run, monkeypatch):
-    """Every command still runs -- one missing source should not cost the other systems -- and
-    the failures are listed at the end."""
-    monkeypatch.setattr(subprocess, "run", _returning(23))
-    code, out, _ran = run("copy", "esde", "/CARD", "nintendo_snes", record_phases=False)
-    assert code == 1
-    assert "3 of 3 rsync commands failed" in out
-    assert "exit 23: /CARD/ROMs/snes" in out
-
-
-def test_a_run_whose_rsyncs_all_succeed_exits_0(run, monkeypatch):
-    monkeypatch.setattr(subprocess, "run", _returning(0))
-    code, out, _ran = run("copy", "esde", "/CARD", "nintendo_snes", record_phases=False)
-    assert code == 0 and "failed" not in out
-
-
-def test_sizes_exits_1_when_ssh_or_du_fails(run, monkeypatch):
-    monkeypatch.setattr(subprocess, "run", _returning(1))
-    code, _out, _ran = run("sizes", "p")
-    assert code == 1
+    code, out, ran = run("copy", "broken", card, "nintendo_snes")
+    assert code == 1 and ran == [] and "format 5" in out
 
 
 @pytest.mark.parametrize("argv, program", [
-    (("copy", "esde", "/CARD", "nintendo_snes"), "rsync"),
+    (("copy", "esde", "CARD", "nintendo_snes"), "rsync"),
     (("check",), "ssh"),
-    (("sizes", "p"), "ssh"),
 ])
 @pytest.mark.parametrize("error, expected", [
     (FileNotFoundError, "is not installed"),
     (PermissionError, "cannot be executed"),
 ])
-def test_a_program_that_cannot_run_is_named(run, monkeypatch, argv, program, error, expected):
-    """Not installed, or on PATH without its execute bit: either was a traceback."""
+def test_a_program_that_cannot_run_is_named(run, card, monkeypatch, argv, program, error,
+                                            expected):
+    """Not installed, or on PATH without its execute bit (and no other copy of it): either was a
+    traceback."""
+    argv = tuple(card if a == "CARD" else a for a in argv)
     monkeypatch.setattr(subprocess, "run", _raising(error(2, "refused", program)))
-    code, out, _ran = run(*argv, record_phases=False)
+    code, out, _ran = run(*argv, record=False)
     assert code == 1
     assert f"`{program}`" in out and expected in out
+
+
+# --- the other commands ----------------------------------------------------------------------
+
+
+def test_sizes_needs_a_layout_to_compare_with_a_destination(run, card):
+    code, out, _ran = run("sizes", "p", "--destination", card)
+    assert code == 1 and "needs --layout" in out
+
+
+def test_sizes_with_a_layout_and_destination_says_whether_it_fits(run, card):
+    code, out, _ran = run("sizes", "p", "--layout", "esde", "--destination", card)
+    assert code == 0
+    assert "nintendo_snes" in out and f"free on {card}: fits," in out
+
+
+def test_presets_lists_each_preset_with_its_description(run, preset_file):
+    preset_file("system_presets:\n"
+                "  p: {description: Two systems, systems: [nintendo_snes, sega_saturn],"
+                " rom_variants: {sega_saturn: minimal}}\n")
+    code, out, _ran = run("presets")
+    assert code == 0
+    assert out.splitlines()[0].split() == ["p", "2", "systems", "Two", "systems"]
+    assert "variants: sega_saturn=minimal" in out
+
+
+def test_systems_lists_every_system_and_with_variants_their_variants(run):
+    code, out, _ran = run("systems")
+    assert code == 0 and "nintendo_snes" in out.splitlines()
+    code, out, _ran = run("systems", "--variants")
+    assert code == 0
+    lines = {line.split()[0]: " ".join(line.split()[1:]) for line in out.splitlines()}
+    assert lines["sega_saturn"] == "best (default), minimal"
+    assert lines["sega_naomi"] == "no ROM source"
+
+
+def test_leftovers_reports_what_the_selection_does_not_send(run, card, monkeypatch, tmp_path):
+    from pathlib import Path
+    (Path(card) / "ROMs" / "saturn").mkdir(parents=True)
+    (Path(card) / "ROMs" / "saturn" / "old.chd").write_bytes(b"x" * 4000)
+    monkeypatch.setattr(Rsync, "deletions", lambda self, src, dst: [])
+    code, out, _ran = run("leftovers", "esde", card, "nintendo_snes")
+    assert code == 0
+    assert f"{card}/ROMs/saturn: 1 files" in out
+
+
+def test_leftovers_counts_a_dir_whose_source_the_nas_lacks_as_unfilled(run, card, machines,
+                                                                       monkeypatch):
+    """Nothing will be sent there, so whatever it holds is left over -- and no rsync is asked to
+    compare against a source that is not there."""
+    from pathlib import Path
+    (Path(card) / "ROMs" / "snes").mkdir(parents=True)
+    (Path(card) / "ROMs" / "snes" / "old.sfc").write_bytes(b"x" * 10)
+    machines["missing"] = {"/roms/SNES/"}
+    monkeypatch.setattr(Rsync, "deletions", lambda *a: pytest.fail("compared a missing source"))
+    code, out, _ran = run("leftovers", "esde", card, "nintendo_snes")
+    assert code == 0 and f"{card}/ROMs/snes: 1 files" in out
+
+
+def test_clean_does_not_read_the_source_config(run, source, tmp_path):
+    """`clean` uses no config, so a mistake in one must not stop it."""
+    source("bios_subdirs: [\n")
+    target = tmp_path / "clean-me"
+    target.mkdir()
+    code, out, _ran = run("clean", str(target))
+    assert code == 0 and "nothing macOS left behind" in out
+
+
+def test_check_runs_here_with_local(run, monkeypatch):
+    seen = []
+    monkeypatch.setattr(subprocess, "run", lambda command, *a, **k: seen.append(command)
+                        or subprocess.CompletedProcess(command, 0, "", ""))
+    run("check", "--local")
+    run("check")
+    assert seen[0] == ["bash", "-s"] and seen[1][0] == "ssh" and "nas" in seen[1]

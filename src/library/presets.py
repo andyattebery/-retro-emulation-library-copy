@@ -53,6 +53,10 @@ class Presets:
         bodies = {name: _checked_body(name, body) for name, body in raw.items()}
         return cls({name: _resolve(name, bodies) for name in bodies})
 
+    def __iter__(self):
+        """Every preset, in declaration order."""
+        return iter(self._presets.values())
+
     def names(self) -> list[str]:
         """Every preset's name, in declaration order. `all` is not a preset, so it is not here."""
         return list(self._presets)

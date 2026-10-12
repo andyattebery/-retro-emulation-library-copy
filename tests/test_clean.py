@@ -73,3 +73,50 @@ def test_clean_says_so_when_a_card_is_already_clean(tmp_path, capsys):
     (tmp_path / "ROMs").mkdir()
     assert clean(str(tmp_path), confirmed=True) == 0
     assert "nothing macOS left behind" in capsys.readouterr().out
+
+
+# --- --eject ---------------------------------------------------------------------------------
+
+
+@pytest.fixture
+def diskutil(monkeypatch):
+    """A recorded `diskutil`, and every directory taken for a mount point."""
+    import os
+    import subprocess
+    calls, code = [], {"value": 0}
+    monkeypatch.setattr(os.path, "ismount", lambda path: True)
+    monkeypatch.setattr(subprocess, "run", lambda command, *a, **k: calls.append(command)
+                        or subprocess.CompletedProcess(command, code["value"]))
+    return calls, code
+
+
+def test_eject_runs_once_the_card_is_clean(card, diskutil):
+    calls, _code = diskutil
+    assert clean(str(card), confirmed=True, eject=True) == 0
+    assert calls == [["diskutil", "eject", str(card)]]
+
+
+def test_eject_runs_when_there_was_nothing_to_clean(tmp_path, diskutil):
+    calls, _code = diskutil
+    assert clean(str(tmp_path), confirmed=False, eject=True) == 0
+    assert calls == [["diskutil", "eject", str(tmp_path)]]
+
+
+def test_eject_does_not_run_when_droppings_were_only_listed(card, diskutil):
+    calls, _code = diskutil
+    assert clean(str(card), confirmed=False, eject=True) == 1
+    assert calls == []
+
+
+def test_a_failed_eject_is_exit_1(tmp_path, diskutil):
+    _calls, code = diskutil
+    code["value"] = 1
+    assert clean(str(tmp_path), confirmed=True, eject=True) == 1
+
+
+def test_eject_is_refused_up_front_for_a_directory_that_is_not_a_mount_point(card, capsys):
+    """Refused before anything is removed: ejecting the wrong thing is the one way this could
+    surprise anybody."""
+    assert clean(str(card), confirmed=True, eject=True) == 1
+    assert "not a mounted volume" in capsys.readouterr().out
+    assert (card / ".DS_Store").exists()

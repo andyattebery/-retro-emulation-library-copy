@@ -11,8 +11,8 @@ a copy would send.
 from pathlib import PurePosixPath
 
 from library.exclusions import find_args
-from library.programs import run
 from library.source_config import SourceConfig
+from library.transport import Place
 
 
 def paths(source_config: SourceConfig) -> list[tuple[str, str]]:
@@ -50,12 +50,9 @@ def check(source_config: SourceConfig, local: bool = False) -> int:
     """Report every directory; 1 if any is missing or empty. Over ssh to the NAS, or here with
     `local` when copy-library runs on the NAS itself."""
     entries = paths(source_config)
-    command = ["bash", "-s"] if local else ["ssh", source_config.remote_hostname, "bash -s"]
-    result = run(command, input=script([path for _label, path in entries]),
-                 capture_output=True, text=True)
-    if result.returncode != 0 and not result.stdout:
-        print(f"could not read the source: {result.stderr.strip() or result.returncode}")
-        return 1
+    place = Place(None if local else source_config.remote_hostname)
+    # A source that cannot be reached is a TransportError: a message, and exit 1.
+    result = place.run_script(script([path for _label, path in entries]))
 
     counts = {}
     for line in result.stdout.splitlines():

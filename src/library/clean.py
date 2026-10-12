@@ -8,14 +8,17 @@ copying and cleaning must agree about what an Apple dropping is. `systeminfo.txt
 them and is never deleted: it is a platform's own metadata, not Apple's.
 
 Lists by default and removes nothing without `--yes`: the safe default is the one you get by not
-thinking about it.
+thinking about it. `--eject` ejects the card once it is clean, so cleaning is the last thing done
+before the card comes out -- after Finder has had its chance to write.
 """
 
 import os
 import shutil
 
 from library.exclusions import MACOS_DROPPINGS, dropping
+from library.programs import run
 from library.transport import is_remote
+from library.units import human
 
 
 def find(root: str) -> list[tuple[str, str, int]]:
@@ -44,8 +47,8 @@ def find(root: str) -> list[tuple[str, str, int]]:
     return found
 
 
-def clean(root: str, confirmed: bool) -> int:
-    """List what would go; delete it only with `--yes`."""
+def clean(root: str, confirmed: bool, eject: bool = False) -> int:
+    """List what would go; delete it only with `--yes`; then, with `eject`, eject the card."""
     if is_remote(root):
         print(f"`{root}` names a remote path. `clean` is local-only: it deletes, and a "
               "delete walk over ssh is the one place a mistyped path is expensive.\n"
@@ -57,22 +60,26 @@ def clean(root: str, confirmed: bool) -> int:
     if not os.path.isdir(root):
         print(f"`{root}` is not a directory.")
         return 1
+    if eject and not os.path.ismount(root):
+        # Before anything is removed: ejecting whatever volume holds a folder would surprise.
+        print(f"`{root}` is not a mounted volume, so --eject has nothing to eject.")
+        return 1
 
     found = find(root)
     if not found:
         print(f"{root}: nothing macOS left behind.")
-        return 0
+        return _eject(root) if eject else 0
 
     by_pattern: dict[str, list[int]] = {}
     for pattern, _path, size in found:
         by_pattern.setdefault(pattern, []).append(size)
     total = sum(size for _pattern, _path, size in found)
 
-    print(f"{root} holds {len(found)} things macOS left behind, {_human(total)}:")
+    print(f"{root} holds {len(found)} things macOS left behind, {human(total)}:")
     for pattern in MACOS_DROPPINGS:
         sizes = by_pattern.get(pattern)
         if sizes:
-            print(f"  {pattern:<18} {len(sizes):>5}  {_human(sum(sizes))}")
+            print(f"  {pattern:<18} {len(sizes):>5}  {human(sum(sizes))}")
 
     if not confirmed:
         # Every path, not a sample: this is the only chance to see what would go, and a
@@ -97,9 +104,16 @@ def clean(root: str, confirmed: bool) -> int:
         except OSError as error:
             failed += 1
             print(f"  could not remove {path}: {error}")
-    print(f"{root}: removed {removed} of {len(found)}, {_human(total)}"
+    print(f"{root}: removed {removed} of {len(found)}, {human(total)}"
           + (f"; {failed} failed" if failed else ""))
-    return 1 if failed else 0
+    if failed:
+        return 1
+    return _eject(root) if eject else 0
+
+
+def _eject(root: str) -> int:
+    """`diskutil eject`, which says what it did; 1 if it could not."""
+    return 0 if run(["diskutil", "eject", root]).returncode == 0 else 1
 
 
 def _size(path: str) -> int:
@@ -112,13 +126,3 @@ def _size(path: str) -> int:
 def _tree_bytes(path: str) -> int:
     return sum(_size(os.path.join(parent, name))
                for parent, _directories, files in os.walk(path) for name in files)
-
-
-def _human(count: int) -> str:
-    """Bytes as a person reads them. Decimal, to match `du -h --si` and the card's label."""
-    size = float(count)
-    for unit in ("B", "KB", "MB", "GB"):
-        if size < 1000 or unit == "GB":
-            return f"{size:.0f} {unit}" if unit == "B" else f"{size:.1f} {unit}"
-        size /= 1000
-    return f"{size:.1f} GB"

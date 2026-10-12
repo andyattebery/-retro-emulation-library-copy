@@ -4,24 +4,46 @@
 the target platform expects: ES-DE on Android and eleven layouts for handheld OSes and SteamOS
 suites.
 
-## Copying BIOS and ROMs
+## Setup
+
+- **[uv](https://docs.astral.sh/uv/)**: it runs the tool and its tests.
+- **rsync 3.2.3 or later**: `brew install rsync`, ahead of `/usr/bin` on PATH. macOS's own
+  `/usr/bin/rsync` is openrsync, which lacks `--mkpath`; `copy-library` refuses it by name.
+- **ssh key access to the NAS** named by `remote_hostname` in `config/source_config.yaml`, which
+  also says where on it the BIOS, ROMs and artwork are.
+- **Optional:** `uv tool install --editable .` from the checkout puts `copy-library` on PATH, so
+  it runs from any directory. Otherwise, run `uv run copy-library` inside the checkout.
+
+## Using it
+
+The usual path from a NAS to a card:
 
 ```sh
-uv run copy-library copy android /Volumes/SDCARD 3   # a card for an Android handheld
-uv run copy-library copy esde /Volumes/SDCARD 3      # any other ES-DE install
-uv run copy-library sizes 256gb                      # how big a preset's ROM sets are
-uv run copy-library systems                          # valid system names
-uv run copy-library check                            # is every source directory still there, and non-empty?
-uv run copy-library clean /Volumes/SDCARD            # remove what macOS left on the card (--yes to do it)
+uv run copy-library check                                        # every source directory there, and holding files?
+uv run copy-library presets                                      # what each preset holds
+uv run copy-library sizes 256gb --layout esde --destination /Volumes/SDCARD   # will it fit?
+uv run copy-library copy esde /Volumes/SDCARD 256gb --dry-run    # the plan: what goes where, what is left out
+uv run copy-library copy esde /Volumes/SDCARD 256gb              # copy it
+uv run copy-library leftovers esde /Volumes/SDCARD 256gb         # after changing preset or variant: what is still there
+uv run copy-library clean /Volumes/SDCARD --yes --eject          # remove what macOS left, then eject
+```
 
-# See what a run would do. --dry-run prints the commands; --rsync-dry-run asks rsync itself.
-uv run copy-library copy esde /Volumes/SDCARD 3 --dry-run
+`copy` checks before it starts:
+- that rsync is new enough;
+- that the card is mounted;
+- that the selection fits the card, which it measures. `--force` copies anyway.
 
+The copy prints one line per transfer and rsync's progress, then a summary: what was copied,
+what was left out and why, and anything that failed. `--verbose` shows each exact rsync command
+and the file list. `copy android /Volumes/SDCARD 3` is a card for an Android handheld.
+
+```sh
 # Only one kind of file. Repeat --only to select several.
 uv run copy-library copy android /Volumes/SDCARD all --only bios
 ```
 
-`uv run copy-library <command> --help` lists each command's arguments.
+`uv run copy-library <command> --help` lists each command's arguments; `systems` lists the system
+names, and `systems --variants` each one's ROM variants.
 
 `all` is a selector meaning every system, alongside the system presets. It is what you want
 with `--only bios`: BIOS is a few hundred megabytes where the ROM sets are not, so
@@ -100,8 +122,9 @@ parent-then-own with the *child* winning, so a preset that extends another can c
 and not card sizes — measured in September 2026, level-2 is 126.5 GB against the ~115 GB a
 128 GB card holds, and level-4 is 572.9 GB against a 512 GB card's ~480. Each card preset takes
 the largest set that fits, counting the ROMs, BIOS and scraped media a card actually receives.
-`uv run copy-library sizes 256gb` re-measures the ROM part live; it does not measure BIOS or
-media. The figures in the file are a dated comment, not a promise.
+`uv run copy-library sizes 256gb --layout esde` re-measures them live, ROMs, BIOS and media; add
+`--destination` to compare with a mounted card. The figures in the file are a dated comment, not
+a promise.
 
 The whole file is checked when it loads, every preset whether selected or not: unknown system
 names, unknown `extends` targets, cycles, an unknown key in a preset body, a variant for a

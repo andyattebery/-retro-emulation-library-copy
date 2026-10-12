@@ -98,8 +98,8 @@ system_presets:
   # level-4 is 572.9 GB (a 512 GB card holds ~480). Each of these three fits, with the ROM,
   # BIOS and ES-DE artwork a card actually receives counted together.
   #
-  # The totals are a measurement and they rot. `uv run copy-library sizes 256gb` re-measures the
-  # ROM part only; it does not measure BIOS or artwork.
+  # The totals are a measurement and they rot. `uv run copy-library sizes 256gb --layout esde`
+  # re-measures them: ROMs, BIOS and artwork.
 
   128gb:
     description: Fits a 128 GB card — level 2 plus the affordable 3D systems

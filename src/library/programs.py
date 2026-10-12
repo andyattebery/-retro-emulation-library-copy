@@ -1,12 +1,24 @@
-"""Running another program: rsync, ssh, bash."""
+"""Running another program: rsync, ssh, bash, diskutil."""
 
+import re
+import shutil
 import subprocess
 
 from library.errors import LibraryError
 
 
 class ProgramError(LibraryError):
-    """A program copy-library runs is not installed, or cannot be executed."""
+    """A program copy-library runs is not installed, cannot be executed, or is too old."""
+
+
+# One master connection per host, shared by every ssh a run starts -- rsync's included, through
+# `-e` -- so a run of 59 transfers makes one handshake, not 59. It lingers a minute after the last
+# use and then closes itself.
+SSH_OPTIONS = ("-o", "ControlMaster=auto", "-o", "ControlPath=/tmp/copy-library-%C",
+               "-o", "ControlPersist=60")
+
+# `--mkpath` arrived in rsync 3.2.3.
+MINIMUM_RSYNC = (3, 2, 3)
 
 
 def run(command: list[str], **kwargs) -> subprocess.CompletedProcess:
@@ -20,3 +32,27 @@ def run(command: list[str], **kwargs) -> subprocess.CompletedProcess:
     except PermissionError as error:
         raise ProgramError(
             f"`{error.filename or command[0]}` is on PATH but cannot be executed.") from None
+
+
+def ssh(host: str) -> list[str]:
+    """The ssh command line for `host`, sharing the run's connection."""
+    return ["ssh", *SSH_OPTIONS, host]
+
+
+def require_rsync() -> None:
+    """Refuse an rsync too old for `--mkpath` before anything runs, rather than once per transfer.
+
+    macOS's own `/usr/bin/rsync` is openrsync, which reports itself as "rsync version 2.6.9
+    compatible" and has no `--mkpath`.
+    """
+    output = run(["rsync", "--version"], capture_output=True, text=True).stdout
+    match = re.search(r"version (\d+)\.(\d+)\.(\d+)", output)
+    found = tuple(int(part) for part in match.groups()) if match else None
+    if found is not None and found >= MINIMUM_RSYNC:
+        return
+    path = shutil.which("rsync") or "rsync"
+    what = ("openrsync" if "openrsync" in output
+            else f"rsync {'.'.join(map(str, found))}" if found else "an rsync it cannot read")
+    needed = ".".join(map(str, MINIMUM_RSYNC))
+    raise ProgramError(f"`{path}` is {what}; copy-library needs rsync {needed} or later "
+                       f"(`brew install rsync`, ahead of it on PATH).")
