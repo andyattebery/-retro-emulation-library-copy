@@ -8,6 +8,8 @@ missing.
 """
 
 import ast
+import configparser
+import json
 import re
 import unicodedata
 from collections.abc import Callable
@@ -378,6 +380,250 @@ def rocknix(repo: Repo) -> Callable[[dict[str, Source]], Found]:
     return scan
 
 
+def _root(pattern: re.Pattern) -> Callable[[str], list[str]]:
+    """A finder for the BIOS root itself: each match is the root, folder ""."""
+    return lambda line: ["" for _ in pattern.findall(line)]
+
+
+SDCARD_BIOS = _folders_under("/mnt/SDCARD/BIOS")
+# The BIOS root itself: named bare, or holding a file directly (`BIOS/freej2me.jar`).
+sdcard_bios_root = _root(re.compile(r"""/mnt/SDCARD/BIOS(?:/[^/"'\s]+\.\w+)?/?(?=["'\s;,)\]]|$)"""))
+
+
+EMUDECK_BIOS = re.compile(r"""\$\{?biosPath\}?/((?:[\w.+-]+/)*[\w+-]+)(?=/|["'\s;,:)}\]]|$)""")
+emudeck_bios_root = _root(re.compile(r"""\$\{?biosPath\}?/?(?=["'\s;,:)}\]*]|$)"""))
+# ROM folders EmuDeck points an emulator at for BIOS: MAME's rompath, and Cemu's keys.txt.
+EMUDECK_ROMS_BIOS = (re.compile(r"\$\{?romsPath\}?/([\w-]+);\$\{?biosPath\}?"),
+                     re.compile(r"\$\{?romsPath\}?/([\w-]+)/keys\.txt"))
+
+
+def emudeck(repo: Repo) -> Callable[[dict[str, Source]], Found]:
+    """EmuDeck copies its `roms/` tree onto the card wholesale, so its folders are the ROM
+    folders. BIOS: `$biosPath` (the card's Emulation/bios) in its BIOS checker and in each
+    emulator's install script, and the ROM folders those scripts point an emulator at for BIOS."""
+    def scan(sources: dict[str, Source]) -> Found:
+        source = sources[repo.path]
+        found = Found()
+        for name in source.folders("roms/"):
+            found.add_rom(name, name, f"roms/{name}")
+        scripts = ["functions/checkBIOS.sh"] + [
+            path for path in source.files("functions/EmuScripts/") if path.endswith(".sh")]
+        references_into(found, source, scripts, "{dst}/Emulation/bios", EMUDECK_BIOS,
+                        emudeck_bios_root)
+        for path, text in source.read(scripts).items():
+            label = path.rsplit("/", 1)[-1].rsplit(".", 1)[0]
+            for number, line in enumerate(text.splitlines(), start=1):
+                if line.lstrip().startswith("#"):
+                    continue
+                for pattern in EMUDECK_ROMS_BIOS:
+                    for folder in pattern.findall(line):
+                        found.add_bios(f"{{dst}}/Emulation/roms/{folder}", label,
+                                       f"{path}:{number}")
+        return found
+    return scan
+
+
+def _json(text: str, path: str) -> dict:
+    try:
+        value = json.loads(text)
+    except json.JSONDecodeError as error:
+        raise ScannerProblem(f"{path} does not parse: {error.msg} at line {error.lineno}") from None
+    if not isinstance(value, dict):
+        raise ScannerProblem(f"{path} is not a JSON object")
+    return value
+
+
+def _line_of(text: str, fragment: str) -> int:
+    return next((number for number, line in enumerate(text.splitlines(), start=1)
+                 if fragment in line), 0)
+
+
+# Onion's documentation, in its own repository at the release, states two kinds of BIOS folder
+# in prose: one inside the BIOS root, and a ROM folder that holds BIOS too.
+ONION_DOC_BIOS = (re.compile(r"(?<!NOT in )`/?BIOS/((?:[\w-]+/)*[\w-]+)/?`"),
+                  re.compile(r"(?i)folder named `?([\w-]+)`? within the `?/?bios`? folder"))
+ONION_DOC_ROMS = re.compile(r"`/?Roms/([\w-]+)/?`")
+
+
+def onion(repo: Repo) -> Callable[[dict[str, Source]], Found]:
+    """Onion: one `config.json` per emulator, two levels down under `static/packages/Emu` and
+    `static/packages/RApp`, whose `rompath` names the folder under `Roms/` the launcher reads.
+    BIOS: `/mnt/SDCARD/BIOS` in its shipped configs (not `.tmp_update/`, its own tooling) and
+    launch scripts, and the BIOS folders its documentation states."""
+    def scan(sources: dict[str, Source]) -> Found:
+        source = sources[repo.path]
+        found = Found()
+        configs = [path for path in source.files("static/packages/")
+                   if path.endswith("/config.json")]
+        if not configs:
+            raise NotInTree(f"static/packages/*/config.json is not in {source.label}")
+        for path, text in source.read(configs).items():
+            config = _json(text, path)
+            folder = re.search(r"(?:^|/)Roms/([^/]+)", str(config.get("rompath", "")))
+            if folder:
+                found.add_rom(folder.group(1), str(config.get("label") or folder.group(1)),
+                              f"{path}:{_line_of(text, '\"rompath\"')}")
+        code = [path for path in source.files("static/configs/")
+                if not path.startswith("static/configs/.tmp_update/")
+                and path.endswith((".cfg", ".ini", ".json", ".conf", ".sh"))]
+        code += [path for path in source.files("static/packages/") if path.endswith("/launch.sh")]
+        references_into(found, source, code, "{dst}/BIOS", SDCARD_BIOS, sdcard_bios_root)
+        docs = [path for path in source.files("website/docs/04-emulators/") if path.endswith(".md")]
+        for path, text in source.read(docs).items():
+            label = path.rsplit("/", 1)[-1].rsplit(".", 1)[0]
+            for number, line in enumerate(text.splitlines(), start=1):
+                for pattern in ONION_DOC_BIOS:
+                    for folder in pattern.findall(line):
+                        add_bios_folders(found, "{dst}/BIOS", folder, label, f"{path}:{number}")
+                if re.search(r"(?i)\bbios\b", line):
+                    for folder in ONION_DOC_ROMS.findall(line):
+                        found.add_bios(f"{{dst}}/Roms/{folder}", label, f"{path}:{number}")
+        return found
+    return scan
+
+
+def spruce(repo: Repo) -> Callable[[dict[str, Source]], Found]:
+    """spruceOS: one `Emu/<DIR>/config.json` per system. It states no rompath: the ROM folder
+    is the directory, and every name in `alternativeFolderNames` is one too, since its UI reads a
+    system from each. BIOS: `requiredfiles` under `/mnt/SDCARD/BIOS`, the `BIOS/` folders it
+    ships, and its launch scripts in `spruce/scripts/`."""
+    def scan(sources: dict[str, Source]) -> Found:
+        source = sources[repo.path]
+        found = Found()
+        configs = [path for path in source.files("Emu/")
+                   if path.endswith("/config.json") and path.count("/") == 2]
+        if not configs:
+            raise NotInTree(f"Emu/*/config.json is not in {source.label}")
+        for path, text in source.read(configs).items():
+            config = _json(text, path)
+            folder = path.split("/")[1]
+            label = str(config.get("label") or folder)
+            found.add_rom(folder, label, path)
+            others = config.get("alternativeFolderNames") or []
+            for other in others if isinstance(others, list) else []:
+                found.add_rom(str(other), label, path)
+        references_into(found, source, configs, "{dst}/BIOS", SDCARD_BIOS, sdcard_bios_root)
+        for name in source.folders("BIOS/"):
+            add_bios_folders(found, "{dst}/BIOS", name, name, f"BIOS/{name}")
+        scripts = [path for path in source.files("spruce/scripts/") if path.endswith(".sh")]
+        references_into(found, source, scripts, "{dst}/BIOS", SDCARD_BIOS, sdcard_bios_root)
+        return found
+    return scan
+
+
+RETRODECK_BIOS = re.compile(r"""\$\{?bios_path\}?/((?:[\w.+-]+/)*[\w+-]+)(?=/|["'\s;,:)}\]\\]|$)""")
+retrodeck_bios_root = _root(re.compile(r"""\$\{?bios_path\}?(?=["'\s;,:)}\]]|$)"""))
+
+
+def _bios_entries(node: object):
+    """Every entry in a list under a `bios` key, wherever it sits in a manifest."""
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key == "bios" and isinstance(value, list):
+                yield from (entry for entry in value if isinstance(entry, dict))
+            else:
+                yield from _bios_entries(value)
+    elif isinstance(node, list):
+        for item in node:
+            yield from _bios_entries(item)
+
+
+def retrodeck_scan(sources: dict[str, Source]) -> Found:
+    """RetroDECK: ROM folders from its ES-DE fork's Linux `es_systems.xml`. BIOS from the
+    components it ships (`archive_*` hold ones it does not): each `component_manifest.json`
+    BIOS entry's `paths` -- under `$bios_path`, `$roms_path` or `$saves_path` -- or, without
+    them, its file's folder under the BIOS root; and the `$bios_path` folders each
+    `component_prepare.sh` makes and points emulators at."""
+    found = Found()
+    es = "resources/systems/linux/es_systems.xml"
+    es_systems_into(found, sources[RETRODECK_ES_DE.path].read([es])[es], es, "{dst}/roms")
+    components = sources[RETRODECK_COMPONENTS.path]
+    shipped = [path for path in components.files() if not path.startswith("archive_")]
+    manifests = [path for path in shipped if path.endswith("/component_manifest.json")]
+    if not manifests:
+        raise NotInTree(f"*/component_manifest.json is not in {components.label}")
+    for path, text in components.read(manifests).items():
+        for entry in _bios_entries(_json(text, path)):
+            label = str(entry.get("system") or entry.get("description") or "bios")
+            filename = str(entry.get("filename") or "")
+            locations = entry.get("paths")
+            if not isinstance(locations, list):
+                add_bios_folders(found, "{dst}/bios", filename.rpartition("/")[0], label,
+                                 f"{path}:{_line_of(text, json.dumps(filename))}")
+                continue
+            for location in (str(item) for item in locations):
+                at = f"{path}:{_line_of(text, json.dumps(location))}"
+                variable, _, folder = location.partition("/")
+                if variable == "$bios_path":
+                    add_bios_folders(found, "{dst}/bios", folder, label, at)
+                elif variable == "$roms_path" and folder:
+                    found.add_bios(f"{{dst}}/roms/{folder}", label, at)
+                elif variable == "$saves_path" and folder:
+                    parts = folder.split("/")
+                    for depth in range(1, len(parts) + 1):
+                        found.add_bios("/".join(["{dst}/saves", *parts[:depth]]), label, at)
+    prepare = [path for path in shipped if path.endswith("/component_prepare.sh")]
+    references_into(found, components, prepare, "{dst}/bios", RETRODECK_BIOS,
+                    retrodeck_bios_root)
+    return found
+
+
+# muOS's launch scripts: only a component a `/` follows is a folder; `bios/prboom.wad` is a file.
+MUOS_BIOS = (re.compile(r"\$\{?MUOS_STORE_DIR\}?/bios/((?:[\w-]+/)*[\w-]+)/"),
+             re.compile(r"\$\{?BIOS_DIR\}?/((?:[\w-]+/)*[\w-]+)/"))
+
+
+def _assign_ini(text: str, path: str) -> configparser.ConfigParser:
+    parser = configparser.ConfigParser(allow_no_value=True, delimiters=("=",),
+                                       interpolation=None, strict=False)
+    parser.optionxform = str   # aliases are folder names: keep their case
+    try:
+        parser.read_string(text, source=path)
+    except configparser.Error as error:
+        raise ScannerProblem(f"{path} does not parse: {' '.join(str(error).split())}") from None
+    return parser
+
+
+def muos_scan(sources: dict[str, Source]) -> Found:
+    """muOS makes no ROM folders: it assigns a folder by matching its name against each
+    system's aliases (`[friendly]` in its `assign/<System>/global.ini`), so every alias is a ROM
+    folder. That assign data is in MustardOS/extra up to 2601 and back in MustardOS/internal
+    from 2606; the scanner reads internal's whenever internal holds any. BIOS: the files each
+    system's `[bios]` lists, under `MUOS/bios`; the folders muOS ships there; and the folders
+    its launch scripts use."""
+    found = Found()
+    internal = sources[MUOS_INTERNAL.path]
+    held = internal.files("share/info/assign/")
+    in_internal = [path for path in held if path.endswith("/global.ini")]
+    if in_internal:
+        assign, inis = internal, in_internal
+    else:
+        others = internal.read([path for path in held if not path.endswith("/global.ini")])
+        if any(text.strip() not in ("", "{}", "[]") for text in others.values()):
+            raise ScannerProblem(f"muOS's assign data is in {MUOS_INTERNAL.path} at "
+                                 f"{internal.commit[:8]} ({', '.join(sorted(others))}) in a form "
+                                 "this scanner does not read yet: see docs/scanning.md")
+        assign = sources[MUOS_EXTRA.path]
+        inis = [path for path in assign.files("system/") if path.endswith("/global.ini")]
+    if not inis:
+        raise NotInTree(f"system/*/assign/*/global.ini is not in {assign.label}")
+    for path, text in assign.read(inis).items():
+        ini = _assign_ini(text, path)
+        label = ini.get("global", "name", fallback=path.split("/")[-2])
+        lines = text.splitlines()
+        for alias in (ini["friendly"] if ini.has_section("friendly") else []):
+            found.add_rom(alias, label, f"{path}:{lines.index(alias) + 1 if alias in lines else 0}")
+        for key, value in (ini["bios"].items() if ini.has_section("bios") else []):
+            if key.startswith("file_") and value:
+                add_bios_folders(found, "{dst}/MUOS/bios", value.rpartition("/")[0], label,
+                                 f"{path}:{_line_of(text, f'{key}=')}")
+    for name in internal.folders("init/MUOS/bios/"):
+        add_bios_folders(found, "{dst}/MUOS/bios", name, name, f"init/MUOS/bios/{name}")
+    scripts = [path for path in internal.files("script/") if path.endswith(".sh")]
+    references_into(found, internal, scripts, "{dst}/MUOS/bios", *MUOS_BIOS)
+    return found
+
+
 def batocera_like(repo: Repo, es_systems_path: str, table: str,
                   configgen: str) -> Callable[[dict[str, Source]], Found]:
     """Batocera, and Knulli, its fork: ROM folders from `es_systems.yml`; BIOS from the
@@ -399,12 +645,6 @@ def batocera_like(repo: Repo, es_systems_path: str, table: str,
 
 # ---------------------------------------------------------------------------------------------
 # The platforms
-
-
-def _unwritten(name: str) -> Callable[[dict[str, Source]], Found]:
-    def scan(_sources: dict[str, Source]) -> Found:
-        raise ScannerProblem(f"{name} has no scanner yet")
-    return scan
 
 
 def _platform(name: str, repos: list[Repo], newest: Callable[[], Release],
@@ -430,7 +670,7 @@ PLATFORMS: dict[str, Platform] = {platform.name: platform for platform in (
                             "package/batocera/core/batocera-scripts/scripts/batocera-systems",
                             "package/batocera/core/batocera-configgen/configgen/configgen/")),
     # EmuDeck installs `main`; its release tags are early-access builds behind it.
-    _platform("emudeck", [EMUDECK], branch(EMUDECK, "main"), _unwritten("emudeck")),
+    _platform("emudeck", [EMUDECK], branch(EMUDECK, "main"), emudeck(EMUDECK)),
     # The Android es_systems.xml: the owner's ES-DE devices are Android handhelds, and ES-DE
     # ships one file per platform, each declaring the same ROM folders.
     _platform("esde", [ES_DE], newest_tag(ES_DE, r"v(\d+)\.(\d+)\.(\d+)"),
@@ -441,11 +681,11 @@ PLATFORMS: dict[str, Platform] = {platform.name: platform for platform in (
                             "package/system/knulli-scripts/scripts/knulli-systems",
                             "package/system/knulli-configgen/configgen/configgen/")),
     _platform("minui", [MINUI], github_release(MINUI), skeleton(MINUI)),
-    _platform("muos", [MUOS_EXTRA, MUOS_INTERNAL], muos_newest, _unwritten("muos")),
+    _platform("muos", [MUOS_EXTRA, MUOS_INTERNAL], muos_newest, muos_scan),
     _platform("nextui", [NEXTUI], github_release(NEXTUI), skeleton(NEXTUI)),
-    _platform("onion", [ONION], github_release(ONION), _unwritten("onion")),
+    _platform("onion", [ONION], github_release(ONION), onion(ONION)),
     _platform("retrodeck", [RETRODECK_ES_DE, RETRODECK_COMPONENTS], retrodeck_newest,
-              _unwritten("retrodeck")),
+              retrodeck_scan),
     _platform("rocknix", [ROCKNIX], github_release(ROCKNIX), rocknix(ROCKNIX)),
-    _platform("spruce", [SPRUCE], github_release(SPRUCE), _unwritten("spruce")),
+    _platform("spruce", [SPRUCE], github_release(SPRUCE), spruce(SPRUCE)),
 )}

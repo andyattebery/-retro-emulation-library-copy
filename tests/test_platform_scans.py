@@ -149,6 +149,133 @@ def test_batocera_gives_es_systems_folders_the_table_and_configgens_bios():
                                   "{dst}/bios/pico-8"]
 
 
+def test_onion_gives_each_configs_rom_folder_and_bios_from_configs_and_its_own_docs():
+    found = scan("onion", {"OnionUI/Onion": {
+        "static/packages/Emu/Arcade (MAME 2003-Plus)/Emu/ARCADE/config.json":
+            '{\n"label":"Arcade",\n"rompath":"../../Roms/ARCADE"\n}\n',
+        "static/packages/RApp/.Arcade (FBA)/RApp/ARCADE/config.json":
+            '{\n"label":"ARCADE FB",\n"rompath":"../../Roms/FBALPHA"\n}\n',
+        "static/configs/RetroArch/.retroarch/retroarch.cfg":
+            'system_directory = "/mnt/SDCARD/BIOS"\n',
+        "static/configs/.tmp_update/tool.sh": 'X=/mnt/SDCARD/BIOS/not-read/\n',
+        "website/docs/04-emulators/02-consoles/36-snk-neo-geo-cd.md":
+            "- Bios: (`neocd.bin`) placed in a folder named neocd within the bios folder\n",
+        "website/docs/04-emulators/02-consoles/35-snk-neo-geo.md":
+            "keep the `neogeo.zip` bios in both the `/BIOS` folder and the `/Roms/NEOGEO` folder\n"
+            "placed in BIOS/np2 NOT in `BIOS/np2kai`\n",
+    }})
+    assert sorted(found.roms) == ["ARCADE", "FBALPHA"]
+    assert found.roms["FBALPHA"].label == "ARCADE FB"
+    assert found.roms["ARCADE"].at.endswith("config.json:3")
+    assert sorted(found.bios) == ["{dst}/BIOS", "{dst}/BIOS/neocd", "{dst}/Roms/NEOGEO"]
+
+
+def test_spruce_gives_each_config_folder_its_other_names_and_required_bios():
+    found = scan("spruce", {"spruceUI/spruceOS": {
+        "Emu/NDS/config.json": '{"label": "DS", "alternativeFolderNames": ["NDSI", "nds"],\n'
+                               ' "requiredfiles": [["/mnt/SDCARD/BIOS/nds/bios9.bin"]]}\n',
+        "Emu/J2ME/config.json": '{"label": "J2ME",\n "requiredfiles": [["/mnt/SDCARD/BIOS/freej2me.jar"]]}\n',
+        "Emu/J2ME/jre32/README": "a runtime, not a system",
+        "BIOS/dc/.gitkeep": "",
+        "spruce/scripts/emu/flycast.sh": 'mount --bind /mnt/SDCARD/BIOS/dc "$HOME/data"\n',
+    }})
+    assert sorted(found.roms) == ["J2ME", "NDS", "NDSI", "nds"]
+    assert found.roms["NDSI"].label == "DS"
+    assert sorted(found.bios) == ["{dst}/BIOS", "{dst}/BIOS/dc", "{dst}/BIOS/nds"]
+
+
+def test_emudeck_gives_its_roms_listing_and_the_bios_folders_its_scripts_use():
+    found = scan("emudeck", {"dragoonDorise/EmuDeck": {
+        "roms/3do/systeminfo.txt": "", "roms/arcade/systeminfo.txt": "", "roms/wiiu/x": "",
+        "functions/checkBIOS.sh": '\tfor entry in "$biosPath/"*\n'
+                                  '\tlocal FIRMWARE="$biosPath/yuzu/firmware"\n',
+        "functions/EmuScripts/emuDeckMAME.sh":
+            '    newGameDirOpt="$gameDirOpt""${romsPath}/arcade;${biosPath};${biosPath}/mame"\n',
+        "functions/EmuScripts/emuDeckCemu.sh":
+            '\t\t\tif [ -f "${romsPath}/wiiu/keys.txt" ]; then\n'
+            '# cp "$biosPath/commented/x" .\n',
+    }})
+    assert sorted(found.roms) == ["3do", "arcade", "wiiu"]
+    assert sorted(found.bios) == ["{dst}/Emulation/bios", "{dst}/Emulation/bios/mame",
+                                  "{dst}/Emulation/bios/yuzu", "{dst}/Emulation/bios/yuzu/firmware",
+                                  "{dst}/Emulation/roms/arcade", "{dst}/Emulation/roms/wiiu"]
+
+
+MANIFEST = """{
+  "retroarch": {"cores": {"bios": [
+    {"filename": "neogeo.zip", "system": "neogeo",
+     "paths": ["$roms_path/neogeo", "$bios_path"]},
+    {"filename": "dc/dc_boot.bin", "system": "dreamcast"}
+  ]}},
+  "dolphin": {"preset_actions": {"bios": [
+    {"filename": "IPL.bin", "system": "gc",
+     "paths": ["$saves_path/gc/dolphin/EU", "$saves_paths_path/gc"]}
+  ]}}
+}
+"""
+
+
+def test_retrodeck_gives_its_es_de_forks_folders_and_its_components_bios():
+    found = scan("retrodeck", {
+        "RetroDECK/ES-DE": {"resources/systems/linux/es_systems.xml": ES_SYSTEMS.replace(
+            "'%GAMEDIRRAW%;%ROMPATHRAW%/arcade'", r"%GAMEDIR%\;%ROMPATH%/arcade")},
+        "RetroDECK/components": {
+            "retroarch/component_manifest.json": MANIFEST,
+            "cemu/component_prepare.sh": 'set_setting_value "$cemu_config" "mlc_path" "$bios_path/cemu"\n',
+            "archive_old/yuzu/component_prepare.sh": 'mkdir "$bios_path/yuzu"\n',
+        }})
+    assert sorted(found.roms) == ["3do", "arcade"]
+    # A manifest's paths where it gives them, else its file's folder; a misspelt path variable
+    # cannot expand and is not read, and an archived component is not shipped.
+    assert sorted(found.bios) == ["{dst}/bios", "{dst}/bios/cemu", "{dst}/bios/dc",
+                                  "{dst}/roms/arcade", "{dst}/roms/neogeo", "{dst}/saves/gc",
+                                  "{dst}/saves/gc/dolphin", "{dst}/saves/gc/dolphin/EU"]
+
+
+GLOBAL_INI = ("[global]\nname=Atari 5200\ncatalogue=Atari 5200\n\n"
+              "[bios]\nfile_0=5200.rom\nhash_0=281f\nfile_1=same_cdi/bios/dc_boot.bin\n\n"
+              "[friendly]\nfiftytwohundred\natari5200\n")
+MUOS_INTERNAL = {
+    "init/MUOS/bios/PPSSPP/.keep": "",
+    "script/launch/ext-flycast.sh": 'FLYCAST_BIOS_PATH="$MUOS_STORE_DIR/bios/dc/" ./flycast\n'
+                                    'cp "$MUOS_STORE_DIR/bios/prboom.wad" .\n',
+    "share/info/assign/assign.json": "{}\n",
+}
+
+
+def test_muos_gives_each_alias_as_a_rom_folder_and_bios_from_assign_init_and_scripts():
+    found = scan("muos", {
+        "MustardOS/extra": {"system/base/Atari 5200/assign/Atari 5200/global.ini": GLOBAL_INI},
+        "MustardOS/internal": MUOS_INTERNAL})
+    assert sorted(found.roms) == ["atari5200", "fiftytwohundred"]
+    assert found.roms["atari5200"].label == "Atari 5200"
+    # A bare BIOS file is the root; only a component a `/` follows is a folder.
+    assert sorted(found.bios) == ["{dst}/MUOS/bios", "{dst}/MUOS/bios/PPSSPP", "{dst}/MUOS/bios/dc",
+                                  "{dst}/MUOS/bios/same_cdi", "{dst}/MUOS/bios/same_cdi/bios"]
+
+
+def test_muos_reads_assign_data_from_internal_once_internal_holds_it():
+    found = scan("muos", {
+        "MustardOS/extra": {"system/base/Atari 5200/assign/Atari 5200/global.ini": GLOBAL_INI},
+        "MustardOS/internal": {**MUOS_INTERNAL, "share/info/assign/Atari 2600/global.ini":
+                               "[global]\nname=Atari 2600\n\n[friendly]\natari2600\n"}})
+    assert sorted(found.roms) == ["atari2600"]
+
+
+def test_muos_assign_data_in_internal_in_a_form_not_read_is_a_problem():
+    with pytest.raises(platform_scans.ScannerProblem, match="internal"):
+        scan("muos", {
+            "MustardOS/extra": {"system/base/Atari 5200/assign/Atari 5200/global.ini": GLOBAL_INI},
+            "MustardOS/internal": {**MUOS_INTERNAL,
+                                   "share/info/assign/assign.json": '{"atari2600": {}}\n'}})
+
+
+def test_a_config_that_is_not_json_is_a_problem():
+    with pytest.raises(platform_scans.ScannerProblem, match="Emu/NDS/config.json"):
+        scan("spruce", {"spruceUI/spruceOS": {"Emu/NDS/config.json": "{not json",
+                                              "BIOS/dc/.gitkeep": ""}})
+
+
 def test_es_systems_that_does_not_parse_is_a_problem():
     with pytest.raises(platform_scans.ScannerProblem, match="does not parse"):
         scan("esde", {"es-de/emulationstation-de": {ESDE_PATH: ES_SYSTEMS[:200]}})
