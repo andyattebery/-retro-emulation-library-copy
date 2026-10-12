@@ -89,7 +89,8 @@ Each one is checked whole when it loads.
 - `copy_library.py` holds the parser, one function per subcommand, and `main`, which catches
   `LibraryError` in one place. `copy` has no module of its own: it is the order of the steps under
   "A copy, in order" below.
-- `scan.py` is `scan-layouts`: `releases`, `scan` and `accept`, and the report's layout.
+- `scan.py` is `scan-layouts`: `releases`, `scan`, `accept` and `folders`, and the report's
+  layout.
 
 ## Rules the structure keeps
 

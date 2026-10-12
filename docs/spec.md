@@ -251,6 +251,7 @@ exit 2.
 scan-layouts releases
 scan-layouts scan <platform> [--reviewed]
 scan-layouts accept <platform>
+scan-layouts folders <platform> [--newest]
 ```
 
 `docs/scanning.md` is how an agent runs a scan, reads its report, fixes a scanner and maps.
@@ -323,6 +324,15 @@ It exits 1.
 
 **Why.** Otherwise a platform that moved its files would look like a platform that removed all its
 folders.
+
+### Every folder a platform has, on demand
+
+**What.** `folders <platform>` prints every ROM and BIOS folder the platform's scanner finds at
+the reviewed release, or at the newest with `--newest`. Each comes with its label, where it was
+found, and the systems the mapping sends to it.
+
+**Why.** No list of folders is stored, and mapping a system the layout does not map yet needs
+every folder the platform has.
 
 ### Mapping stays a judgement
 

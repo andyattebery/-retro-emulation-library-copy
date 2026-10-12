@@ -217,6 +217,7 @@ newest release:
 scan-layouts releases          # which platforms have released since their layout was reviewed
 scan-layouts scan batocera     # what changed in its folders, and whether the mapping still holds
 scan-layouts accept batocera   # record the release as reviewed, once the mapping is right
+scan-layouts folders batocera  # every folder it has, and the systems mapped to each
 ```
 
 It reads the platforms' source from GitHub and GitLab, only the files it needs, and keeps them in

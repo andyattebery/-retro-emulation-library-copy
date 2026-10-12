@@ -161,6 +161,30 @@ def test_a_layout_never_reviewed_is_told_how_to_start(platform, capsys, tmp_path
     assert code == 1 and "never been reviewed" in out and "accept" in out
 
 
+def test_folders_lists_every_folder_with_where_it_was_found_and_what_it_is_mapped_to(
+        platform, capsys):
+    code, out = run(capsys, "folders", "made-up")
+    assert code == 0 and "made-up at v1" in out
+    rows = {line.split()[0]: line for line in out.splitlines() if line.startswith("  ")}
+    assert "SNES" in rows["snes"] and "systems.xml:4" in rows["snes"]
+    assert rows["snes"].rstrip().endswith("nintendo_snes")
+    assert rows["gb"].rstrip().endswith("systems.xml:2")          # found, mapped to nothing
+    assert rows["{dst}/bios/dc"].rstrip().endswith("sega_dreamcast")
+    assert "the owner's convention" in out                         # mapped, not from source
+
+
+def test_folders_newest_lists_the_newest_release(platform, capsys):
+    platform["tables"][NEW] = found(["snes", "gbc"], ["{dst}/bios"])
+    code, out = run(capsys, "folders", "made-up", "--newest")
+    assert code == 0 and "made-up at v2" in out and "gbc" in out and "  gb " not in out
+
+
+def test_folders_with_a_scanner_problem_is_a_message(platform, capsys):
+    platform["tables"][OLD] = NotInTree("systems.xml is not in owner/repo at 11111111")
+    code, out = run(capsys, "folders", "made-up")
+    assert code == 1 and "systems.xml is not in" in out
+
+
 def test_an_unknown_platform_is_argparses_usage_error(capsys):
     with pytest.raises(SystemExit) as stop:
         scan.main(["scan", "nope"])

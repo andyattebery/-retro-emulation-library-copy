@@ -27,7 +27,7 @@ uv run pytest                                # the suite; needs no device and no
 uv run pytest tests/test_copy_plan.py        # one file
 uv run pytest tests/test_cli.py -k dry_run   # the tests whose names match
 uv run copy-library <command> --help
-uv run scan-layouts releases                 # then: scan <platform>, accept <platform>
+uv run scan-layouts releases                 # then: scan, folders, accept <platform>
 ```
 
 There is no build step, and no linter is configured.

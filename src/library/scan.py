@@ -37,6 +37,11 @@ def build_parser() -> argparse.ArgumentParser:
                       help="only check the mapping against the reviewed release")
     accept = commands.add_parser("accept", help="record the newest release as reviewed")
     accept.add_argument("platform", choices=names, metavar="platform", help=", ".join(names))
+    folders = commands.add_parser(
+        "folders", help="every folder a platform has, and the systems mapped to each")
+    folders.add_argument("platform", choices=names, metavar="platform", help=", ".join(names))
+    folders.add_argument("--newest", action="store_true",
+                         help="at the newest release rather than the reviewed one")
     return parser
 
 
@@ -140,6 +145,34 @@ def _accept(args: argparse.Namespace) -> int:
     return 0
 
 
+def _folders(args: argparse.Namespace) -> int:
+    """Every ROM and BIOS folder the platform's scanner finds, each with its label, where it was
+    found, and the systems the mapping sends to it (none for a folder nothing is mapped to). No
+    list of folders is stored, so this is how to see them all when mapping a new system."""
+    platform = platform_scans.PLATFORMS[args.platform]
+    review = reviews.load(args.platform)
+    if args.newest:
+        release = platform.newest()
+    elif review.reviewed is None:
+        raise ScanError(f"{args.platform} has never been reviewed: "
+                        f"`scan-layouts folders {args.platform} --newest` lists its newest release")
+    else:
+        release = Release(review.reviewed.release, review.reviewed.commits, {})
+    try:
+        found = _found(platform, release)
+    except (NotInTree, ScannerProblem) as problem:
+        raise ScanError(f"{args.platform} at {release.name}: the scanner has a problem: "
+                        f"{problem}") from None
+    print(f"{args.platform} at {release.name}: " + _counts(found))
+    for title, folders, mapped in (("ROM folders", found.roms, review.roms),
+                                   ("BIOS folders", found.bios, review.bios)):
+        _section(f"{title} (folder, label, where found, systems mapped to it)",
+                 [(name, folder.label, folder.at, ", ".join(mapped.get(name, [])))
+                  for name, folder in sorted(folders.items(), key=lambda item: item[0].casefold())])
+    _not_from_source(review)
+    return 0
+
+
 def _found(platform: platform_scans.Platform, release: Release) -> Found:
     """The platform's folders at a release: each repository fetched at its commit, then
     scanned. A scan that finds no ROM folder or no BIOS folder is a problem, not a platform
@@ -180,7 +213,7 @@ def _commits(commits: dict[str, str]) -> str:
     return ", ".join(f"{repo} {commit[:8]}" for repo, commit in sorted(commits.items()))
 
 
-COMMANDS = {"releases": _releases, "scan": _scan, "accept": _accept}
+COMMANDS = {"releases": _releases, "scan": _scan, "accept": _accept, "folders": _folders}
 
 
 if __name__ == "__main__":

@@ -135,7 +135,15 @@ platform's source is the cost this process exists to avoid.
 
 The mapping is `systems` in `discovered/library_layouts/<layout>.json`: each System (the names
 `uv run copy-library systems` lists) -> its `rom_dirs` and `bios_dirs`. The layout's folder
-templates (`roms`, `default_bios_dir`) say where those land on a card.
+templates (`roms`, `default_bios_dir`) say where those land on a card. [layouts.md](layouts.md)
+describes the document field by field.
+
+To see every folder the platform has, each with its label, where it was found and the systems
+mapped to it:
+```sh
+uv run scan-layouts folders <platform> --newest   # the newest release, when mapping its changes
+uv run scan-layouts folders <platform>            # the reviewed release
+```
 
 Map a folder yourself only when the match is certain:
 - its label names the system ("Nintendo GameCube" for `nintendo_gamecube`); or
