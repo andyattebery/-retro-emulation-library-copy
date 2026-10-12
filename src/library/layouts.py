@@ -20,7 +20,6 @@ A document says where one platform keeps each system's ROMs, BIOS and artwork:
 - **What `scan-layouts` reads** (`reviews.py`): `reviewed`, the release the mapping was checked
   against, which only `scan-layouts accept` writes; and `not_in_source`, the mapped folders no
   source states, each with its reason.
-- **The record an earlier scanner left**: `source`, `rom_dirs` and `bios_dirs`. Nothing reads it.
 
 `copy-library` reads only the mapping and the templates, asking per System through
 `LibraryLayout`, and checks only those: a slip in the scan fields must not block a copy.
@@ -34,11 +33,9 @@ from library.errors import LibraryError, read_text
 from library.paths import LIBRARY_LAYOUT_DIR
 from library.systems import System
 
-# Bumped only for a change that would make an older reader *misread* a document; a new optional
-# field is not one. 4 kept the facts (`rom_dirs`, `bios_dirs`) apart from the mapping
-# (`systems`). 5 put everything `scan` reads into `source`, and lets a system name BIOS dirs
-# without ROM dirs. 6 made `source` a list of reads -- config, code and docs -- and a scanned dir
-# names the read it came from.
+# Bumped only for a change that would make an older reader *misread* a document. A new optional
+# field is not one, and nor is removing a field no reader reads: 4 to 6 reshaped the record an
+# earlier scanner kept in the documents, which copy-library never read and which is gone.
 FORMAT = 6
 
 # Where a library layout takes scraped media from. Three shapes, because the copier has three:
@@ -176,8 +173,8 @@ def load(library_layout: str) -> dict:
     and a base's problem was reported against the document that named it.
 
     A document `based_on` another takes the base's fields and each system's `rom_dirs`, under its
-    own label, BIOS dirs and anything else it states. The base's BIOS dirs, its default and every
-    system's `bios_dirs` are the base's claims about the base's tree, so none is carried over --
+    own label, BIOS dirs and anything else it states. The base's `default_bios_dir` and every
+    system's `bios_dirs` describe the base's tree, so neither is carried over --
     `android` is ES-DE's dirs with BIOS per system, and ES-DE's arcade BIOS sitting with the ROMs is
     exactly what Android does not do.
     """
@@ -194,7 +191,7 @@ def load(library_layout: str) -> dict:
                             "itself based on another; one level only")
     _check(base_name, base)
     merged = {key: value for key, value in base.items()
-              if key not in ("systems", "bios_dirs", "default_bios_dir")}
+              if key not in ("systems", "default_bios_dir")}
     merged["systems"] = {system: {"rom_dirs": list(entry["rom_dirs"])}
                          for system, entry in systems(base).items() if entry.get("rom_dirs")}
     merged.update(document)

@@ -55,8 +55,7 @@ Each one is checked whole when it loads.
 - `layouts.py`: the layout documents in `discovered/library_layouts/`. It reads a document,
   checks the fields copy-library reads, and merges in its `based_on` base. `LibraryLayout` then
   answers per system from it, giving its ROM, BIOS and media folders, and `open_layout` builds one
-  by name. The fields scan-layouts reads, and the record an earlier scanner left, are not checked
-  here.
+  by name. The fields scan-layouts reads are not checked here.
 
 ### Scanning
 

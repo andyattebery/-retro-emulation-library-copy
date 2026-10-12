@@ -16,13 +16,9 @@ from library.systems import System
 
 
 def _document(**over) -> dict:
-    """A valid document: two ROM dirs, a BIOS root and one BIOS subdir. Its `source` and facts are
-    the shape a scan writes; nothing here checks them."""
+    """A valid document: two ROM dirs, a BIOS root and one BIOS subdir."""
     document = {
         "format": layouts.FORMAT, "label": "Made Up", "roms": "{dst}/roms/{dir}",
-        "source": {"repo": "someone/platform", "host": "github.com", "ref": "v1", "reads": []},
-        "rom_dirs": {"snes": {"at": "systems.cfg:1"}, "pce": {"at": "systems.cfg:2"}},
-        "bios_dirs": {"{dst}/bios": {"from": "owner", "basis": "a person decided"}},
         "default_bios_dir": "{dst}/bios",
         "systems": {"nintendo_snes": {"rom_dirs": ["snes"]},
                     "nec_turbografx_16": {"rom_dirs": ["pce"], "bios_dirs": ["{dst}/bios/pce"]},
@@ -109,10 +105,10 @@ def test_a_template_with_a_placeholder_fill_does_not_know_is_refused(write_docum
     assert "{bios_subdir}" in _refusal("made-up")
 
 
-def test_the_scan_fields_are_kept_but_not_enforced(write_document):
-    """`source` and the facts are data for re-running a scan; copying never reads them, so a
+def test_copying_ignores_the_scan_fields(write_document):
+    """`reviewed` and `not_in_source` are scan-layouts' data; copying never reads them, so a
     malformed one does not stop a copy."""
-    write_document("made-up", _document(source=5, rom_dirs="x", bios_dirs=[]))
+    write_document("made-up", _document(reviewed=5, not_in_source="x"))
     assert open_layout("made-up", "/sd").roms_directories(System.NINTENDO_SNES) == ["/sd/roms/snes"]
 
 

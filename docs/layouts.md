@@ -23,7 +23,6 @@ scanner (see [architecture.md](architecture.md#where-a-change-goes)).
 | `systems` | The mapping: each system's ROM and BIOS folders (see below). | both | a person, or an agent following [scanning.md](scanning.md) |
 | `reviewed` | The platform release the mapping was last checked against. | scan-layouts | `scan-layouts accept` only |
 | `not_in_source` | Mapped folders that no platform source states, each with the reason. | scan-layouts | a person |
-| `source`, `rom_dirs`, `bios_dirs` | The record an earlier scanner left. | nothing | nothing; kept until the owner removes it |
 
 ## Placeholders
 
@@ -106,6 +105,14 @@ A document can start from another one:
 So `sony_playstation`'s BIOS goes to `/Volumes/SDCARD/BIOS/sony_playstation`, while its ROMs and
 media go exactly where ES-DE puts them.
 
+**Why Android stages BIOS per system** (the owner's reasoning):
+- Most Android emulators cannot read this tree. Only an app with all-files access can open it by
+  path (`shared_access`), and most have none.
+- So each emulator's BIOS has to be copied out of the tree into that emulator's own directory.
+- Staged per system, an app that wants 4 MB of PS1 BIOS does not receive all 137 MB.
+
+No other destination needs this: the rest read their BIOS directory directly.
+
 ## `reviewed` and `not_in_source`
 
 These are the fields scan-layouts adds. From `esde.json`:
@@ -151,7 +158,7 @@ scan-layouts also checks its own two fields:
   repository;
 - every key in `not_in_source` must be a folder the mapping uses, with a reason.
 
-copy-library ignores both fields, and the old record, so a slip in them never blocks a copy.
+copy-library ignores both fields, so a slip in them never blocks a copy.
 
 ## How a document is written
 

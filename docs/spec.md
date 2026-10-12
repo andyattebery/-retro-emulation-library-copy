@@ -27,8 +27,7 @@ copy-library systems [--variants]
 **What.** A library layout -- where one platform keeps each system's ROMs, BIOS and artwork -- is a
 JSON document under `discovered/library_layouts/`, one per platform, read by one class. Adding a
 platform is adding a document. A document also holds what `scan-layouts` reads (`reviewed`,
-`not_in_source`), and the record an earlier scanner left (`source`, `rom_dirs`, `bios_dirs`),
-which nothing reads.
+`not_in_source`). [layouts.md](layouts.md) describes every field.
 
 **Why.** Layouts written as code were hand-maintained tables that nothing checked against the
 platforms, and some contradicted their platform. As data they can be checked against the
@@ -416,5 +415,5 @@ ignores the scan fields.
 - **Relay files through this computer** between two other machines, or copy over adb. *Why:* when
   both are remote, rsync runs on the source host instead.
 - **Install or configure emulators.**
-- **Read or check a layout document's scan fields** (`reviewed`, `not_in_source`, or the old scan
-  record). *Why:* they are `scan-layouts`' data, and copying does not need them.
+- **Read or check a layout document's scan fields** (`reviewed`, `not_in_source`). *Why:* they are
+  `scan-layouts`' data, and copying does not need them.

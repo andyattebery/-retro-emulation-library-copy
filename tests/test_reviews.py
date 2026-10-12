@@ -21,7 +21,6 @@ LAYOUT = {
         "sega_naomi": {"rom_dirs": ["naomi"], "bios_dirs": ["{dst}/bios/dc"]},
         "snk_neo_geo": {"rom_dirs": ["neogeo"], "bios_dirs": ["{dst}/roms/neogeo"]},
     },
-    "source": {"note": "an earlier scanner's record, which nothing reads"},
     "reviewed": {"release": "v1", "commits": {"owner/repo": COMMIT}},
     "not_in_source": {"{dst}/roms/neogeo": "the owner's convention"},
 }
