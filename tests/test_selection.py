@@ -16,7 +16,7 @@ from library.systems import System
 SOURCE = {
     "source_bios_dir": "/bios", "source_roms_dir": "/roms",
     "source_batocera_artwork_dir": "/art/batocera", "source_esde_artwork_dir": "/art/esde",
-    "remote_hostname": "nas", "bios_subdirs": {},
+    "source_host": "nas", "bios_subdirs": {},
     "roms_subdirs": {
         "nintendo_snes": "SNES",
         "nintendo_gamecube": {"default": "best", "variants": {"best": "GC", "minimal": "GC (M)"}},

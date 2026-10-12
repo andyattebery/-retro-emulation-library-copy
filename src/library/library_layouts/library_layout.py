@@ -81,8 +81,8 @@ class LibraryLayout:
 
     @property
     def media_source(self) -> str:
-        """The NAS artwork tree this layout takes media from, `esde` or `batocera`; empty for
-        none."""
+        """The artwork tree on the source this layout takes media from, `esde` or `batocera`;
+        empty for none."""
         return self._document.get("media_source") or ""
 
     def media_dirs(self, system: System) -> list[tuple[str, str]]:

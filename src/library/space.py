@@ -1,7 +1,7 @@
 """Will a plan fit? What it needs on the destination, measured against what is free there."""
 
 from library.copy_plan import CopyPlan
-from library.transport import Measure, Place, split_remote
+from library.transport import Measure, Place
 from library.units import human
 
 
@@ -19,7 +19,7 @@ def needed(plan: CopyPlan, sources: dict[str, Measure | None], destination: Plac
     """
     into: dict[str, int] = {}
     for transfer in plan.transfers:
-        path = split_remote(transfer.destination)[1].rstrip("/")
+        path = transfer.destination.rstrip("/")
         size = sources.get(transfer.source)
         into[path] = into.get(path, 0) + (size.bytes if size else 0)
     present = destination.measure(list(into))

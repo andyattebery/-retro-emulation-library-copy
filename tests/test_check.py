@@ -9,7 +9,8 @@ from library.source_config import SourceConfig
 def _config(tmp_path, **over) -> SourceConfig:
     data = {"source_bios_dir": "/bios", "source_roms_dir": "/roms",
             "source_batocera_artwork_dir": "/art/batocera", "source_esde_artwork_dir": "/art/esde",
-            "remote_hostname": "nas", "bios_subdirs": {}, "roms_subdirs": {}, **over}
+            "source_host": "nas", "bios_subdirs": {}, "roms_subdirs": {}, **over}
+    data = {key: value for key, value in data.items() if value is not None}
     path = tmp_path / "source_config.yaml"
     path.write_text(yaml.safe_dump(data), encoding="utf-8")
     return SourceConfig.load(path)
@@ -48,8 +49,9 @@ def test_files_inside_an_excluded_directory_are_not_counted(tmp_path, capsys):
     (bios / "GBA" / ".DS_Store").write_text("x")
     config = _config(tmp_path, source_bios_dir=str(bios), source_esde_artwork_dir=str(tmp_path),
                      source_batocera_artwork_dir=str(tmp_path),
-                     bios_subdirs={"nintendo_snes": "SNES", "nintendo_game_boy_advance": "GBA"})
-    assert check(config, local=True) == 1
+                     bios_subdirs={"nintendo_snes": "SNES", "nintendo_game_boy_advance": "GBA"},
+                     source_host=None)
+    assert check(config) == 1
     lines = capsys.readouterr().out.splitlines()
     assert "EMPTY" in next(l for l in lines if "bios nintendo_snes" in l)
     assert next(l for l in lines if "bios nintendo_game_boy_advance" in l).endswith(" 1 files")

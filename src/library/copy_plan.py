@@ -23,8 +23,8 @@ NO_BIOS_SOURCE = "no BIOS source"
 NO_BIOS_DIR = "no BIOS dir in this layout"
 NO_ROMS = "no source ROMs"
 NOT_IN_LAYOUT = "not in this layout"
-# A source the config names that is not on the NAS, by phase: found when a run measures its
-# sources, so a dry run, which contacts nothing, cannot know.
+# A source the config names that is not on the source machine, by phase: found when a run
+# measures its sources, so a dry run, which contacts nothing, cannot know.
 MISSING = {"bios": "BIOS missing on the source", "roms": "ROMs missing on the source",
            "media": "media missing on the source"}
 REASONS = (NO_BIOS_SOURCE, NO_BIOS_DIR, NO_ROMS, NOT_IN_LAYOUT, *MISSING.values())
@@ -150,10 +150,11 @@ def without_missing(plan: CopyPlan, measured: dict[str, Measure | None]) -> Copy
 # Reading a plan
 
 
-def header(plan: CopyPlan, source_label: str) -> list[str]:
+def header(plan: CopyPlan, source_label: str, device: str | None = None) -> list[str]:
     """What a run is, and what it leaves out: printed before anything else."""
-    lines = [f"{plan.selector} from {source_label} into {plan.layout.name} at {plan.destination}: "
-             f"{len(plan.systems)} systems, {len(plan.transfers)} transfers."]
+    on = f" on {device}" if device else ""
+    lines = [f"{plan.selector} from {source_label} into {plan.layout.name} at {plan.destination}"
+             f"{on}: {len(plan.systems)} systems, {len(plan.transfers)} transfers."]
     return lines + not_copied(plan)
 
 

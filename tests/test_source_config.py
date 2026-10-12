@@ -19,7 +19,7 @@ BASE = {
     "source_roms_dir": "/roms",
     "source_batocera_artwork_dir": "/art/batocera",
     "source_esde_artwork_dir": "/art/esde",
-    "remote_hostname": "nas",
+    "source_host": "nas",
     "bios_subdirs": {},
     "roms_subdirs": {},
 }
@@ -159,7 +159,8 @@ def _file(**over) -> str:
         (_file(bios_subdirs={"nintendo_snes": None}), "`nintendo_snes` must name a directory"),
         (_file(bios_subdirs={"nintendo_snes": ""}), "`nintendo_snes` must name a directory"),
         (_file(source_bios_dir=None), "`source_bios_dir:` must be a non-empty string"),
-        (_file(remote_hostname=""), "`remote_hostname:` must be a non-empty string"),
+        (_file(source_host=""), "`source_host:` must be a host name"),
+        (_file(remote_hostname="nas"), "`remote_hostname:` is now `source_host:`"),
         (_file(source_roms_roots={"complete": None}), "`complete` must be a non-empty string"),
     ],
 )
@@ -193,3 +194,11 @@ def test_a_directory_in_place_of_the_file_is_a_source_error(tmp_path):
     with pytest.raises(SourceError) as error:
         SourceConfig.load(tmp_path / "source_config.yaml")
     assert "cannot be read" in str(error.value)
+
+
+def test_with_no_source_host_the_sources_are_on_this_computer(tmp_path):
+    """Run on the machine that holds the files, the config names no host."""
+    data = {**BASE}
+    del data["source_host"]
+    assert SourceConfig.load(_write(tmp_path, yaml.safe_dump(data))).source_host is None
+    assert _load(tmp_path).source_host == "nas"

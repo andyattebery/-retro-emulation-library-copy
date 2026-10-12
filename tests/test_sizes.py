@@ -19,7 +19,7 @@ GB = 1_000_000_000
 
 SOURCE = {"source_bios_dir": "/bios", "source_roms_dir": "/roms",
           "source_batocera_artwork_dir": "/art/batocera", "source_esde_artwork_dir": "/art/esde",
-          "remote_hostname": "nas", "bios_subdirs": {"nintendo_snes": "SNES"},
+          "source_host": "nas", "bios_subdirs": {"nintendo_snes": "SNES"},
           "roms_subdirs": {"nintendo_snes": "SNES", "sega_saturn": "Saturn",
                            "sony_playstation": {"default": "tiny",
                                                 "variants": {"tiny": "PS", "minimal": "PS (M)"}}}}

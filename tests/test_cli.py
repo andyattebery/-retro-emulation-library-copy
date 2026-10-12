@@ -24,7 +24,7 @@ SOURCE = {
     "source_roms_dir": "/roms",
     "source_batocera_artwork_dir": "/art/batocera",
     "source_esde_artwork_dir": "/art/esde",
-    "remote_hostname": "nas",
+    "source_host": "nas",
     "bios_subdirs": {"nintendo_snes": "SNES"},
     "roms_subdirs": {
         "nintendo_snes": "SNES",
@@ -69,9 +69,9 @@ def card(tmp_path):
 
 @pytest.fixture(autouse=True)
 def machines(monkeypatch):
-    """rsync passes its version check; the NAS answers every `measure` with 1 GB per directory,
-    except the paths in `nas["missing"]`; the card has `nas["free"]` bytes free."""
-    monkeypatch.setattr(programs, "require_rsync", lambda: None)
+    """Every rsync check passes; the NAS answers every `measure` with 1 GB per directory, except
+    the paths in `nas["missing"]`; the card has `nas["free"]` bytes free."""
+    monkeypatch.setattr(Rsync, "require", lambda self, contact: None)
     nas = {"free": 100 * GB, "missing": set()}
     real = Place.measure
     monkeypatch.setattr(Place, "measure", lambda self, paths: real(self, paths)
@@ -145,7 +145,7 @@ def test_a_verbose_dry_run_prints_each_exact_command(run, card, monkeypatch):
     monkeypatch.setattr(subprocess, "run", lambda *a, **k: pytest.fail("a dry run ran something"))
     _code, out, _ran = run("copy", "esde", card, "nintendo_snes", "--dry-run", "--verbose",
                            record=False)
-    assert "rsync -a --partial --mkpath --size-only" in out
+    assert "rsync -a --partial --size-only" in out
     assert "nas:/roms/SNES/" in out
 
 
@@ -156,9 +156,9 @@ def test_a_destination_that_does_not_exist_is_refused_before_anything(run, tmp_p
 
 
 def test_an_rsync_too_old_is_refused_before_anything(run, card, monkeypatch):
-    def refuse():
-        raise ProgramError("`/usr/bin/rsync` is openrsync; copy-library needs rsync 3.2.3")
-    monkeypatch.setattr(programs, "require_rsync", refuse)
+    def refuse(self, contact):
+        raise ProgramError("this computer (`/usr/bin/rsync`) has openrsync")
+    monkeypatch.setattr(Rsync, "require", refuse)
     code, out, ran = run("copy", "esde", card, "p", "--dry-run")
     assert code == 1 and ran == [] and "openrsync" in out
 
@@ -369,10 +369,52 @@ def test_clean_does_not_read_the_source_config(run, source, tmp_path):
     assert code == 0 and "nothing macOS left behind" in out
 
 
-def test_check_runs_here_with_local(run, monkeypatch):
+def test_check_runs_where_the_config_says_the_sources_are(run, source, monkeypatch):
     seen = []
     monkeypatch.setattr(subprocess, "run", lambda command, *a, **k: seen.append(command)
                         or subprocess.CompletedProcess(command, 0, "", ""))
-    run("check", "--local")
     run("check")
-    assert seen[0] == ["bash", "-s"] and seen[1][0] == "ssh" and "nas" in seen[1]
+    source(yaml.safe_dump({k: v for k, v in SOURCE.items() if k != "source_host"}))
+    run("check")
+    assert seen[0][0] == "ssh" and "nas" in seen[0]
+    assert seen[1] == ["bash", "-s"]
+
+
+# --- where things are -------------------------------------------------------------------------
+
+
+def test_with_no_source_host_the_header_says_here(run, card, source):
+    source(yaml.safe_dump({k: v for k, v in SOURCE.items() if k != "source_host"}))
+    _code, out, _ran = run("copy", "esde", card, "p", "--dry-run")
+    assert out.startswith(f"p from here into ES-DE at {card}:")
+
+
+def test_a_device_is_named_in_the_header_and_reached_over_ssh(run, card, monkeypatch):
+    """A device is asked whether the destination exists -- but not under --dry-run, which
+    contacts nothing."""
+    asked = []
+    monkeypatch.setattr(Place, "is_dir", lambda self, path: asked.append((self.host, path))
+                        or True)
+    _code, out, _ran = run("copy", "esde", "/storage/roms", "p", "--device", "rgb30", "--dry-run")
+    assert out.startswith("p from nas into ES-DE at /storage/roms on rgb30:")
+    assert asked == []
+    run("copy", "esde", "/storage/roms", "p", "--device", "rgb30")
+    assert asked == [("rgb30", "/storage/roms")]
+
+
+def test_a_colon_in_a_destination_is_just_part_of_the_path(run, tmp_path):
+    odd = tmp_path / "card:one"
+    odd.mkdir()
+    code, out, ran = run("copy", "esde", str(odd), "p")
+    assert code == 0 and ran == [PHASES]
+    assert f"into ES-DE at {odd}:" in out
+
+
+def test_folders_are_made_before_the_first_transfer(run, card, monkeypatch):
+    order = []
+    monkeypatch.setattr(Place, "make_dirs", lambda self, paths: order.append(("mkdir", len(paths))))
+    monkeypatch.setattr(subprocess, "run", lambda command, *a, **k: order.append(command[0])
+                        or subprocess.CompletedProcess(command, 0, "", ""))
+    run("copy", "esde", card, "nintendo_snes", record=False)
+    rsyncs = [i for i, step in enumerate(order) if step == "rsync"]
+    assert order.index(("mkdir", 3)) < rsyncs[0]

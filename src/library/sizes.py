@@ -6,7 +6,7 @@ from library.copy_plan import CopyPlan, not_copied
 from library.selection import Selection
 from library.source_config import SourceConfig
 from library.systems import System
-from library.transport import Place, split_remote
+from library.transport import Place
 from library.units import human
 
 # A column's cell: bytes, None for "no source", or MISSING for a source that is not there.
@@ -17,7 +17,7 @@ LABELS = {"roms": "ROMs", "bios": "BIOS", "media": "media"}
 def show(selection: Selection, source_config: SourceConfig, source: Place,
          plan: CopyPlan | None = None, destination: Place | None = None) -> int:
     """One row per system with something to copy, then the total; with a plan, every transfer
-    counts and media is a column; with a destination, the fit. A source the NAS lacks reads
+    counts and media is a column; with a destination, the fit. A source that is not there reads
     `missing` and is listed, as a copy skips it: not an error."""
     columns = ("roms", "bios", "media") if plan else ("roms", "bios")
     sources = _sources(selection, source_config, plan)
@@ -65,7 +65,7 @@ def show(selection: Selection, source_config: SourceConfig, source: Place,
             print(line)
     if plan and destination:
         needs = space.needed(plan, measured, destination)
-        free = destination.free_bytes(split_remote(plan.destination)[1])
+        free = destination.free_bytes(plan.destination)
         print(space.fit(needs, free, plan.destination)[0])
     return 0
 

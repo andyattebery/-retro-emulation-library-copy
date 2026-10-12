@@ -1,7 +1,7 @@
-"""`config/source_config.yaml`: where the owner's BIOS, ROMs and artwork are on the NAS.
+"""`config/source_config.yaml`: where the BIOS, ROMs and artwork are on the source machine.
 
-Plain paths, and the host that holds them. Whether a path is reached over ssh is not decided
-here: that depends on where the copy runs, which `transport` decides.
+Paths on that machine, and the machine itself: `source_host`, reached over ssh, or -- left out --
+the computer running copy-library. How rsync gets there is `transport`'s business.
 """
 
 from dataclasses import dataclass
@@ -20,9 +20,9 @@ class SourceError(LibraryError):
 # the owner wrote.
 ONLY_VARIANT = "curated"
 
-# The keys whose values are a path on the NAS or its host name.
+# The keys whose values are a path on the source machine.
 TEXT_KEYS = ("source_bios_dir", "source_roms_dir", "source_batocera_artwork_dir",
-             "source_esde_artwork_dir", "remote_hostname")
+             "source_esde_artwork_dir")
 
 
 @dataclass(frozen=True)
@@ -80,7 +80,8 @@ class SourceConfig:
     source_roms_dir: str
     source_batocera_artwork_dir: str
     source_esde_artwork_dir: str
-    remote_hostname: str
+    # The ssh host the paths are on; None for the computer running copy-library.
+    source_host: str | None
     bios_subdirs: dict[System, str]
     roms_subdirs: dict[System, RomVariants]
     roms_roots: dict[str, str]
@@ -119,8 +120,16 @@ class SourceConfig:
         for key in TEXT_KEYS:
             if key not in data:
                 raise SourceError(f"{path} has no `{key}:`")
+        if "remote_hostname" in data:
+            # Renamed; read silently as absent, it would turn a remote source into this computer.
+            raise SourceError(f"{path} `remote_hostname:` is now `source_host:`")
+        host = data.get("source_host")
+        if "source_host" in data and (not isinstance(host, str) or not host):
+            raise SourceError(f"{path} `source_host:` must be a host name, or left out when the "
+                              "sources are on this computer")
         return cls(
             **{key: _text(data[key], f"{path} `{key}:`") for key in TEXT_KEYS},
+            source_host=host,
             bios_subdirs=bios_subdirs,
             roms_subdirs=roms_subdirs,
             roms_roots=roots,

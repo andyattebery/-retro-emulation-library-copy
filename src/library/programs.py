@@ -1,7 +1,6 @@
 """Running another program: rsync, ssh, bash, diskutil."""
 
 import re
-import shutil
 import subprocess
 
 from library.errors import LibraryError
@@ -17,8 +16,9 @@ class ProgramError(LibraryError):
 SSH_OPTIONS = ("-o", "ControlMaster=auto", "-o", "ControlPath=/tmp/copy-library-%C",
                "-o", "ControlPersist=60")
 
-# `--mkpath` arrived in rsync 3.2.3.
-MINIMUM_RSYNC = (3, 2, 3)
+# `--info=progress2` arrived in rsync 3.1.0. Only the machine that starts rsync needs it; the far
+# end runs `rsync --server` and needs only to be an rsync.
+MINIMUM_RSYNC = (3, 1, 0)
 
 
 def run(command: list[str], **kwargs) -> subprocess.CompletedProcess:
@@ -34,25 +34,25 @@ def run(command: list[str], **kwargs) -> subprocess.CompletedProcess:
             f"`{error.filename or command[0]}` is on PATH but cannot be executed.") from None
 
 
-def ssh(host: str) -> list[str]:
-    """The ssh command line for `host`, sharing the run's connection."""
-    return ["ssh", *SSH_OPTIONS, host]
+def ssh(host: str, tty: bool = False, agent: bool = False) -> list[str]:
+    """The ssh command line for `host`, sharing the run's connection. `tty` gives a password
+    question from a further ssh on that host a terminal to ask on; `agent` forwards this
+    computer's ssh agent, so its key works one hop further."""
+    return ["ssh", *(["-t"] if tty else []), *(["-A"] if agent else []), *SSH_OPTIONS, host]
 
 
-def require_rsync() -> None:
-    """Refuse an rsync too old for `--mkpath` before anything runs, rather than once per transfer.
+def rsync_too_old(version_output: str, where: str) -> str | None:
+    """Why the rsync that printed `version_output` cannot start a copy, or None if it can.
 
     macOS's own `/usr/bin/rsync` is openrsync, which reports itself as "rsync version 2.6.9
-    compatible" and has no `--mkpath`.
+    compatible".
     """
-    output = run(["rsync", "--version"], capture_output=True, text=True).stdout
-    match = re.search(r"version (\d+)\.(\d+)\.(\d+)", output)
+    match = re.search(r"version (\d+)\.(\d+)\.(\d+)", version_output)
     found = tuple(int(part) for part in match.groups()) if match else None
     if found is not None and found >= MINIMUM_RSYNC:
-        return
-    path = shutil.which("rsync") or "rsync"
-    what = ("openrsync" if "openrsync" in output
-            else f"rsync {'.'.join(map(str, found))}" if found else "an rsync it cannot read")
+        return None
+    what = ("openrsync" if "openrsync" in version_output
+            else f"rsync {'.'.join(map(str, found))}" if found else "no rsync it can read")
     needed = ".".join(map(str, MINIMUM_RSYNC))
-    raise ProgramError(f"`{path}` is {what}; copy-library needs rsync {needed} or later "
-                       f"(`brew install rsync`, ahead of it on PATH).")
+    return (f"{where} has {what}; the machine that runs rsync needs rsync {needed} or later "
+            f"(`brew install rsync` on a Mac, ahead of /usr/bin on PATH).")

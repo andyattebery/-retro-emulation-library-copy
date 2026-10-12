@@ -46,11 +46,11 @@ def script(directories: list[str]) -> str:
     )
 
 
-def check(source_config: SourceConfig, local: bool = False) -> int:
-    """Report every directory; 1 if any is missing or empty. Over ssh to the NAS, or here with
-    `local` when copy-library runs on the NAS itself."""
+def check(source_config: SourceConfig) -> int:
+    """Report every directory; 1 if any is missing or empty. Run on the source machine: over ssh
+    to `source_host`, or here when the config names none."""
     entries = paths(source_config)
-    place = Place(None if local else source_config.remote_hostname)
+    place = Place(source_config.source_host)
     # A source that cannot be reached is a TransportError: a message, and exit 1.
     result = place.run_script(script([path for _label, path in entries]))
 

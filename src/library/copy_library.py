@@ -1,4 +1,4 @@
-"""`copy-library`: the owner's BIOS, ROMs and media, from the NAS into a library layout.
+"""`copy-library`: BIOS, ROMs and media, from the source machine into a library layout.
 
 The parser and one function per subcommand. Every refusal anywhere below is a `LibraryError`,
 printed here once: a message and exit 1, never a traceback.
@@ -8,7 +8,7 @@ import argparse
 import sys
 import time
 
-from library import check, clean, copy_plan, leftovers, programs, sizes, space
+from library import check, clean, copy_plan, leftovers, sizes, space
 from library.copy_plan import PHASES
 from library.errors import LibraryError
 from library.library_layouts import layout_names, open_layout
@@ -17,7 +17,7 @@ from library.presets import ALL_SYSTEMS, Presets
 from library.selection import select
 from library.source_config import SourceConfig
 from library.systems import System
-from library.transport import DestinationError, Place, Rsync, source_place, split_remote
+from library.transport import DestinationError, Place, Rsync
 from library.units import elapsed
 
 SELECTOR_HELP = (f"a preset from config/system_presets.yaml (level-1..level-5, or 1-5 for short), "
@@ -35,13 +35,18 @@ def build_parser() -> argparse.ArgumentParser:
     """
     parser = argparse.ArgumentParser(
         prog="copy-library",
-        description="Copy BIOS, ROMs and media from the NAS into a library layout.")
+        description="Copy BIOS, ROMs and media from the source machine into a library layout.")
     commands = parser.add_subparsers(dest="command", required=True, metavar="command")
     layouts = layout_names()
 
     def add_layout(command: argparse.ArgumentParser) -> None:
         command.add_argument("layout", type=str.lower, choices=layouts, metavar="layout",
                              help=f"the library layout: {', '.join(layouts)}")
+
+    def add_device(command: argparse.ArgumentParser) -> None:
+        command.add_argument("--device", metavar="HOST",
+                             help="the destination is on this machine, reached over ssh; "
+                                  "without it, on this computer")
 
     def add_selection(command: argparse.ArgumentParser) -> None:
         command.add_argument("selector", help=SELECTOR_HELP)
@@ -52,8 +57,9 @@ def build_parser() -> argparse.ArgumentParser:
                                description="Copy a selection's BIOS, ROMs and media.")
     add_layout(copy)
     copy.add_argument("destination",
-                      help="the root to fill, e.g. a mounted card; host:path for a remote one")
+                      help="the root to fill: a mounted card, or a folder on the --device")
     add_selection(copy)
+    add_device(copy)
     # Two different questions, and asking both at once is a contradiction rather than a
     # combination, so argparse refuses it and says so itself.
     previews = copy.add_mutually_exclusive_group()
@@ -70,26 +76,26 @@ def build_parser() -> argparse.ArgumentParser:
                       help="copy even if the selection does not fit the destination")
 
     sizes_command = commands.add_parser(
-        "sizes", help="what a selection needs, per system, measured on the NAS")
+        "sizes", help="what a selection needs, per system, measured on the source machine")
     add_selection(sizes_command)
     sizes_command.add_argument("--layout", type=str.lower, choices=layouts, metavar="LAYOUT",
                                help="count what this layout receives, media included")
     sizes_command.add_argument("--destination",
-                               help="a mounted card: say whether the selection fits it "
-                                    "(needs --layout)")
+                               help="a mounted card, or a folder on the --device: say whether "
+                                    "the selection fits it (needs --layout)")
+    add_device(sizes_command)
 
     commands.add_parser("presets", help="list the presets, their systems and variants")
 
     leftovers_command = commands.add_parser(
         "leftovers", help="what is on a card that a selection does not send (removes nothing)")
     add_layout(leftovers_command)
-    leftovers_command.add_argument("destination", help="the card's root")
+    leftovers_command.add_argument("destination", help="the card's root, or a folder on the --device")
     add_selection(leftovers_command)
+    add_device(leftovers_command)
 
-    check_command = commands.add_parser(
+    commands.add_parser(
         "check", help="does every directory source_config.yaml names exist, and hold files?")
-    check_command.add_argument("--local", action="store_true",
-                               help="check here rather than over ssh, when running on the NAS")
 
     clean_command = commands.add_parser("clean", help="remove what macOS left on a card")
     clean_command.add_argument("directory", help="the mounted card, or any local directory")
@@ -115,28 +121,29 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _copy(args: argparse.Namespace) -> int:
-    programs.require_rsync()
     source_config = SourceConfig.load(SOURCE_CONFIG_FILE)
     presets = Presets.load(SYSTEM_PRESETS_FILE)
     layout = open_layout(args.layout, args.destination)
     selection = select(args.selector, args.rom_variant, presets, source_config)
-    # A dry run contacts nothing, so a remote destination is not asked whether it exists.
-    destination = _destination(args.destination, contact=not args.dry_run)
+    rsync = Rsync(source_config.source_host, args.device, dry_run=args.dry_run,
+                  rsync_dry_run=args.rsync_dry_run, verbose=args.verbose)
+    # A dry run contacts nothing: only this computer's rsync is asked, and a device is not asked
+    # whether the destination exists.
+    rsync.require(contact=not args.dry_run)
+    destination = _destination(args.destination, args.device, contact=not args.dry_run)
     phases = tuple(phase for phase in PHASES if args.only is None or phase in args.only)
     plan = copy_plan.build(selection, layout, source_config, args.destination, args.selector,
                            phases)
-    source = source_place(args.destination, source_config.remote_hostname)
+    source = Place(source_config.source_host)
     measured = {}
     if not args.dry_run:
-        # Measured before anything is shown, so a source the NAS lacks is skipped and listed
+        # Measured before anything is shown, so a source that is not there is skipped and listed
         # with the rest, and the space check counts only what will be sent.
         print(f"Measuring the sources on {source.label}...", flush=True)
         measured = space.source_sizes(plan, source)
         plan = copy_plan.without_missing(plan, measured)
-    for line in copy_plan.header(plan, source.label):
+    for line in copy_plan.header(plan, source.label, args.device):
         print(line)
-    rsync = Rsync(source.host, dry_run=args.dry_run, rsync_dry_run=args.rsync_dry_run,
-                  verbose=args.verbose)
 
     if args.dry_run:
         if args.verbose:
@@ -149,11 +156,14 @@ def _copy(args: argparse.Namespace) -> int:
 
     if not args.rsync_dry_run:
         needs = space.needed(plan, measured, destination)
-        line, fits = space.fit(needs, destination.free_bytes(split_remote(args.destination)[1]),
-                               args.destination)
+        line, fits = space.fit(needs, destination.free_bytes(args.destination),
+                               _where(args.destination, args.device))
         if not fits and not args.force:
             raise DestinationError(f"{line} --force to copy anyway.")
         print(line + ("" if fits else " Copying anyway (--force)."))
+        # Made here, in one go, rather than by rsync's --mkpath, which the far end's rsync
+        # would have to understand.
+        destination.make_dirs([transfer.destination for transfer in plan.transfers])
 
     started = time.monotonic()
     print()
@@ -168,7 +178,7 @@ def _copy(args: argparse.Namespace) -> int:
         print(f"{len(rsync.failed)} of {rsync.ran} rsync commands failed:")
         for path, code in rsync.failed:
             print(f"  exit {code}: {path}")
-    if not args.rsync_dry_run and destination.host is None:
+    if not args.rsync_dry_run and args.device is None:
         print(f"Next: copy-library clean {args.destination} --yes --eject")
     return 1 if rsync.failed else 0
 
@@ -186,9 +196,9 @@ def _sizes(args: argparse.Namespace) -> int:
         plan = copy_plan.build(selection, layout, source_config, args.destination or "",
                                args.selector)
     if args.destination:
-        destination = _destination(args.destination, contact=True)
-    source = source_place(args.destination or "", source_config.remote_hostname)
-    return sizes.show(selection, source_config, source, plan, destination)
+        destination = _destination(args.destination, args.device, contact=True)
+    return sizes.show(selection, source_config, Place(source_config.source_host), plan,
+                      destination)
 
 
 def _presets(_args: argparse.Namespace) -> int:
@@ -203,23 +213,24 @@ def _presets(_args: argparse.Namespace) -> int:
 
 
 def _leftovers(args: argparse.Namespace) -> int:
-    programs.require_rsync()
     source_config = SourceConfig.load(SOURCE_CONFIG_FILE)
     layout = open_layout(args.layout, args.destination)
     selection = select(args.selector, args.rom_variant, Presets.load(SYSTEM_PRESETS_FILE),
                        source_config)
-    destination = _destination(args.destination, contact=True)
+    rsync = Rsync(source_config.source_host, args.device)
+    rsync.require(contact=True)
+    destination = _destination(args.destination, args.device, contact=True)
     plan = copy_plan.build(selection, layout, source_config, args.destination, args.selector,
                            ("roms",))
-    source = source_place(args.destination, source_config.remote_hostname)
-    # A dir whose source the NAS lacks will be sent nothing, so it counts as unfilled -- and rsync
-    # is not asked to compare it against a source that is not there.
-    plan = copy_plan.without_missing(plan, space.source_sizes(plan, source))
-    return leftovers.report(plan, Rsync(source.host), destination)
+    # A dir whose source is missing will be sent nothing, so it counts as unfilled -- and rsync is
+    # not asked to compare it against a source that is not there.
+    plan = copy_plan.without_missing(
+        plan, space.source_sizes(plan, Place(source_config.source_host)))
+    return leftovers.report(plan, rsync, destination)
 
 
-def _check(args: argparse.Namespace) -> int:
-    return check.check(SourceConfig.load(SOURCE_CONFIG_FILE), local=args.local)
+def _check(_args: argparse.Namespace) -> int:
+    return check.check(SourceConfig.load(SOURCE_CONFIG_FILE))
 
 
 def _clean(args: argparse.Namespace) -> int:
@@ -242,14 +253,19 @@ def _systems(args: argparse.Namespace) -> int:
     return 0
 
 
-def _destination(destination: str, contact: bool) -> Place:
-    """The destination's machine, once its root is known to exist. A local one is always checked;
-    a remote one only when `contact` allows asking it."""
-    host, path = split_remote(destination)
-    place = Place(host)
-    if (host is None or contact) and not place.is_dir(path):
-        raise DestinationError(f"{destination} does not exist -- is the card mounted?")
+def _destination(destination: str, device: str | None, contact: bool) -> Place:
+    """The destination's machine, once its root is known to exist. On this computer it is always
+    checked; on a device only when `contact` allows asking it."""
+    place = Place(device)
+    if (device is None or contact) and not place.is_dir(destination):
+        where = _where(destination, device)
+        raise DestinationError(f"{where} does not exist" + (" -- is the card mounted?"
+                                                            if device is None else "."))
     return place
+
+
+def _where(destination: str, device: str | None) -> str:
+    return f"{destination} on {device}" if device else destination
 
 
 COMMANDS = {"copy": _copy, "sizes": _sizes, "presets": _presets, "leftovers": _leftovers,

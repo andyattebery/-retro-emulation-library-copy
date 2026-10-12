@@ -52,14 +52,18 @@ def test_clean_does_not_descend_into_a_directory_it_is_removing(card):
     assert str(card / ".Spotlight-V100" / "index.db") not in found
 
 
-@pytest.mark.parametrize("root, expected", [
-    ("nas-01:/mnt/storage", "local-only"),
-    ("/", "root of the filesystem"),
-])
-def test_clean_refuses_a_remote_path_and_the_filesystem_root(capsys, root, expected):
-    """A delete walk over ssh is the one place a mistyped path is expensive."""
-    assert clean(root, confirmed=True) == 1
-    assert expected in capsys.readouterr().out
+def test_clean_refuses_the_filesystem_root(capsys):
+    assert clean("/", confirmed=True) == 1
+    assert "root of the filesystem" in capsys.readouterr().out
+
+
+def test_a_colon_in_the_path_is_just_part_of_it(tmp_path, capsys):
+    """`clean` is local by construction: there is no remote form for a colon to mean."""
+    odd = tmp_path / "card:one"
+    odd.mkdir()
+    (odd / ".DS_Store").write_text("x")
+    assert clean(str(odd), confirmed=True) == 0
+    assert not (odd / ".DS_Store").exists()
 
 
 def test_clean_refuses_something_that_is_not_a_directory(tmp_path, capsys):

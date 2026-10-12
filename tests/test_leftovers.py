@@ -15,7 +15,7 @@ from library.transport import Place, Rsync
 
 SOURCE = {"source_bios_dir": "/bios", "source_roms_dir": "/roms",
           "source_batocera_artwork_dir": "/art/batocera", "source_esde_artwork_dir": "/art/esde",
-          "remote_hostname": "nas", "bios_subdirs": {},
+          "source_host": "nas", "bios_subdirs": {},
           "roms_subdirs": {"nintendo_snes": "SNES", "nec_turbografx_16": "PCE",
                            "nec_turbografx_cd": "PCECD", "sega_saturn": "Saturn"}}
 
@@ -59,7 +59,7 @@ def _report(card, source, systems, monkeypatch, capsys, deletions=None):
     monkeypatch.setattr(Rsync, "deletions", fake)
     plan = copy_plan.build(Selection(systems, {}, {}), open_layout("made-up", str(card)), source,
                            str(card), "p", ("roms",))
-    assert leftovers.report(plan, Rsync("nas"), Place(None)) == 0
+    assert leftovers.report(plan, Rsync("nas", None), Place(None)) == 0
     return capsys.readouterr().out, asked
 
 

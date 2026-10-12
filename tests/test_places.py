@@ -6,9 +6,8 @@ import subprocess
 
 import pytest
 
-from library import programs
-from library.programs import SSH_OPTIONS, ProgramError
-from library.transport import Place, TransportError, split_remote
+from library.programs import SSH_OPTIONS
+from library.transport import Place, TransportError
 
 
 def test_measure_reports_bytes_and_counts_what_a_copy_would_send(tmp_path):
@@ -59,28 +58,19 @@ def test_an_unreachable_host_is_a_message(monkeypatch):
     assert "nas" in str(error.value) and "Connection refused" in str(error.value)
 
 
-def test_split_remote():
-    assert split_remote("deck:/sdcard") == ("deck", "/sdcard")
-    assert split_remote("/Volumes/CARD") == (None, "/Volumes/CARD")
+def test_make_dirs_here_makes_every_folder_once(tmp_path):
+    """Folders are made before copying, so the far end's rsync need not understand --mkpath."""
+    wanted = [str(tmp_path / "ROMs" / "snes"), str(tmp_path / "ROMs" / "snes"),
+              str(tmp_path / "Sega CD (Director's Cut)" / "media")]
+    Place(None).make_dirs(wanted)
+    assert all((tmp_path / path).is_dir() for path in wanted)
 
 
-# --- rsync's version -------------------------------------------------------------------------
-
-
-@pytest.mark.parametrize("output, ok", [
-    ("rsync  version 3.5.1  protocol version 33\n", True),
-    ("rsync  version 3.2.3  protocol version 31\n", True),
-    ("rsync  version 3.1.3  protocol version 31\n", False),
-    ("openrsync: protocol version 29\nrsync version 2.6.9 compatible\n", False),
-])
-def test_rsync_must_be_new_enough_for_mkpath(monkeypatch, output, ok):
-    monkeypatch.setattr(subprocess, "run",
-                        lambda command, *a, **k: subprocess.CompletedProcess(command, 0, output, ""))
-    if ok:
-        programs.require_rsync()
-        return
-    with pytest.raises(ProgramError) as error:
-        programs.require_rsync()
-    assert "3.2.3" in str(error.value) and "brew install rsync" in str(error.value)
-    if "openrsync" in output:
-        assert "openrsync" in str(error.value)
+def test_make_dirs_on_a_device_is_one_mkdir_over_the_shared_connection(monkeypatch):
+    seen = []
+    monkeypatch.setattr(subprocess, "run", lambda command, *a, **k: seen.append((command, k))
+                        or subprocess.CompletedProcess(command, 0, "", ""))
+    Place("deck").make_dirs(["/sd/ROMs/snes", "/sd/ROMs/a b"])
+    command, kwargs = seen[0]
+    assert len(seen) == 1 and command == ["ssh", *SSH_OPTIONS, "deck", "bash -s"]
+    assert kwargs["input"].strip() == "mkdir -p -- /sd/ROMs/snes '/sd/ROMs/a b'"

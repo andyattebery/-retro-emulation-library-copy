@@ -17,7 +17,6 @@ import shutil
 
 from library.exclusions import MACOS_DROPPINGS, dropping
 from library.programs import run
-from library.transport import is_remote
 from library.units import human
 
 
@@ -49,11 +48,6 @@ def find(root: str) -> list[tuple[str, str, int]]:
 
 def clean(root: str, confirmed: bool, eject: bool = False) -> int:
     """List what would go; delete it only with `--yes`; then, with `eject`, eject the card."""
-    if is_remote(root):
-        print(f"`{root}` names a remote path. `clean` is local-only: it deletes, and a "
-              "delete walk over ssh is the one place a mistyped path is expensive.\n"
-              "Mount the card and give it a local path.")
-        return 1
     if os.path.abspath(root) == os.sep:
         print("refusing to clean the root of the filesystem.")
         return 1

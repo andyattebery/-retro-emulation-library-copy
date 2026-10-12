@@ -1,1 +1,1 @@
-"""The owner's BIOS, ROMs and media, copied from the NAS into a library layout."""
+"""BIOS, ROMs and media, copied from a source machine into a library layout."""

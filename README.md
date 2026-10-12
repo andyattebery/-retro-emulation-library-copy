@@ -1,22 +1,39 @@
 # retro-emulation-library-copy
 
-`copy-library` copies BIOS, ROMs and scraped media from a NAS onto a card, in the library layout
-the target platform expects: ES-DE on Android and eleven layouts for handheld OSes and SteamOS
-suites.
+`copy-library` copies BIOS, ROMs and scraped media from the computer that holds them onto a card
+or a handheld, in the library layout the target platform expects: ES-DE (including on Android)
+and eleven layouts for handheld OSes and SteamOS suites.
 
 ## Setup
 
 - **[uv](https://docs.astral.sh/uv/)**: it runs the tool and its tests.
-- **rsync 3.2.3 or later**: `brew install rsync`, ahead of `/usr/bin` on PATH. macOS's own
-  `/usr/bin/rsync` is openrsync, which lacks `--mkpath`; `copy-library` refuses it by name.
-- **ssh key access to the NAS** named by `remote_hostname` in `config/source_config.yaml`, which
-  also says where on it the BIOS, ROMs and artwork are.
+- **rsync 3.1 or later** on the computer that runs the copy: `brew install rsync` on a Mac, ahead
+  of `/usr/bin` on PATH. macOS's own `/usr/bin/rsync` is openrsync, which copy-library refuses by
+  name. A machine copied to or from over ssh needs some rsync too, any version.
+- **`config/source_config.yaml`** says where your BIOS, ROMs and artwork are.
 - **Optional:** `uv tool install --editable .` from the checkout puts `copy-library` on PATH, so
   it runs from any directory. Otherwise, run `uv run copy-library` inside the checkout.
 
+## Where your files are
+
+The simplest setup needs no ssh at all: run copy-library on the computer that holds your files,
+with the card mounted on it. Each of the other cases adds one setting:
+
+| your files are on | the destination is | say so with |
+|---|---|---|
+| this computer | a card mounted here | nothing: leave `source_host` out of the config |
+| this computer | a handheld on the network | `--device <host>` |
+| another computer (a NAS) | a card mounted here | `source_host: <host>` in the config |
+| another computer (a NAS) | a handheld on the network | both; rsync then runs on the NAS |
+
+Reaching another machine is ordinary ssh with its login. You'll be asked for each machine's
+password once per run, however many folders are copied. An ssh key removes the question, and
+with agent forwarding a key on this computer works for the NAS-to-handheld hop as well. Neither
+is required.
+
 ## Using it
 
-The usual path from a NAS to a card:
+The usual path to a card:
 
 ```sh
 uv run copy-library check                                        # every source directory there, and holding files?
@@ -29,9 +46,16 @@ uv run copy-library clean /Volumes/SDCARD --yes --eject          # remove what m
 ```
 
 `copy` checks before it starts:
-- that rsync is new enough;
-- that the card is mounted;
-- that the selection fits the card, which it measures. `--force` copies anyway.
+- that rsync is there, and new enough where it runs;
+- that the card is mounted (or the folder exists on the `--device`);
+- that the selection fits, which it measures. `--force` copies anyway.
+
+A source folder that isn't there is skipped and listed, not counted as a failure.
+
+```sh
+# A handheld on the network instead of a card:
+uv run copy-library copy rocknix /storage/roms 3 --device root@rgb30.local
+```
 
 The copy prints one line per transfer and rsync's progress, then a summary: what was copied,
 what was left out and why, and anything that failed. `--verbose` shows each exact rsync command
@@ -74,7 +98,6 @@ is printed with the directory it resolved to and where the choice came from.
 
 ```sh
 uv run copy-library check                       # does every named directory exist, and hold files?
-uv run copy-library check --local               # the same, run on the NAS itself
 ```
 
 Run it after editing `source_config.yaml`. It counts the files a copy would send rather than

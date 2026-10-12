@@ -16,7 +16,7 @@ from library.systems import System
 
 SOURCE = {"source_bios_dir": "/bios", "source_roms_dir": "/roms",
           "source_batocera_artwork_dir": "/art/batocera", "source_esde_artwork_dir": "/art/esde",
-          "remote_hostname": "nas",
+          "source_host": "nas",
           "bios_subdirs": {"nintendo_snes": "SNES", "sony_playstation": "PS",
                            "sony_playstation_3": "PS3"},
           "roms_subdirs": {"nintendo_snes": "SNES", "sega_saturn": "Saturn",

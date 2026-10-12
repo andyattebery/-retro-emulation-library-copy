@@ -10,7 +10,7 @@ from collections.abc import Iterable
 
 from library.copy_plan import CopyPlan
 from library.systems import System
-from library.transport import Place, Rsync, split_remote
+from library.transport import Place, Rsync
 from library.units import human
 
 
@@ -30,8 +30,8 @@ def report(plan: CopyPlan, rsync: Rsync, destination: Place) -> int:
 
     # ROM dirs of this layout on the card that nothing in the selection fills.
     unfilled = [path for path in _layout_rom_dirs(plan) if path not in users]
-    present = destination.measure([split_remote(path)[1] for path in unfilled])
-    found = [(path, present[split_remote(path)[1]]) for path in unfilled]
+    present = destination.measure(unfilled)
+    found = [(path, present[path]) for path in unfilled]
     found = [(path, measure) for path, measure in found if measure and measure.files]
     if found:
         anything = True

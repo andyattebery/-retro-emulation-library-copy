@@ -38,7 +38,7 @@ source_roms_roots:
   complete: "/mnt/storage/Games/ROMs/Complete"
 source_batocera_artwork_dir: "/mnt/storage/Games/Artwork/Batocera/roms/"
 source_esde_artwork_dir: "/mnt/storage/Games/Artwork/ES-DE/downloaded_media"
-remote_hostname: "nas-01"
+source_host: "nas-01"
 
 bios_subdirs:
   arcade_finalburnneo: "Arcade - Final Burn Neo"

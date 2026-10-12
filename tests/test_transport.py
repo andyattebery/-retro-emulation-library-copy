@@ -1,5 +1,6 @@
-"""The rsync layer: the command that is printed is the command that runs, its flags in each mode,
-where the host goes, what a failed transfer leaves behind, and the read-only delete listing."""
+"""The rsync layer: where rsync runs for each pair of source and destination machines, the command
+that is printed is the command that runs, its flags in each mode, what a failed transfer leaves
+behind, the read-only delete listing, and what is required of rsync on each machine."""
 
 import io
 import shlex
@@ -8,25 +9,69 @@ import sys
 
 import pytest
 
-from library.programs import SSH_OPTIONS
-from library.transport import Place, Rsync, source_place
+from library.programs import SSH_OPTIONS, ProgramError
+from library.transport import Place, Rsync
 
-# A path of the shape every directory on this NAS has: spaces, a dash, and parentheses.
-AWKWARD = "/mnt/storage/Games/ROMs/Curated/Nintendo - GameCube (Retro ROMs Best Set)/"
+# A path of the shape every directory on the owner's source has: spaces, a dash, parentheses.
+AWKWARD = "/srv/games/ROMs/Nintendo - GameCube (Best Set)/"
+SSH = shlex.join(["ssh", *SSH_OPTIONS])
 
 
-def test_with_verbose_the_printed_line_parses_back_to_the_executed_argv(capsys):
+# --- where rsync runs ------------------------------------------------------------------------
+
+
+def test_both_here_is_a_plain_local_rsync():
+    command = Rsync(None, None).command("/src/", "/dst")
+    assert command[0] == "rsync" and "-e" not in command
+    assert command[-2:] == ["/src/", "/dst"]
+
+
+def test_sources_on_a_host_are_pulled_from_it_here():
+    command = Rsync("nas", None).command("/src/", "/dst")
+    assert command[0] == "rsync" and command[command.index("-e") + 1] == SSH
+    assert command[-2:] == ["nas:/src/", "/dst"]
+
+
+def test_a_device_is_pushed_to_from_here():
+    command = Rsync(None, "deck").command("/src/", "/dst")
+    assert command[0] == "rsync" and command[command.index("-e") + 1] == SSH
+    assert command[-2:] == ["/src/", "deck:/dst"]
+
+
+def test_sources_and_device_on_the_same_host_copy_there():
+    command = Rsync("nas", "nas").command("/src/", "/dst")
+    assert command[:2] == ["ssh", "-t"] and command[-2] == "nas"
+    inner = shlex.split(command[-1])
+    assert inner[0] == "rsync" and "-e" not in inner and inner[-2:] == ["/src/", "/dst"]
+
+
+def test_sources_on_a_host_and_a_device_elsewhere_copy_from_the_source_host():
+    """rsync connects two machines, one of them the one it runs on: here it runs on the source
+    host. -t lets the device's password question reach the terminal; -A forwards an ssh agent so a
+    key on this computer works for the device too."""
+    command = Rsync("nas", "deck").command("/src/", "/dst")
+    assert command[:3] == ["ssh", "-t", "-A"] and command[-2] == "nas"
+    inner = shlex.split(command[-1])
+    assert inner[0] == "rsync" and inner[inner.index("-e") + 1] == SSH
+    assert inner[-2:] == ["/src/", "deck:/dst"]
+
+
+# --- what is printed, and how it runs ---------------------------------------------------------
+
+
+@pytest.mark.parametrize("source_host, device", [(None, None), ("nas", None), ("nas", "deck")])
+def test_with_verbose_the_printed_line_parses_back_to_the_executed_argv(capsys, source_host,
+                                                                        device):
     """The invariant, and the whole point of building the command once: a printed f-string once
     named four flags while the run passed six, so pasting the line shown gave another transfer."""
-    rsync = Rsync("nas", dry_run=True, verbose=True)
+    rsync = Rsync(source_host, device, dry_run=True, verbose=True)
     rsync.copy(AWKWARD, "/CARD/ROMs/gc")
     assert shlex.split(capsys.readouterr().out.strip()) == rsync.command(AWKWARD, "/CARD/ROMs/gc")
 
 
 def test_the_command_is_printed_before_it_runs(monkeypatch):
     """rsync inherits this process's stdout and writes to the descriptor directly, while `print`
-    goes through a buffer that is block-buffered whenever output is piped. So the line must have
-    reached the bytes underneath stdout by the time rsync starts."""
+    goes through a buffer that is block-buffered whenever output is piped."""
     underneath = io.BytesIO()
     monkeypatch.setattr(sys, "stdout", io.TextIOWrapper(underneath, encoding="utf-8"))
     seen_by_rsync = []
@@ -35,59 +80,44 @@ def test_the_command_is_printed_before_it_runs(monkeypatch):
         seen_by_rsync.append(underneath.getvalue())
         return subprocess.CompletedProcess(command, 0)
     monkeypatch.setattr(subprocess, "run", run)
-    Rsync("nas", verbose=True).copy(AWKWARD, "/CARD/ROMs/gc")
+    Rsync("nas", None, verbose=True).copy(AWKWARD, "/CARD/ROMs/gc")
     assert len(seen_by_rsync) == 1
     assert seen_by_rsync[0].startswith(b"rsync ")
 
 
 def test_without_verbose_nothing_is_printed(monkeypatch, capsys):
     monkeypatch.setattr(subprocess, "run", lambda c, *a, **k: subprocess.CompletedProcess(c, 0))
-    Rsync("nas").copy(AWKWARD, "/CARD/ROMs/gc")
+    Rsync("nas", None).copy(AWKWARD, "/CARD/ROMs/gc")
     assert capsys.readouterr().out == ""
 
 
 def test_dry_run_executes_nothing(monkeypatch):
     monkeypatch.setattr(subprocess, "run", lambda *a, **k: pytest.fail("--dry-run executed rsync"))
-    Rsync("nas", dry_run=True, verbose=True).copy(AWKWARD, "/CARD/ROMs/gc")
+    Rsync("nas", None, dry_run=True, verbose=True).copy(AWKWARD, "/CARD/ROMs/gc")
 
 
 @pytest.mark.parametrize("flags, has, lacks", [
-    ({}, ["--info=progress2"], ["-v", "--progress", "--dry-run"]),
+    ({}, ["--info=progress2"], ["-v", "--progress", "--dry-run", "--mkpath"]),
     ({"verbose": True}, ["-v", "--progress"], ["--info=progress2", "--dry-run"]),
     ({"rsync_dry_run": True}, ["--dry-run", "-v"], ["--info=progress2"]),
 ])
-def test_rsync_s_output_flags_follow_the_mode(flags, has, lacks):
+def test_rsync_s_flags_follow_the_mode(flags, has, lacks):
     """One progress line per transfer by default; the file list with --verbose; rsync's own
-    --dry-run lists what would move, long-spelled so the printed line says what it does."""
-    command = Rsync("nas", **flags).command(AWKWARD, "/x")
-    assert command[:5] == ["rsync", "-a", "--partial", "--mkpath", "--size-only"]
+    --dry-run lists what would move. No --mkpath: folders are made beforehand, so the far end
+    need not understand it."""
+    command = Rsync("nas", None, **flags).command(AWKWARD, "/x")
+    assert command[:4] == ["rsync", "-a", "--partial", "--size-only"]
     for flag in has:
         assert flag in command
     for flag in lacks:
         assert flag not in command
 
 
-def test_a_host_brings_the_shared_ssh_connection():
-    """Every rsync of a run reuses one ssh connection rather than handshaking for each."""
-    command = Rsync("nas").command(AWKWARD, "/x")
-    assert command[command.index("-e") + 1] == shlex.join(["ssh", *SSH_OPTIONS])
-    assert "-e" not in Rsync(None).command("/roms/x/", "/x")
-
-
-def test_the_source_is_on_the_host_unless_the_destination_is_remote():
-    """rsync cannot copy between two remote hosts: a remote destination means copy-library is
-    running on the NAS, where the source paths are local."""
-    assert source_place("/CARD", "nas") == Place("nas")
-    assert source_place("deck:/sdcard", "nas") == Place(None)
-    assert Rsync("nas").command("/roms/x/", "/CARD/x")[-2] == "nas:/roms/x/"
-    assert Rsync(None).command("/roms/x/", "deck:/sdcard/x")[-2] == "/roms/x/"
-
-
 def test_a_failed_transfer_is_recorded_and_the_next_still_runs(monkeypatch):
     codes = iter([23, 0])
     monkeypatch.setattr(subprocess, "run",
                         lambda command, *a, **k: subprocess.CompletedProcess(command, next(codes)))
-    rsync = Rsync("nas")
+    rsync = Rsync("nas", None)
     rsync.copy("/roms/a/", "/CARD/a")
     rsync.copy("/roms/b/", "/CARD/b")
     assert rsync.ran == 2 and rsync.failed == [("/CARD/a", 23)]
@@ -96,14 +126,17 @@ def test_a_failed_transfer_is_recorded_and_the_next_still_runs(monkeypatch):
 # --- the delete listing --------------------------------------------------------------------
 
 
-def test_the_delete_listing_can_only_ever_be_a_dry_run(monkeypatch):
-    """It is the one rsync with --delete in this repo: it lists, and must never remove."""
+@pytest.mark.parametrize("source_host, device", [("nas", None), (None, "deck"), ("nas", "deck")])
+def test_the_delete_listing_can_only_ever_be_a_dry_run(monkeypatch, source_host, device):
+    """It is the one rsync with --delete in this repo: it lists, and must never remove. Wherever it
+    runs, --dry-run is in the rsync command itself."""
     seen = []
     monkeypatch.setattr(subprocess, "run", lambda command, *a, **k: seen.append(command)
                         or subprocess.CompletedProcess(command, 0, "", ""))
-    Rsync("nas").deletions("/roms/x/", "/CARD/x")
-    assert "--delete" in seen[0] and "--dry-run" in seen[0]
-    assert seen[0][-2:] == ["nas:/roms/x/", "/CARD/x/"]
+    Rsync(source_host, device).deletions("/roms/x/", "/CARD/x")
+    rsync = seen[0] if seen[0][0] == "rsync" else shlex.split(seen[0][-1])
+    assert "--delete" in rsync and "--dry-run" in rsync
+    assert "-t" not in seen[0][:3], "its output is captured, so no terminal is asked for"
 
 
 def test_the_delete_listing_reports_files_not_directories(monkeypatch):
@@ -111,4 +144,70 @@ def test_the_delete_listing_reports_files_not_directories(monkeypatch):
                ">f+++++++++ new.zip\n*deleting   other.chd\n")
     monkeypatch.setattr(subprocess, "run",
                         lambda command, *a, **k: subprocess.CompletedProcess(command, 0, listing, ""))
-    assert Rsync("nas").deletions("/roms/x/", "/CARD/x") == ["old/game (USA).zip", "other.chd"]
+    assert Rsync("nas", None).deletions("/roms/x/", "/CARD/x") == ["old/game (USA).zip",
+                                                                   "other.chd"]
+
+
+# --- what each machine needs ------------------------------------------------------------------
+
+
+@pytest.fixture
+def machines(monkeypatch):
+    """What `rsync --version` and `command -v rsync` answer on each machine (None: this one)."""
+    answers = {None: "rsync  version 3.5.1  protocol version 33\n"}
+    asked = []
+
+    def run_script(self, script):
+        asked.append((self.host, script))
+        output = answers.get(self.host, "")
+        if "command -v" in script:
+            output = "/usr/bin/rsync\n" if output else ""
+        return subprocess.CompletedProcess(["bash"], 0, output, "")
+    monkeypatch.setattr(Place, "run_script", run_script)
+    return answers, asked
+
+
+@pytest.mark.parametrize("output, ok", [
+    ("rsync  version 3.5.1  protocol version 33\n", True),
+    ("rsync  version 3.1.3  protocol version 31\n", True),
+    ("rsync  version 3.0.9  protocol version 30\n", False),
+    ("openrsync: protocol version 29\nrsync version 2.6.9 compatible\n", False),
+])
+def test_the_machine_that_runs_rsync_needs_3_1(machines, output, ok):
+    answers, _asked = machines
+    answers[None] = output
+    if ok:
+        Rsync(None, None).require(contact=True)
+        return
+    with pytest.raises(ProgramError) as error:
+        Rsync(None, None).require(contact=True)
+    assert "3.1" in str(error.value) and "brew install rsync" in str(error.value)
+    if "openrsync" in output:
+        assert "openrsync" in str(error.value)
+
+
+def test_when_rsync_runs_on_the_source_host_its_version_is_the_one_checked(machines):
+    answers, _asked = machines
+    answers["nas"] = "rsync  version 3.0.9  protocol version 30\n"
+    answers["deck"] = "rsync  version 2.6.9  protocol version 29\n"
+    with pytest.raises(ProgramError) as error:
+        Rsync("nas", "deck").require(contact=True)
+    assert "nas" in str(error.value)
+
+
+def test_a_far_end_needs_some_rsync_but_any_version(machines):
+    """It runs `rsync --server` there; ssh only carries the conversation."""
+    answers, _asked = machines
+    answers["deck"] = "rsync  version 2.6.9  protocol version 29\n"
+    Rsync(None, "deck").require(contact=True)
+    del answers["deck"]
+    with pytest.raises(ProgramError) as error:
+        Rsync(None, "deck").require(contact=True)
+    assert "deck" in str(error.value) and "has no rsync" in str(error.value)
+
+
+def test_without_contact_only_this_computer_is_asked(machines):
+    _answers, asked = machines
+    Rsync("nas", None).require(contact=False)
+    Rsync("nas", "deck").require(contact=False)
+    assert [host for host, _script in asked] == [None]
