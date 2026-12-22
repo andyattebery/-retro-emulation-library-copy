@@ -138,7 +138,8 @@ system_presets:
   # device, and pico_8, which level-1 brings. Xbox, Pokemon Mini, Virtual Boy and NAOMI have no
   # source ROMs (source_config.yaml says why): they are reported, not copied.
   #
-  # Every system at its default set, and not measured: run `copy-library sizes` before a copy.
+  # Sized for a 512 GB card, with the same two minimal sets as `512gb`. That is an estimate from
+  # the sizes noted in these files, not a measurement: run `copy-library sizes` before a copy.
 
   up-to-gamecube-ps2:
     description: Every system up to GameCube, PlayStation 2 and Xbox
@@ -164,6 +165,9 @@ system_presets:
       - nintendo_gamecube
       - sony_playstation_2
       - microsoft_xbox
+    rom_variants:
+      sony_playstation: minimal
+      nintendo_gamecube: minimal
 
   # --- add your own below ---------------------------------------------------------
   #
