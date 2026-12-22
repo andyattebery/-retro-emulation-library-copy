@@ -118,6 +118,10 @@ media go exactly where ES-DE puts them.
 
 No other destination needs this: the rest read their BIOS directory directly.
 
+Getting the files from the tree to each emulator is the job of reap, the owner's tool that sets up
+the emulators on an Android device (designed, not built yet). It finds a system's files by this
+folder's name, `BIOS/<system>/`, so a change to `default_bios_dir` here needs one in reap.
+
 ## `reviewed` and `not_in_source`
 
 These are the fields scan-layouts adds. From `esde.json`:
