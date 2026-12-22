@@ -45,7 +45,8 @@ bios_subdirs:
   arcade_mame2003plus: "Arcade - MAME 2003 Plus"
   microsoft_xbox: "Microsoft - Xbox"
   nec_turbografx_16: "NEC - PC Engine - TurboGrafx 16"
-  nec_turbografx_cd: "NEC - PC Engine CD - TurboGrafx-CD"
+  # The CD system's own system cards (syscard3.pce and the rest) are in the TurboGrafx 16 folder.
+  nec_turbografx_cd: "NEC - PC Engine - TurboGrafx 16"
   nintendo_3ds: "Nintendo - 3DS"
   nintendo_ds: "Nintendo - DS"
   nintendo_famicom_disk_system: "Nintendo - Famicom Disk System"
@@ -272,8 +273,10 @@ roms_subdirs:
 #   NOT ON THE NAS AT ALL -- these System members have no directory in either root:
 #     nintendo_pokemon_mini, nintendo_virtual_boy, sega_naomi, sony_playstation_vita
 #
-# And one BIOS directory nothing copies: BIOS Files/retroarch_system (499M) is named by no
-# `bios_subdirs:` entry, so no card has ever received it.
+# And two BIOS directories nothing copies, named by no `bios_subdirs:` entry:
+#   BIOS Files/retroarch_system (499M), which no card has ever received;
+#   BIOS Files/NEC - PC Engine CD - TurboGrafx-CD, which holds only a neocd/ folder of Neo Geo CD
+#   files. It was nec_turbografx_cd's until 2026-12-22, so older cards may have it.
 #
 # cbs_colecovision's directory name really does carry U+202D (LEFT-TO-RIGHT OVERRIDE) after the
 # dash, in both roots. It is written as a YAML escape above so it is visible and greppable; this
