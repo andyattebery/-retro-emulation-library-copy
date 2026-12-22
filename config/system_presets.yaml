@@ -132,6 +132,39 @@ system_presets:
     # 466.7 GB measured, 13.3 GB spare. The same systems at their defaults: 573.1 GB.
     # Saturn and Dreamcast stay at their best sets here; the budget reaches.
 
+  # --- up to a generation ----------------------------------------------------------
+  #
+  # The 41 systems of the GameCube and PlayStation 2 era or older that reap sets up on an Android
+  # device, and pico_8, which level-1 brings. Xbox, Pokemon Mini, Virtual Boy and NAOMI have no
+  # source ROMs (source_config.yaml says why): they are reported, not copied.
+  #
+  # Every system at its default set, and not measured: run `copy-library sizes` before a copy.
+
+  up-to-gamecube-ps2:
+    description: Every system up to GameCube, PlayStation 2 and Xbox
+    extends: level-3
+    systems:
+      - atari_2600
+      - atari_5200
+      - atari_7800
+      - atari_jaguar
+      - atari_lynx
+      - cbs_colecovision
+      - commodore_64
+      - nec_supergrafx
+      - nintendo_ds
+      - nintendo_famicom_disk_system
+      - nintendo_pokemon_mini
+      - nintendo_virtual_boy
+      - sega_master_system
+      - sega_naomi
+      - sega_sg_1000
+      - snk_neo_geo
+      - snk_neo_geo_pocket
+      - nintendo_gamecube
+      - sony_playstation_2
+      - microsoft_xbox
+
   # --- add your own below ---------------------------------------------------------
   #
   # A preset does not have to extend a level. This one is an example of a shape the
