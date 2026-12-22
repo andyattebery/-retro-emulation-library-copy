@@ -62,7 +62,8 @@ bios_subdirs:
   sega_dreamcast: "Sega - Dreamcast"
   sega_saturn: "Sega - Saturn"
   snk_neo_geo: "SNK - Neo Geo"
-  snk_neo_geo_cd: "SNK - Neo Geo CD"
+  # Holds one folder, neocd/, which is where the NeoCD core looks under the BIOS folder.
+  snk_neo_geo_cd: "NEC - PC Engine CD - TurboGrafx-CD"
   sony_playstation: "Sony - Playstation"
   sony_playstation_2: "Sony - Playstation 2"
   # A single 197MB PS3UPDAT.PUP: nearly all of the BIOS set by size.
@@ -275,8 +276,8 @@ roms_subdirs:
 #
 # And two BIOS directories nothing copies, named by no `bios_subdirs:` entry:
 #   BIOS Files/retroarch_system (499M), which no card has ever received;
-#   BIOS Files/NEC - PC Engine CD - TurboGrafx-CD, which holds only a neocd/ folder of Neo Geo CD
-#   files. It was nec_turbografx_cd's until 2026-12-22, so older cards may have it.
+#   BIOS Files/SNK - Neo Geo CD, whose files are all in the neocd/ folder snk_neo_geo_cd names. It
+#   was that system's until 2026-12-22, so older cards may have them loose in the BIOS folder.
 #
 # cbs_colecovision's directory name really does carry U+202D (LEFT-TO-RIGHT OVERRIDE) after the
 # dash, in both roots. It is written as a YAML escape above so it is visible and greppable; this
