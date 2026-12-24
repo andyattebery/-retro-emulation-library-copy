@@ -138,8 +138,7 @@ system_presets:
   # device, and pico_8, which level-1 brings. Xbox, Pokemon Mini, Virtual Boy and NAOMI have no
   # source ROMs (source_config.yaml says why): they are reported, not copied.
   #
-  # Sized for a 512 GB card, with the same two minimal sets as `512gb`. That is an estimate from
-  # the sizes noted in these files, not a measurement: run `copy-library sizes` before a copy.
+  # Sized for a 512 GB card, with the same two minimal sets as `512gb`.
 
   up-to-gamecube-ps2:
     description: Every system up to GameCube, PlayStation 2 and Xbox
@@ -168,6 +167,8 @@ system_presets:
     rom_variants:
       sony_playstation: minimal
       nintendo_gamecube: minimal
+    # 414.6 GB measured 2026-12-23 (395.2 ROMs + 0.4 BIOS + 18.9 artwork), 65 GB spare. Over adb the
+    # artwork goes to the device's own storage, and the card takes 395.6 GB.
 
   # --- add your own below ---------------------------------------------------------
   #
