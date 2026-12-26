@@ -59,7 +59,7 @@ Each one is checked whole when it loads.
 - `source_config.py`: `config/source_config.yaml`. It holds the source host, the roots, each
   system's BIOS folder and ROM variants, and the rule that a folder name stays under its root.
 - `android_config.py`: `config/android.yaml`, read only by `--adb` runs: the storage that holds
-  ES-DE's folder, and what each storage keeps free.
+  ES-DE's folder, and what each storage keeps free, with the flags that say either for one run.
 - `presets.py`: `config/system_presets.yaml`. Every preset is checked and resolved through
   `extends:` when the file loads, whether or not it is selected.
 - `layouts.py`: the layout documents in `layouts/`. It reads a document,

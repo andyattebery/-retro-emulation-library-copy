@@ -40,6 +40,7 @@ def test_keep_free_is_in_decimal_gigabytes(tmp_path):
     ({**BASE, "keep_free_gb": {"internal": -1, "sd": 1}}, "`keep_free_gb:` `internal`"),
     ({**BASE, "keep_free_gb": {"internal": "10GB", "sd": 1}}, "`keep_free_gb:` `internal`"),
     ({**BASE, "keep_free_gb": {"internal": True, "sd": 1}}, "`keep_free_gb:` `internal`"),
+    ({**BASE, "keep_free_gb": {"internal": float("inf"), "sd": 1}}, "`keep_free_gb:` `internal`"),
     ("- esde_dir\n", "must be a mapping"),
     ("esde_dir: [\n", "is not valid YAML"),
 ])
@@ -47,3 +48,24 @@ def test_a_bad_file_is_refused_naming_the_file_and_the_key(tmp_path, data, expec
     with pytest.raises(AndroidConfigError) as error:
         _load(tmp_path, data)
     assert "android.yaml" in str(error.value) and expected in str(error.value)
+
+
+# --- said for one run -------------------------------------------------------------------------
+
+
+def test_the_flags_say_it_for_one_run_and_leave_the_rest_as_the_file_has_it(tmp_path):
+    config = _load(tmp_path, BASE)
+    assert config.for_this_run(None, None) == config
+    said = config.for_this_run("sd", ["sd=2.5"])
+    assert said == AndroidConfig("sd", {"internal": 10 * GB, "sd": int(2.5 * GB)})
+    assert config.for_this_run(None, ["sd=5", "internal=0"]).keep_free == {"internal": 0,
+                                                                         "sd": 5 * GB}
+    assert config.keep_free == {"internal": 10 * GB, "sd": GB}
+
+
+@pytest.mark.parametrize("flag", ["10", "sd", "sd=", "card=10", "sd=-1", "sd=lots", "sd=nan",
+                                  "sd=inf", "sd=1e300"])
+def test_a_flag_that_does_not_say_a_storage_and_its_gb_is_refused(tmp_path, flag):
+    with pytest.raises(AndroidConfigError) as error:
+        _load(tmp_path, BASE).for_this_run(None, [flag])
+    assert f"--keep-free-gb `{flag}`" in str(error.value) and "sd=10" in str(error.value)

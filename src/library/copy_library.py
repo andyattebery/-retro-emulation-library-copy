@@ -10,7 +10,7 @@ import sys
 import time
 
 from library import check, clean, copy_plan, leftovers, sizes, space, storages
-from library.android_config import AndroidConfig
+from library.android_config import STORAGES, AndroidConfig
 from library.copy_plan import PHASES, CopyPlan
 from library.errors import LibraryError
 from library.layouts import layout_names, open_layout
@@ -58,6 +58,16 @@ def build_parser() -> argparse.ArgumentParser:
                                 "several, the one ANDROID_SERIAL names): ROMs and BIOS on its "
                                 "SD card, media where config/android.yaml says")
 
+    def add_android(command: argparse.ArgumentParser) -> None:
+        """What config/android.yaml says, said for one run."""
+        command.add_argument("--esde-dir", choices=STORAGES,
+                             help="with --adb: the storage that holds ES-DE's own folder, where "
+                                  "its media goes, instead of the one config/android.yaml names")
+        command.add_argument("--keep-free-gb", action="append", metavar="STORAGE=GB",
+                             help="with --adb: leave this many GB free on `internal` or `sd`, "
+                                  "instead of what config/android.yaml says; repeat for both "
+                                  "(e.g. sd=10)")
+
     def add_selection(command: argparse.ArgumentParser) -> None:
         command.add_argument("selector", help=SELECTOR_HELP)
         command.add_argument("--rom-variant", action="append", metavar="SYSTEM=VARIANT",
@@ -71,6 +81,7 @@ def build_parser() -> argparse.ArgumentParser:
                            "--adb a folder on each of the device's storages (/ for their roots)")
     add_selection(copy)
     add_device(copy)
+    add_android(copy)
     # Two different questions, and asking both at once is a contradiction rather than a
     # combination, so argparse refuses it and says so itself.
     previews = copy.add_mutually_exclusive_group()
@@ -95,6 +106,7 @@ def build_parser() -> argparse.ArgumentParser:
                                help="a mounted card, or a folder on the --device: say whether "
                                     "the selection fits it (needs --layout)")
     add_device(sizes_command)
+    add_android(sizes_command)
 
     commands.add_parser("presets", help="list the presets, their systems and variants")
 
@@ -137,6 +149,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _copy(args: argparse.Namespace) -> int:
+    _only_with_adb(args)
     source_config = SourceConfig.load(SOURCE_CONFIG_FILE)
     presets = Presets.load(SYSTEM_PRESETS_FILE)
     layout = open_layout(args.layout, args.destination)
@@ -193,7 +206,7 @@ def _copy_over_adb(args: argparse.Namespace, source_config: SourceConfig, select
                    media_source: str, phases: tuple[str, ...]) -> int:
     """`copy --adb`: `_copy`'s steps, with each kind on its storage of the device (`storages`)."""
     under = storages.folder(args.destination)
-    android = AndroidConfig.load(ANDROID_CONFIG_FILE)
+    android = _android(args)
     copier = AdbCopy(source_config.source_host, dry_run=args.dry_run,
                      rsync_dry_run=args.rsync_dry_run, verbose=args.verbose)
     device = copier.require(contact=not args.dry_run)
@@ -240,6 +253,17 @@ def _copy_over_adb(args: argparse.Namespace, source_config: SourceConfig, select
     return _ending(args, plan, copier, started, clean_next=False)
 
 
+def _only_with_adb(args: argparse.Namespace) -> None:
+    """The flags that stand in for config/android.yaml, which only a run with --adb reads."""
+    if (args.esde_dir or args.keep_free_gb) and not args.adb:
+        raise LibraryError("--esde-dir and --keep-free-gb are about an Android device's storages: "
+                           "they need --adb.")
+
+
+def _android(args: argparse.Namespace) -> AndroidConfig:
+    return AndroidConfig.load(ANDROID_CONFIG_FILE).for_this_run(args.esde_dir, args.keep_free_gb)
+
+
 def _placed(found: dict[str, str], media_source: str, android: AndroidConfig,
             phases: tuple[str, ...], under: str):
     """Where each phase goes on the device, and the `{dst}` it is filled with there."""
@@ -271,6 +295,7 @@ def _sizes(args: argparse.Namespace) -> int:
     if args.adb and not args.destination:
         raise LibraryError("sizes --adb needs --destination: the folder on each of the device's "
                            "storages, / for their roots.")
+    _only_with_adb(args)
     source_config = SourceConfig.load(SOURCE_CONFIG_FILE)
     selection = select(args.selector, args.rom_variant, Presets.load(SYSTEM_PRESETS_FILE),
                        source_config)
@@ -278,7 +303,7 @@ def _sizes(args: argparse.Namespace) -> int:
     plan = fit = None
     if args.adb:
         under = storages.folder(args.destination)
-        android = AndroidConfig.load(ANDROID_CONFIG_FILE)
+        android = _android(args)
         copier = AdbCopy(source_config.source_host)
         copier.require(contact=True)
         found = copier.device.storages()

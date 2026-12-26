@@ -3,10 +3,12 @@
 Only a run with `--adb` reads it, so a mistake in it stops no other run. ROMs and BIOS need no
 setting -- they go on the SD card, or on internal storage when there is none -- so the file says
 only what copy-library cannot know: which storage holds ES-DE's own folder, chosen when ES-DE was
-set up, and how much of each storage to leave free.
+set up, and how much of each storage to leave free. `--esde-dir` and `--keep-free-gb` say either for
+one run.
 """
 
-from dataclasses import dataclass
+import math
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from library.errors import LibraryError, load_yaml
@@ -45,9 +47,32 @@ class AndroidConfig:
                                      "internal or sd")
         return cls(data["esde_dir"], _keep_free(data["keep_free_gb"], path))
 
+    def for_this_run(self, esde_dir: str | None, keep_free: list[str] | None) -> "AndroidConfig":
+        """The config with what the flags say instead: `--esde-dir`, and each `--keep-free-gb
+        STORAGE=GB`. An AndroidConfigError names a flag that does not say what it should."""
+        kept = dict(self.keep_free)
+        for pair in keep_free or []:
+            storage, separator, gb = (part.strip() for part in pair.partition("="))
+            try:
+                number = float(gb)
+            except ValueError:
+                number = None
+            if not separator or storage not in STORAGES or not _is_gb(number):
+                raise AndroidConfigError(f"--keep-free-gb `{pair}` must be <storage>=<GB>, the "
+                                         "storage internal or sd and the GB 0 or more, e.g. sd=10")
+            kept[storage] = int(number * GB)
+        return replace(self, esde_dir=esde_dir or self.esde_dir, keep_free=kept)
+
+
+def _is_gb(value: object) -> bool:
+    """A number of GB a storage can keep free. A bool is not one, although YAML's `yes` is an int
+    to Python; nor is an infinite number or NaN, which YAML and `float` both read."""
+    return (isinstance(value, (int, float)) and not isinstance(value, bool)
+            and 0 <= value * GB < math.inf)
+
 
 def _keep_free(value: object, path: Path) -> dict[str, int]:
-    """Each storage's GB as bytes. A bool is refused although YAML's `yes` is an int to Python."""
+    """Each storage's GB as bytes."""
     if not isinstance(value, dict):
         raise AndroidConfigError(f"{path} `keep_free_gb:` must give internal and sd a number of GB")
     for storage in value:
@@ -59,7 +84,7 @@ def _keep_free(value: object, path: Path) -> dict[str, int]:
         if storage not in value:
             raise AndroidConfigError(f"{path} `keep_free_gb:` has no `{storage}`")
         gb = value[storage]
-        if isinstance(gb, bool) or not isinstance(gb, (int, float)) or gb < 0:
+        if not _is_gb(gb):
             raise AndroidConfigError(f"{path} `keep_free_gb:` `{storage}` is {gb!r}; it must be a "
                                      "number of GB, 0 or more")
         kept[storage] = int(gb * GB)

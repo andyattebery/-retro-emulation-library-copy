@@ -12,8 +12,9 @@ implementation detail.
 ```
 copy-library copy <layout> <destination> <selector> [--device HOST | --adb] [--rom-variant S=V]...
                   [--only PHASE]... [--dry-run | --rsync-dry-run] [--verbose] [--force]
+                  [--esde-dir STORAGE] [--keep-free-gb STORAGE=GB]...
 copy-library sizes <selector> [--layout L] [--destination PATH [--device HOST | --adb]]
-                   [--rom-variant S=V]...
+                   [--rom-variant S=V]... [--esde-dir STORAGE] [--keep-free-gb STORAGE=GB]...
 copy-library presets
 copy-library leftovers <layout> <destination> <selector> [--device HOST | --adb]
                        [--rom-variant S=V]...
@@ -110,6 +111,8 @@ to.
   run refuses when they do not fit, unless `--force`. Media gets the room left on its storage:
   when not all of it fits, none of it is copied, and it is listed under `Not copied` as `no room
   for media`. ROMs and BIOS are copied either way, and `--force` does not change this.
+- `--esde-dir` and `--keep-free-gb` say for one run what `config/android.yaml` says for every run,
+  one storage's GB at a time. `copy` and `sizes` take them, and refuse them without `--adb`.
 
 The header names the storage each kind goes to. Where a kind goes depends only on whether there
 is a card and on `esde_dir`, so nothing moves between runs, and a re-run onto the same device
@@ -122,7 +125,8 @@ guide advises against. So each kind goes to one storage, the ROMs to the card wh
 the person knows it, so the config says it rather than copy-library guessing. Internal storage is
 also where Android keeps apps and their data, so some of it stays free; media is the part ES-DE
 runs without, so it is the part left out, and it is copied whole or not at all (the owner's
-choice).
+choice). Both settings can differ from one device to the next, and the file is one for all of them,
+which is what the flags are for.
 
 ### ssh without setup
 
@@ -481,7 +485,8 @@ selected.
 | `esde_dir` | `internal` or `sd`: the storage whose root holds ES-DE's own `ES-DE` folder |
 | `keep_free_gb` | `internal` and `sd`: how much to leave free on each, in decimal GB |
 
-Only a run with `--adb` reads it, so a mistake in it stops no other run. It is checked whole when
+Only a run with `--adb` reads it, so a mistake in it stops no other run. `--esde-dir` and
+`--keep-free-gb` say either for one run; the file is read and checked all the same, whole, when
 it loads: both keys are required, and the file is refused for any other key, an `esde_dir` that is
 not `internal` or `sd`, and a `keep_free_gb` that does not give both storages a number of at least
 zero.

@@ -92,6 +92,8 @@ run next.
 | `--rom-variant SYSTEM=VARIANT` | take one system's ROMs from another variant (see [Configuration](#configuration)) |
 | `--verbose` | print each exact rsync command, and rsync's file list |
 | `--force` | copy even when the selection does not fit |
+| `--esde-dir internal\|sd` | with `--adb`: the storage ES-DE's folder is on, for this run |
+| `--keep-free-gb STORAGE=GB` | with `--adb`: how much to leave free on `internal` or `sd`, for this run; repeat for both |
 
 ```sh
 # A handheld on the network instead of a card:
@@ -236,7 +238,7 @@ fits a card of that size, so check one against your own library with
 
 ### `config/android.yaml`: an Android device's storages
 
-Read only by copies with `--adb`:
+Read only by copies with `--adb`. `--esde-dir` and `--keep-free-gb` say either for one run:
 
 ```yaml
 esde_dir: internal          # the storage holding ES-DE's own folder: internal or sd

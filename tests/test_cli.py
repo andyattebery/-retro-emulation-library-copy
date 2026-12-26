@@ -279,6 +279,7 @@ def test_ctrl_c_ends_a_run_with_one_line_and_exit_130(run, card, monkeypatch, ar
     ["clean"],
     ["copy", "esde", "/CARD", "p", "--yes"],                           # another command's flag
     ["copy", "esde", "/", "p", "--adb", "--device", "deck"],           # two destinations
+    ["copy", "esde", "/", "p", "--adb", "--esde-dir", "card"],         # no such storage
 ])
 def test_argument_errors_are_argparses(run, argv):
     """Said by argparse, with the usage, and exit 2 -- before any file is read."""
@@ -590,3 +591,23 @@ def test_several_systems_are_copied_in_one_run(run, android):
     assert code == 0 and ran == [PHASES]
     assert out.splitlines()[1].startswith("sega_saturn,nintendo_snes from nas into ES-DE at /")
     assert ": 2 systems, 5 transfers." in out
+
+
+@pytest.mark.parametrize("command", [("copy", "esde", "/", "p"),
+                                     ("sizes", "p", "--layout", "esde", "--destination", "/")])
+def test_the_flags_stand_in_for_android_yaml(run, android, command):
+    """5 GB of ROMs, BIOS and media, all on the card: 100 GB free there, 96 of them kept."""
+    code, out, _ran = run(*command, "--adb", "--esde-dir", "sd", "--keep-free-gb", "sd=96")
+    assert code == 0
+    assert "100.0 GB free on the SD card, keeping 96.0 GB: fits, 1.0 GB spare." in out
+    assert "on the SD card after ROMs and BIOS, keeping 96.0 GB: short by 1.0 GB." in out
+
+
+@pytest.mark.parametrize("command", [("copy", "esde", "CARD", "p"), ("sizes", "p")])
+@pytest.mark.parametrize("flag", [("--esde-dir", "sd"), ("--keep-free-gb", "sd=10")])
+def test_the_flags_that_stand_in_for_android_yaml_need_adb(run, card, command, flag):
+    """Read as a choice, and none without a device."""
+    command = tuple(card if a == "CARD" else a for a in command)
+    code, out, ran = run(*command, *flag)
+    assert code == 1 and ran == [] and "they need --adb" in out
+

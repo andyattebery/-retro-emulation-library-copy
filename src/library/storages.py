@@ -54,8 +54,8 @@ def where(found: dict[str, str], media_source: str, config: AndroidConfig,
     roms = "sd" if "sd" in found else "internal"
     media = config.esde_dir if media_source == "esde" else roms
     if media_source and "media" in phases and media not in found:
-        raise DestinationError("config/android.yaml puts ES-DE's folder on the SD card "
-                               "(esde_dir: sd), and the device has none.")
+        raise DestinationError("ES-DE's folder is said to be on the SD card (`esde_dir: sd` in "
+                               "config/android.yaml, or --esde-dir), and the device has none.")
     return {"bios": roms, "roms": roms, "media": media}
 
 
