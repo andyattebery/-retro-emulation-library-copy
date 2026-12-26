@@ -9,7 +9,7 @@ import argparse
 import sys
 import time
 
-from library import check, clean, copy_plan, leftovers, sizes, space, storages
+from library import check, clean, copy_plan, leftovers, report, sizes, space, storages
 from library.android_config import STORAGES, AndroidConfig
 from library.copy_plan import PHASES, CopyPlan
 from library.errors import LibraryError
@@ -90,6 +90,9 @@ def build_parser() -> argparse.ArgumentParser:
     previews.add_argument("--rsync-dry-run", action="store_true",
                           help="run rsync with its own --dry-run: connect and list which files "
                                "would transfer")
+    copy.add_argument("--json", action="store_true",
+                      help="with --adb --rsync-dry-run: print what a copy would do as one JSON "
+                           "document (docs/report.md), for another program to read")
     copy.add_argument("--only", choices=PHASES, action="append",
                       help="copy only this kind of file; repeat to select several")
     copy.add_argument("--verbose", action="store_true",
@@ -143,19 +146,28 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     """Main entry point."""
     args = build_parser().parse_args(argv)
+    # What reads the JSON reads all of stdout, so nothing but the document goes there.
+    as_json = getattr(args, "json", False)
     try:
         return COMMANDS[args.command](args)
     except LibraryError as error:
-        print(error)
+        if as_json:
+            report.refuse(error)
+        else:
+            print(error)
         return 1
     except KeyboardInterrupt:
         copying = args.command == "copy" and not (args.dry_run or args.rsync_dry_run)
         print("Stopped." + (" Every file already copied stays; the same command again copies the "
-                            "rest." if copying else ""))
+                            "rest." if copying else ""),
+              file=sys.stderr if as_json else sys.stdout)
         return STOPPED
 
 
 def _copy(args: argparse.Namespace) -> int:
+    if args.json and not (args.adb and args.rsync_dry_run):
+        raise LibraryError("copy --json needs --adb and --rsync-dry-run: it reports what a copy "
+                           "onto an Android device would do.")
     _only_with_adb(args)
     source_config = SourceConfig.load(SOURCE_CONFIG_FILE)
     presets = Presets.load(SYSTEM_PRESETS_FILE)
@@ -224,6 +236,9 @@ def _copy_over_adb(args: argparse.Namespace, source_config: SourceConfig, select
         storages.check_folders(copier.device, roots, phases)
     plan = storages.build(selection, args.layout, source_config, args.selector, phases, roots)
     source = Place(source_config.source_host)
+    if args.json:
+        return report.show(plan, selection, source_config, source, copier.device, found, on, under,
+                           android)
     room = None
     if not args.dry_run:
         print(f"Measuring the sources on {source.label}...", flush=True)

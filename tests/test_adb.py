@@ -207,6 +207,14 @@ def test_a_script_that_failed_is_told_from_a_device_that_went(monkeypatch, state
     assert isinstance(error.value, UnreachableError) is lost
 
 
+def test_a_listing_cut_short_names_the_folder_it_was_in(monkeypatch):
+    run, _seen = _answering({"stat -c": (0, ": /sd/ROMs/gb\n: /sd/ROMs/gc\n1000 ./a.rvz\n")})
+    monkeypatch.setattr(subprocess, "run", run)
+    with pytest.raises(UnreachableError) as error:
+        AdbPlace("Nova").listings(["/sd/ROMs/gb", "/sd/ROMs/gc", "/sd/ROMs/snes"])
+    assert "could not list /sd/ROMs/gc on Nova" in str(error.value)
+
+
 def test_two_removable_volumes_are_refused_naming_both(monkeypatch):
     """A USB drive beside the card: which of them is the card is not something to guess."""
     run, _seen = _answering({"/storage/*": _whole("/storage/6AA3-1574\n/storage/1234-ABCD\n"
@@ -218,7 +226,8 @@ def test_two_removable_volumes_are_refused_naming_both(monkeypatch):
 
 
 def test_the_device_lists_with_toybox_stat(monkeypatch):
-    run, seen = _answering({"stat -c": (0, "1000 ./a game.chd\n7 ./sub dir/inner.bin\n")})
+    run, seen = _answering({"stat -c": _whole(": /storage/6AA3-1574/ROMs/segacd\n"
+                                              "1000 ./a game.chd\n7 ./sub dir/inner.bin\n")})
     monkeypatch.setattr(subprocess, "run", run)
     assert AdbPlace().files("/storage/6AA3-1574/ROMs/segacd") == {"./a game.chd": 1000,
                                                                   "./sub dir/inner.bin": 7}
@@ -266,10 +275,11 @@ def test_a_df_that_knows_no_filesystem_for_the_path_is_a_message(monkeypatch, sa
 @pytest.mark.parametrize("ask", [
     lambda device: device.storages(), lambda device: device.is_dir("/storage/6AA3-1574"),
     lambda device: device.free_bytes("/storage/6AA3-1574"),
+    lambda device: device.files("/storage/6AA3-1574"),
     lambda device: device.droppings({"sd": "/storage/6AA3-1574"}, "")])
 def test_a_device_that_goes_before_the_answer_ends_is_unreachable(monkeypatch, ask, said):
     """adb ending 0 all the same, and the device back by the time adb is asked about it. None of
-    these is "no": no card, no such folder, no room, nothing left by macOS."""
+    these is "no": no card, no such folder, no room, no files, nothing left by macOS."""
     run, _seen = _answering({"get-state": (0, "device\n"), "sh -s": (0, said)})
     monkeypatch.setattr(subprocess, "run", run)
     with pytest.raises(UnreachableError) as error:

@@ -125,10 +125,46 @@ def test_files_of_a_folder_that_is_not_there_is_empty(tmp_path):
     assert Place(None).files(str(tmp_path / "absent")) == {}
 
 
+def test_several_directories_are_listed_in_one_round_trip(tmp_path, monkeypatch):
+    """None for one that is not there, which `files` calls empty; an empty one is empty."""
+    for name in ("one", "Director's Cut", "empty"):
+        (tmp_path / name).mkdir()
+    (tmp_path / "one" / "a.bin").write_bytes(b"x" * 5)
+    (tmp_path / "Director's Cut" / "a.bin").write_bytes(b"x" * 7)
+    (tmp_path / "Director's Cut" / "b.bin").write_bytes(b"x" * 9)
+    asked = []
+    real = Place.run_script
+    monkeypatch.setattr(Place, "run_script", lambda self, script: asked.append(script)
+                        or real(self, script))
+    paths = [f"{tmp_path}/{name}/" for name in ("one", "absent", "Director's Cut", "empty")]
+    assert Place(None).listings(paths) == {
+        paths[0]: {"./a.bin": 5}, paths[1]: None, paths[2]: {"./a.bin": 7, "./b.bin": 9},
+        paths[3]: {}}
+    assert len(asked) == 1
+    # No here-document: where a shell cannot store one, every directory would read as not there.
+    assert "<<" not in asked[0]
+    assert Place(None).listings([]) == {}
+
+
 def test_a_listing_that_fails_part_way_is_a_message_not_a_short_answer(monkeypatch):
-    """A file missing from it would go unsent, or be reported as a leftover."""
+    """A file missing from it would go unsent, or be reported as a leftover. It names the
+    directory that could not be listed, not the first one asked about."""
     monkeypatch.setattr(subprocess, "run", lambda command, *a, **k: subprocess.CompletedProcess(
-        command, 1, "      3 ./a\n", "find: ./b: Permission denied"))
+        command, 1, ": /roms/w\n      3 ./a\n: /roms/x\n      3 ./a\n",
+        "find: ./b: Permission denied"))
     with pytest.raises(TransportError) as error:
-        Place("nas").files("/roms/x")
+        Place("nas").listings(["/roms/w", "/roms/x", "/roms/y"])
     assert "/roms/x" in str(error.value) and "Permission denied" in str(error.value)
+    assert not isinstance(error.value, UnreachableError)
+
+
+def test_a_directory_that_cannot_be_read_stops_a_real_listing(tmp_path):
+    shut = tmp_path / "shut" / "inner"
+    shut.mkdir(parents=True)
+    shut.chmod(0)
+    try:
+        with pytest.raises(TransportError) as error:
+            Place(None).listings([str(tmp_path / "shut")])
+    finally:
+        shut.chmod(0o700)
+    assert f"could not list {tmp_path}/shut" in str(error.value)

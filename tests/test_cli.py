@@ -6,6 +6,7 @@ NAS answers `measure` from made-up sizes, and the plan's run is recorded unless 
 what it runs, so nothing is copied.
 """
 
+import json
 import subprocess
 
 import pytest
@@ -14,7 +15,8 @@ import yaml
 from library import copy_library, copy_plan, layouts, programs, transport
 from library.copy_plan import PHASES
 from library.programs import ProgramError
-from library.transport import AdbCopy, AdbPlace, Measure, Place, Rsync
+from library.transport import (AdbCopy, AdbPlace, Measure, Place, Rsync, TransportError,
+                               UnreachableError)
 
 GB = 1_000_000_000
 
@@ -611,6 +613,87 @@ def test_the_flags_that_stand_in_for_android_yaml_need_adb(run, card, command, f
     command = tuple(card if a == "CARD" else a for a in command)
     code, out, ran = run(*command, *flag)
     assert code == 1 and ran == [] and "they need --adb" in out
+
+
+# --- the JSON report --------------------------------------------------------------------------
+
+REPORT = ("copy", "esde", "/", "p", "--adb", "--rsync-dry-run", "--json")
+
+
+@pytest.fixture
+def held(monkeypatch):
+    """What each side of a report's listings holds: one file everywhere on the source machine,
+    nothing on the device; and nothing macOS left there."""
+    monkeypatch.setattr(Place, "listings", lambda self, paths: {p: {"./a": GB} for p in paths})
+    monkeypatch.setattr(AdbPlace, "listings", lambda self, paths: {p: None for p in paths})
+    monkeypatch.setattr(AdbPlace, "droppings", lambda self, found, under: [])
+
+
+def test_the_report_is_all_that_is_printed_and_nothing_is_made(run, android, held):
+    code, out, ran = run(*REPORT, "--keep-free-gb", "sd=10", "--rom-variant",
+                         "sega_saturn=minimal")
+    document = json.loads(out)
+    assert code == 0 and ran == [] and android["made"] == []
+    assert document["storages"]["sd"]["keep_free"] == 10 * GB
+    assert [(t["kind"], t["system"], t["storage"]) for t in document["transfers"]] == [
+        ("bios", "nintendo_snes", "sd"), ("roms", "nintendo_snes", "sd"),
+        ("roms", "sega_saturn", "sd"), ("media", "nintendo_snes", "internal"),
+        ("media", "sega_saturn", "internal")]
+    assert document["transfers"][2]["variant"] == "minimal"
+
+
+def test_the_report_neither_refuses_nor_leaves_out_what_has_no_room(run, android, held):
+    """A copy would refuse the ROMs and leave the media out; the report's reader decides."""
+    android["free"] = {SD: 0, INTERNAL: 0}
+    code, out, _ran = run(*REPORT)
+    document = json.loads(out)
+    assert code == 0 and len(document["transfers"]) == 5
+    assert {skip["reason"] for skip in document["not_copied"]} == {"no BIOS source"}
+
+
+def test_the_report_needs_the_folder_on_each_storage_as_the_copy_does(run, android, held):
+    android["dirs"] = {f"{SD}/copylib-test"}
+    argv = [("copylib-test" if arg == "/" else arg) for arg in REPORT]
+    code, out, _ran = run(*argv)
+    refused = json.loads(out)["refused"]
+    assert code == 1 and refused["why"] == "refused"
+    assert f"{INTERNAL}/copylib-test does not exist on Nova (6624e18)" in refused["message"]
+
+
+@pytest.mark.parametrize("argv", [
+    ("copy", "esde", "CARD", "p", "--json"), ("copy", "esde", "/", "p", "--adb", "--json"),
+    ("copy", "esde", "/", "p", "--adb", "--dry-run", "--json"),
+    ("copy", "esde", "CARD", "p", "--rsync-dry-run", "--json"),
+    (*REPORT, "--rom-variant", "sega_saturn=nope"), (*REPORT, "--keep-free-gb", "10"),
+])
+def test_with_json_a_refusal_is_a_document_too(run, android, card, argv):
+    code, out, ran = run(*(card if a == "CARD" else a for a in argv))
+    assert code == 1 and ran == []
+    assert json.loads(out)["refused"]["why"] == "refused"
+
+
+@pytest.mark.parametrize("error, why", [
+    (UnreachableError("could not read nas: Connection refused"), "unreachable"),
+    (TransportError("could not list /roms/SNES/ on nas: Permission denied"), "refused"),
+])
+def test_a_source_machine_that_is_not_there_is_told_from_one_that_says_no(run, android, held,
+                                                                          monkeypatch, error, why):
+    def fail(self, paths):
+        raise error
+    monkeypatch.setattr(Place, "listings", fail)
+    code, out, _ran = run(*REPORT)
+    assert code == 1
+    assert json.loads(out) == {"format": 1, "refused": {"why": why, "message": str(error)}}
+
+
+def test_ctrl_c_during_a_report_prints_no_document(android, source, preset_file, monkeypatch,
+                                                   capsys):
+    def stop(self, paths):
+        raise KeyboardInterrupt
+    monkeypatch.setattr(Place, "listings", stop)
+    assert copy_library.main(list(REPORT)) == 130
+    said = capsys.readouterr()
+    assert said.out == "" and said.err == "Stopped.\n"
 
 
 # --- cleaning a device ------------------------------------------------------------------------

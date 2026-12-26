@@ -10,6 +10,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - [docs/architecture.md](docs/architecture.md): which module owns what, the rules that keep the
   structure, a copy's steps in order, and where each kind of change goes.
 - [docs/layouts.md](docs/layouts.md): the layout documents (the JSON files), field by field.
+- [docs/report.md](docs/report.md): what `copy --json` prints, field by field. Another program
+  (reap) is built against it, so a change to a field raises `format`.
 - [docs/scanning.md](docs/scanning.md): before any scan work. It covers how scanning works,
   running a scan, reading its report, fixing a scanner and mapping folders.
 - [README.md](README.md): how a person uses it.

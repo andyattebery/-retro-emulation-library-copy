@@ -124,23 +124,43 @@ class _Scripted:
         return found
 
     def files(self, directory: str) -> dict[str, int]:
-        """Every file under `directory` that a copy would send, as `./name` -> bytes, from one
-        `find`: named as tar's `-C` reads them. Empty when the directory is not there, as a folder
-        a copy has yet to make. A listing that fails part-way is a TransportError, never a short
-        answer: a file missing from it would go unsent, or be reported as a leftover."""
-        result = self.run_script(f"d={shlex.quote(directory)}\n"
-                                 '[ -d "$d" ] || exit 0\n'
-                                 f'cd "$d" && find . {find_args(self.SIZE)}\n')
-        if result.returncode != 0:
-            raise TransportError(f"could not list {directory} on {self.label}: "
-                                 f"{result.stderr.strip() or f'exit {result.returncode}'}")
-        found: dict[str, int] = {}
-        for line in result.stdout.splitlines():
+        """`listings` of one directory; empty when it is not there, as a folder a copy has yet to
+        make."""
+        return self.listings([directory])[directory] or {}
+
+    def listings(self, directories: list[str]) -> dict[str, dict[str, int] | None]:
+        """Every file under each directory that a copy would send, as `./name` -> bytes, from one
+        `find` each, in one round trip: named as tar's `-C` reads them. None for a directory that
+        is not there. A listing that fails part-way is a TransportError, never a short answer: a
+        file missing from it would go unsent, or be reported as a leftover."""
+        if not directories:
+            return {}
+        # A list of words, not a here-document: a shell keeps one of those in a temporary file, and
+        # where it cannot make one it goes on without the loop, as if no directory were there.
+        result = self.run_script(
+            f"for d in {shlex.join(dict.fromkeys(directories))}; do\n"
+            '  if [ -d "$d" ]; then\n'
+            '    printf ": %s\\n" "$d"\n'
+            f'    (cd "$d" && find . {find_args(self.SIZE)}) || exit 1\n'
+            "  fi\n"
+            "done\n"
+            f'echo "{self.END}"\n')
+        found: dict[str, dict[str, int] | None] = {path: None for path in directories}
+        here = directories[0]
+        lines = result.stdout.splitlines()
+        for line in lines:
+            if line.startswith(": "):
+                here = line[2:]
+                found[here] = {}
+                continue
             # `wc` pads its counts, and ends each batch of several files with a `total` line.
             # Every name starts `./`, so a bare `total` is only ever wc's.
             size, _, name = line.lstrip(" ").partition(" ")
             if name.startswith("./"):
-                found[name] = int(size)
+                found[here][name] = int(size)
+        if lines[-1:] != [self.END]:
+            # The script stops at the first directory it cannot list: the last one it named.
+            raise self._failure(f"could not list {here} on {self.label}", result)
         return found
 
     def is_dir(self, path: str) -> bool:
@@ -472,6 +492,11 @@ def ready_device(tools: str) -> AdbPlace:
     return device
 
 
+def lacking(wanted: dict[str, int], held: dict[str, int]) -> list[str]:
+    """The files a device lacks, or holds at another size: what a transfer sends it."""
+    return [name for name, size in wanted.items() if held.get(name) != size]
+
+
 class AdbCopy:
     """Copies directories into the Android device adb reaches. Each transfer lists both sides
     and streams what the device lacks, or holds at another size, as one tar archive: from the
@@ -544,7 +569,7 @@ class AdbCopy:
         except TransportError as error:
             self.failed.append((destination, str(error)))
             return
-        names = [name for name, size in sizes.items() if held.get(name) != size]
+        names = lacking(sizes, held)
         if not names:
             return
         reader, writer = self.commands(source, destination)

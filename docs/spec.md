@@ -12,7 +12,7 @@ implementation detail.
 ```
 copy-library copy <layout> <destination> <selector> [--device HOST | --adb] [--rom-variant S=V]...
                   [--only PHASE]... [--dry-run | --rsync-dry-run] [--verbose] [--force]
-                  [--esde-dir STORAGE] [--keep-free-gb STORAGE=GB]...
+                  [--esde-dir STORAGE] [--keep-free-gb STORAGE=GB]... [--json]
 copy-library sizes <selector> [--layout L] [--destination PATH [--device HOST | --adb]]
                    [--rom-variant S=V]... [--esde-dir STORAGE] [--keep-free-gb STORAGE=GB]...
 copy-library presets
@@ -217,6 +217,32 @@ commands for `--verbose` to show: they need the device's paths. `--rsync-dry-run
 offline, and readable rather than a dump of commands. Skips are grouped so that a layout that cannot
 hold several of a preset's systems says so once, up front.
 
+### A report another program can read
+
+**What.** `copy ... --adb --rsync-dry-run --json` prints one JSON document in place of everything
+else: the device, what each storage has free and keeps free, and for each transfer where it goes,
+what the source holds and how much of that is still to send. It also says what is not copied and
+why, the size of each ROM variant a system could take instead, the name and size of each BIOS file,
+and how many macOS files are on the device. [report.md](report.md) gives every field.
+
+- It decides nothing about room. ROMs that do not fit are not refused, and media that does not fit
+  is listed with the rest.
+- A run that cannot make the report prints a refusal in the same form, and exits 1. It says
+  `unreachable` when a machine could not be reached, or was lost part-way, and `refused` for
+  everything else.
+- A folder that cannot be listed refuses the report, naming it. A source folder that is not there,
+  or is inside one that cannot be entered, is in the report, as a copy lists it (A missing source is
+  skipped, not failed); so when the source machine answers and the library is not mounted, the
+  report says that everything is missing.
+
+**Why.** Another program can then set a device up and have copy-library fill it, without reading
+text written for a person (the owner's choice). It takes a copy's own arguments and reads the same
+plan and the same comparison, so what it says is still to send is what a copy sends. Whether to
+copy with less room is that program's decision, and it needs the sizes of what was left out to make
+it. An unreachable machine is the refusal that needs nothing changed, only another try, so a caller
+has to be able to tell it from the rest. A listing cut short would read as files the device lacks,
+or as a source with nothing in it.
+
 ### Copying
 
 **What.** Each transfer is one rsync -- the contents of a source directory into a destination
@@ -338,8 +364,8 @@ apps' own files, which copy-library neither puts there nor removes.
 
 **What.** A problem with any input -- a config file, a layout document, a selector, a flag, a
 destination, an unreachable machine, a missing or too-old program -- is one message naming the file
-or value and what is wrong, and exit 1. Argument mistakes are argparse's own, with the usage, and
-exit 2.
+or value and what is wrong, and exit 1. With `--json` the message is in the document
+([report.md](report.md)). Argument mistakes are argparse's own, with the usage, and exit 2.
 
 **Why.** A traceback names nothing a person can fix.
 

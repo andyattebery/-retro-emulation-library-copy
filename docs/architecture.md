@@ -36,7 +36,7 @@ They import nothing from the package but `errors.py`.
 
   For an Android device, `AdbPlace` asks the same questions through adb's shell, and names the
   device's storages, and finds and removes what macOS left on it. `AdbCopy` stands where `Rsync`
-  does: it lists both sides of a transfer, streams what the device lacks as a tar
+  does: it lists both sides of a transfer, streams what the device lacks (`lacking`) as a tar
   archive from the source machine through this computer into the device's tar, counts the failures,
   produces the delete listing from the two listings, and checks what an adb copy needs.
   `adb_device` says which device adb will use, and `ready_device` that the scripts can run on it.
@@ -102,6 +102,8 @@ Each one is checked whole when it loads.
 
 - `sizes.py`, `leftovers.py`, `check.py` and `clean.py` each hold one subcommand. `clean` works on
   this computer, or with `--adb` on the Android device, and reads no config.
+- `report.py`: `copy --json`. It turns the plan and one listing of each side into the document
+  [report.md](report.md) describes, or a refusal into its other form.
 
 ### CLI
 
@@ -120,9 +122,10 @@ something from a higher one, that thing belongs lower.
 
 **The plan is built once, touches nothing, and is what everything reads.** A dry run prints it,
 `sizes --layout` adds it up, the space check measures it, `leftovers` compares the destination
-against it, and a copy runs it. *Why:* what a dry run shows is what a copy does. A new view or
-check reads the plan; it does not work paths out again from the layout and the config. (`sizes`
-without `--layout` has no plan, so it reads its sources from the source config.)
+against it, `copy --json` reports it, and a copy runs it. *Why:* what a dry run shows is what a
+copy does. A new view or check reads the plan; it does not work paths out again from the layout and
+the config. (`sizes` without `--layout` has no plan, so it reads its sources from the source
+config; and `report.py` reads there where a system's other ROM variants are, which no plan holds.)
 
 Over adb the plan is built in two halves, one per storage, and joined, and then the device's free
 space can drop its media (`storages.room`). So a dry run, which asks the device nothing, cannot
@@ -204,6 +207,9 @@ differences:
 - 8 refuses on the ROMs and BIOS alone, and prints the media's line. Folders are made on the
   device.
 - No `clean` line follows.
+- With `--json`, `report.show` takes over after 4: it lists every source and every destination
+  folder in one round trip each, instead of measuring them, and nothing after it runs. It leaves out
+  the missing sources as 5 does, and compares the two sides with the function the copy uses.
 
 ## Where a change goes
 
@@ -215,7 +221,8 @@ differences:
 | Check more in an input file | That file's loader. A check that joins two files goes in `select`. |
 | Exclude another name | `exclusions.py`. |
 | Add a subcommand | Its own module; then its parser and its `COMMANDS` entry in `copy_library.py`. |
-| Reach a destination another way | `transport.py`, as adb is: something that offers what callers use of `Place` (`measure`, `files`, `is_dir`, `free_bytes`, `make_dirs`, `run_script`, `is_here`) and of `Rsync` (`require`, `copy` with `ran`, `failed` and `what`, `deletions`), chosen in `copy_library.py`. `copy_plan.build` does not change. |
+| Change what `copy --json` says | [report.md](report.md) first, then `report.py`, raising `FORMAT`. |
+| Reach a destination another way | `transport.py`, as adb is: something that offers what callers use of `Place` (`measure`, `files`, `listings`, `is_dir`, `free_bytes`, `make_dirs`, `run_script`, `is_here`) and of `Rsync` (`require`, `copy` with `ran`, `failed` and `what`, `deletions`), chosen in `copy_library.py`. `copy_plan.build` does not change. |
 | Scan a new platform | Its entry in `PLATFORMS` in `platform_scans.py`: its repositories, its release rule and its scanner, each with tests on made-up trees; then `scan-layouts accept` records its first review. |
 | Fix a scanner, or a release rule | That platform's function in `platform_scans.py`, as [scanning.md](scanning.md) says. |
 

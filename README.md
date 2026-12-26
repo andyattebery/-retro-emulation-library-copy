@@ -94,6 +94,7 @@ run next.
 | `--force` | copy even when the selection does not fit |
 | `--esde-dir internal\|sd` | with `--adb`: the storage ES-DE's folder is on, for this run |
 | `--keep-free-gb STORAGE=GB` | with `--adb`: how much to leave free on `internal` or `sd`, for this run; repeat for both |
+| `--json` | with `--adb --rsync-dry-run`: print what a copy would do as JSON, for another program ([docs/report.md](docs/report.md)) |
 
 ```sh
 # A handheld on the network instead of a card:
