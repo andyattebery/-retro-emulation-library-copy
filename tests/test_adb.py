@@ -17,11 +17,16 @@ import pytest
 from library import transport
 from library.programs import SSH_OPTIONS, ProgramError, start
 from library.transport import (AdbCopy, AdbPlace, DestinationError, Place, TransportError,
-                               adb_device)
+                               UnreachableError, adb_device, ready_device)
 
 NOVA = "6624e18                device usb:1-1 product:kalama model:Retroid_Pocket_Nova " \
        "device:kalama transport_id:13\n"
 LISTED = "List of devices attached\n"
+
+
+def _whole(text: str) -> tuple[int, str]:
+    """An answer that reached its end, as `_answering` gives one."""
+    return 0, f"{text}{AdbPlace.END}\n"
 
 
 def _answering(answers: dict[str, tuple[int, str]]):
@@ -50,31 +55,41 @@ def no_serial(monkeypatch):
 def test_the_one_device_adb_sees_is_named_by_model_and_serial(monkeypatch):
     run, _seen = _answering({"devices": (0, LISTED + NOVA)})
     monkeypatch.setattr(subprocess, "run", run)
-    assert adb_device() == "Retroid_Pocket_Nova (6624e18)"
+    assert adb_device() == AdbPlace("Retroid_Pocket_Nova (6624e18)", "6624e18",
+                                    "Retroid_Pocket_Nova")
 
 
-@pytest.mark.parametrize("listing, expected", [
-    (LISTED, "adb sees no Android device"),
+@pytest.mark.parametrize("listing, expected, lost", [
+    (LISTED, "adb sees no Android device", True),
     (LISTED + "6624e18 unauthorized usb:1-1 transport_id:13\n",
-     "accept the USB debugging prompt"),
-    (LISTED + "6624e18 offline usb:1-1 transport_id:13\n", "is offline"),
-    (LISTED + NOVA + "R5CT1 device usb:2-1 model:Pixel transport_id:14\n", "set ANDROID_SERIAL"),
+     "accept the USB debugging prompt", True),
+    (LISTED + "6624e18 offline usb:1-1 transport_id:13\n", "is offline", True),
+    # Both are there: which one is meant has to be said.
+    (LISTED + NOVA + "R5CT1 device usb:2-1 model:Pixel transport_id:14\n", "set ANDROID_SERIAL",
+     False),
 ])
-def test_a_device_that_is_not_ready_says_what_to_do(monkeypatch, listing, expected):
+def test_a_device_that_is_not_ready_says_what_to_do(monkeypatch, listing, expected, lost):
     run, _seen = _answering({"devices": (0, listing)})
     monkeypatch.setattr(subprocess, "run", run)
     with pytest.raises(TransportError) as error:
         adb_device()
     assert expected in str(error.value)
+    assert isinstance(error.value, UnreachableError) is lost
+
+
+def test_a_device_whose_model_adb_does_not_say_has_none(monkeypatch):
+    run, _seen = _answering({"devices": (0, LISTED + "6624e18 device usb:1-1\n")})
+    monkeypatch.setattr(subprocess, "run", run)
+    assert adb_device() == AdbPlace("6624e18", "6624e18", None)
 
 
 def test_android_serial_chooses_among_several_as_adb_itself_does(monkeypatch):
     run, _seen = _answering({"devices": (0, LISTED + NOVA + "R5CT1 device model:Pixel\n")})
     monkeypatch.setattr(subprocess, "run", run)
     monkeypatch.setenv("ANDROID_SERIAL", "R5CT1")
-    assert adb_device() == "Pixel (R5CT1)"
+    assert adb_device().label == "Pixel (R5CT1)"
     monkeypatch.setenv("ANDROID_SERIAL", "gone")
-    with pytest.raises(TransportError) as error:
+    with pytest.raises(UnreachableError) as error:
         adb_device()
     assert "ANDROID_SERIAL is gone" in str(error.value)
 
@@ -85,7 +100,7 @@ def test_android_serial_chooses_among_several_as_adb_itself_does(monkeypatch):
 READY = {"adb version": (0, "Android Debug Bridge version 1.0.41\n"),
          "devices": (0, LISTED + NOVA),
          "features": (0, "shell_v2\ncmd\nstat_v2\n"),
-         "command -v": (0, ""),
+         "command -v": _whole(""),
          "tar --version": (0, "tar (GNU tar) 1.34\n")}
 
 
@@ -117,7 +132,7 @@ def test_adb_that_is_not_installed_is_named(monkeypatch):
 
 @pytest.mark.parametrize("override, expected", [
     ({"features": (0, "cmd\nstat_v2\n")}, "older than Android 7"),
-    ({"command -v": (0, "stat\n")}, "has no stat"),
+    ({"command -v": _whole("stat\n")}, "has no stat"),
     ({"tar --version": (0, "tar (busybox) 1.36\n")}, "needs GNU tar or bsdtar"),
 ])
 def test_what_an_adb_copy_needs_is_named_when_missing(monkeypatch, override, expected):
@@ -126,6 +141,22 @@ def test_what_an_adb_copy_needs_is_named_when_missing(monkeypatch, override, exp
     with pytest.raises(ProgramError) as error:
         AdbCopy("nas").require(contact=True)
     assert expected in str(error.value)
+
+
+def test_the_device_is_asked_for_the_tools_that_are_needed(monkeypatch):
+    run, _seen = _answering({"for c in find du rm;": _whole("rm\n")} | READY)
+    monkeypatch.setattr(subprocess, "run", run)
+    with pytest.raises(ProgramError) as error:
+        ready_device("find du rm")
+    assert "has no rm; copy-library needs toybox's find, du, rm there" in str(error.value)
+    assert ready_device("find du").serial == "6624e18"
+
+
+def test_a_device_that_goes_while_it_is_checked_is_not_called_too_old(monkeypatch):
+    run, _seen = _answering(READY | {"features": (1, ""), "get-state": (1, "")})
+    monkeypatch.setattr(subprocess, "run", run)
+    with pytest.raises(UnreachableError):
+        AdbCopy("nas").require(contact=True)
 
 
 def test_bsdtar_writes_gnu_format_under_its_own_spelling(monkeypatch):
@@ -161,15 +192,25 @@ def test_a_device_that_cannot_be_read_is_a_message(monkeypatch):
     ("/storage/emulated/0\n", {"internal": "/storage/emulated/0"}),
 ])
 def test_the_storages_are_internal_and_the_card_when_there_is_one(monkeypatch, output, expected):
-    run, _seen = _answering({"/storage/*": (0, output)})
+    run, _seen = _answering({"/storage/*": _whole(output)})
     monkeypatch.setattr(subprocess, "run", run)
     assert AdbPlace().storages() == expected
 
 
+@pytest.mark.parametrize("state, lost", [("", True), ("offline\n", True), ("device\n", False)])
+def test_a_script_that_failed_is_told_from_a_device_that_went(monkeypatch, state, lost):
+    """`adb shell` ends 1 for either, so adb is asked whether the device is still there."""
+    run, _seen = _answering({"get-state": (0, state), "sh -s": (1, "")})
+    monkeypatch.setattr(subprocess, "run", run)
+    with pytest.raises(TransportError) as error:
+        AdbPlace("Nova").is_dir("/storage/emulated/0")
+    assert isinstance(error.value, UnreachableError) is lost
+
+
 def test_two_removable_volumes_are_refused_naming_both(monkeypatch):
     """A USB drive beside the card: which of them is the card is not something to guess."""
-    run, _seen = _answering({"/storage/*": (0, "/storage/6AA3-1574\n/storage/1234-ABCD\n"
-                                               "/storage/emulated/0\n")})
+    run, _seen = _answering({"/storage/*": _whole("/storage/6AA3-1574\n/storage/1234-ABCD\n"
+                                                  "/storage/emulated/0\n")})
     monkeypatch.setattr(subprocess, "run", run)
     with pytest.raises(DestinationError) as error:
         AdbPlace().storages()
@@ -186,9 +227,54 @@ def test_the_device_lists_with_toybox_stat(monkeypatch):
 def test_free_space_on_the_device_is_dfs_available_column(monkeypatch):
     df = ("Filesystem     1024-blocks      Used Available Capacity Mounted on\n"
           "/dev/fuse        500471808 317557632 182914176      64% /storage/6AA3-1574\n")
-    run, _seen = _answering({"df -Pk": (0, df)})
+    run, _seen = _answering({"df -Pk": _whole(df)})
     monkeypatch.setattr(subprocess, "run", run)
     assert AdbPlace().free_bytes("/storage/6AA3-1574") == 182914176 * 1024
+
+
+def test_free_space_is_read_from_a_real_df_or_said_not_to_be(monkeypatch, tmp_path):
+    """This computer's `df` and `sh` standing in for the device's."""
+    monkeypatch.setattr(transport, "ADB_SHELL", ["sh", "-c"])
+    monkeypatch.setattr(AdbPlace, "_lost", lambda self, code: False)
+    assert AdbPlace("Nova").free_bytes(str(tmp_path)) > 0
+    with pytest.raises(TransportError) as error:
+        AdbPlace("Nova").free_bytes(str(tmp_path / "absent"))
+    assert "No such file" in str(error.value)
+
+
+def test_a_df_that_failed_after_its_heading_is_a_message(monkeypatch):
+    run, _seen = _answering({"get-state": (0, "device\n"),
+                             "df -Pk": (1, "Filesystem 1024-blocks\n")})
+    monkeypatch.setattr(subprocess, "run", run)
+    with pytest.raises(TransportError) as error:
+        AdbPlace("Nova").free_bytes("/storage/6AA3-1574")
+    assert "/storage/6AA3-1574" in str(error.value)
+    assert not isinstance(error.value, UnreachableError)
+
+
+@pytest.mark.parametrize("said", ["", "Filesystem 1024-blocks Used Available Capacity Mounted\n"])
+def test_a_df_that_knows_no_filesystem_for_the_path_is_a_message(monkeypatch, said):
+    """And ends well all the same: the heading alone, or nothing."""
+    run, _seen = _answering({"df -Pk": _whole(said)})
+    monkeypatch.setattr(subprocess, "run", run)
+    with pytest.raises(TransportError) as error:
+        AdbPlace("Nova").free_bytes("/storage/6AA3-1574")
+    assert "what is free at /storage/6AA3-1574 on Nova" in str(error.value)
+
+
+@pytest.mark.parametrize("said", ["", "/storage/6AA3-1574\n"])
+@pytest.mark.parametrize("ask", [
+    lambda device: device.storages(), lambda device: device.is_dir("/storage/6AA3-1574"),
+    lambda device: device.free_bytes("/storage/6AA3-1574"),
+    lambda device: device.droppings({"sd": "/storage/6AA3-1574"}, "")])
+def test_a_device_that_goes_before_the_answer_ends_is_unreachable(monkeypatch, ask, said):
+    """adb ending 0 all the same, and the device back by the time adb is asked about it. None of
+    these is "no": no card, no such folder, no room, nothing left by macOS."""
+    run, _seen = _answering({"get-state": (0, "device\n"), "sh -s": (0, said)})
+    monkeypatch.setattr(subprocess, "run", run)
+    with pytest.raises(UnreachableError) as error:
+        ask(AdbPlace("Nova"))
+    assert "Nova" in str(error.value) and "the connection was lost" in str(error.value)
 
 
 def test_folders_on_the_device_are_one_mkdir(monkeypatch):
@@ -345,6 +431,77 @@ def test_a_program_a_stream_needs_that_is_not_installed_is_named():
     with pytest.raises(ProgramError) as error:
         start(["copy-library-no-such-program"])
     assert "`copy-library-no-such-program` is not installed" in str(error.value)
+
+
+# --- what macOS left on the device ------------------------------------------------------------
+
+
+@pytest.fixture
+def device_here(tmp_path, monkeypatch):
+    """A device whose shell is this computer's `sh`: an `AdbPlace` and its two storages' roots,
+    each holding droppings, files that must stay, and an app's own folder."""
+    monkeypatch.setattr(transport, "ADB_SHELL", ["sh", "-c"])
+    monkeypatch.setattr(AdbPlace, "_lost", lambda self, code: False)
+    found = {"internal": str(tmp_path / "emulated"), "sd": str(tmp_path / "6AA3-1574")}
+    for root in found.values():
+        for name in ("ROMs/snes/a.sfc", "ROMs/snes/._a.sfc", "ROMs/snes/systeminfo.txt",
+                     "ROMs/Director's Cut/.DS_Store", ".Spotlight-V100/._index",
+                     "Android/data/an.app/._its own"):
+            path = tmp_path / root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("x")
+    return AdbPlace("Nova"), found
+
+
+def test_what_macos_left_is_found_on_each_storage_and_the_apps_own_files_are_not(device_here):
+    """A directory whole, without what is in it."""
+    device, found = device_here
+    names = [f"{root}/{name}" for root in found.values()
+             for name in (".Spotlight-V100", "ROMs/Director's Cut/.DS_Store",
+                          "ROMs/snes/._a.sfc")]
+    held = device.droppings(found, "")
+    assert sorted(path for path, _size in held) == sorted(names)
+    assert all(size > 0 for _path, size in held)
+
+
+def test_what_macos_left_can_be_looked_for_in_one_folder(device_here):
+    device, found = device_here
+    assert [path for path, _size in device.droppings(found, "ROMs/snes")] == [
+        f"{root}/ROMs/snes/._a.sfc" for root in found.values()]
+    assert device.droppings(found, "absent") == []
+
+
+def test_what_macos_left_is_removed_and_nothing_else(device_here, tmp_path, monkeypatch):
+    """However many `rm`s it takes."""
+    monkeypatch.setattr(transport, "REMOVED_AT_ONCE", 2)
+    device, found = device_here
+    before = {p for p in tmp_path.rglob("*")}
+    held = [path for path, _size in device.droppings(found, "")]
+    assert device.remove(held) == ""
+    assert device.droppings(found, "") == []
+    gone = {str(p) for p in before - set(tmp_path.rglob("*"))}
+    assert gone == set(held) | {f"{root}/.Spotlight-V100/._index" for root in found.values()}
+
+
+def test_a_card_pulled_out_is_not_a_clean_one(device_here):
+    """The device is still there, so it is not unreachable: the card is what is missing."""
+    device, found = device_here
+    os.rename(found["sd"], found["sd"] + " away")
+    with pytest.raises(TransportError) as error:
+        device.droppings(found, "")
+    assert f"{found['sd']} is not there" in str(error.value)
+    assert not isinstance(error.value, UnreachableError)
+
+
+def test_what_is_removed_is_checked_again_whatever_the_search_said(monkeypatch):
+    """It is all that stands between a mistake in the search and an `rm -rf`."""
+    kept = ["/storage/emulated/0/ROMs/a.sfc", "/data/local/._x", "/storage/emulated/01/._x",
+            "/storage/emulated/0/Android/data/an.app/._x", "/storage/emulated/0/android/._x"]
+    said = "".join(f"4\t{path}\n" for path in [*kept, "/storage/emulated/0/ROMs/Android/._x"])
+    run, _seen = _answering({"du -sk": _whole(said)})
+    monkeypatch.setattr(subprocess, "run", run)
+    assert AdbPlace("Nova").droppings({"internal": "/storage/emulated/0"}, "") == [
+        ("/storage/emulated/0/ROMs/Android/._x", 4096)]
 
 
 # --- one real stream ------------------------------------------------------------------------

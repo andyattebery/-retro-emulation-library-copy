@@ -42,6 +42,12 @@ def find_args(action: str = "-print") -> str:
     return f"\\( {names} \\) -prune -o -type f {action}"
 
 
+def dropping_args(action: str) -> str:
+    """`find`'s form of what `clean` removes: the macOS names alone, a directory whole."""
+    names = " -o ".join(f'-name "{pattern}"' for pattern in MACOS_DROPPINGS)
+    return f"\\( {names} \\) -prune {action}"
+
+
 def dropping(name: str) -> str | None:
     """The macOS pattern this file or directory name is an instance of, or None. `._*` is the
     only glob; `._.Trashes` matches it too, and either answer deletes it."""

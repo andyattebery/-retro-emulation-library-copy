@@ -19,7 +19,7 @@ copy-library presets
 copy-library leftovers <layout> <destination> <selector> [--device HOST | --adb]
                        [--rom-variant S=V]...
 copy-library check
-copy-library clean <directory> [--yes] [--eject]
+copy-library clean <directory> [--yes] [--eject | --adb]
 copy-library systems [--variants]
 ```
 
@@ -155,7 +155,8 @@ per transfer, is what needs 3.1 on the running side.
 
 **What.** With `--adb`, rsync is not used. This computer needs `adb`. The device needs Android 7
 or later, and toybox's `tar`, `find`, `stat`, `du`, `df` and `mkdir`. The source machine needs GNU
-tar or bsdtar. Each is checked before anything runs.
+tar or bsdtar. Each is checked before anything runs. `clean --adb` needs only the device, with
+toybox's `find`, `du` and `rm`.
 
 **Why.** The copy is tar at both ends, joined through this computer. From Android 7, adb's shell
 carries binary data unaltered and returns the device's exit code. The archive is GNU format,
@@ -317,11 +318,21 @@ renamed unnoticed.
 
 **What.** Lists the macOS droppings under a local directory; deletes them with `--yes`; and with
 `--eject` then ejects the card, refusing up front if the directory is not a mount point. Without
-`--yes` it only lists. It refuses `/` and anything that is not a directory.
+`--yes` it only lists, and exits 1 if there is anything to remove. It refuses `/` and anything that
+is not a directory.
+
+With `--adb` it does the same on the Android device adb reaches: `<directory>` is a folder on each
+of its storages, `/` for all of both. Each storage's own `Android` folder is left out, and refused
+when it is the one named. After removing it searches again, and what is still there is listed as not
+removed, exit 1. There is nothing to eject, so `--eject` is refused.
+
+A folder that cannot be read is passed over, here and on the device.
 
 **Why.** Finder writes droppings whenever a card is mounted, so cleaning has to be the last step,
 and ejecting right after makes it so. Listing by default makes the safe action the one you get by
-not thinking about it.
+not thinking about it. A card cleaned too late, or never, takes its droppings into the device, by
+the thousand; `--adb` removes them without taking the card out. The `Android` folder holds the
+apps' own files, which copy-library neither puts there nor removes.
 
 ### Errors are messages
 

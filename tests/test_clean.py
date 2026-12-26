@@ -2,7 +2,8 @@
 
 import pytest
 
-from library.clean import clean, find
+from library.clean import clean, clean_device, find
+from library.transport import DestinationError
 
 
 @pytest.fixture
@@ -124,3 +125,89 @@ def test_eject_is_refused_up_front_for_a_directory_that_is_not_a_mount_point(car
     assert clean(str(card), confirmed=True, eject=True) == 1
     assert "not a mounted volume" in capsys.readouterr().out
     assert (card / ".DS_Store").exists()
+
+
+# --- an Android device -------------------------------------------------------------------------
+
+
+class Device:
+    """What macOS left on a made-up device; `stuck` is what `rm` cannot remove."""
+
+    label = "Nova (6624e18)"
+
+    def __init__(self, held=(), stuck=()):
+        self.held, self.stuck, self.asked, self.removed = dict(held), set(stuck), [], []
+
+    def storages(self):
+        return {"internal": "/storage/emulated/0", "sd": "/storage/6AA3-1574"}
+
+    def is_dir(self, path):
+        return path == "/storage/6AA3-1574/ROMs"
+
+    def droppings(self, storages, under):
+        self.asked.append(under)
+        return [(path, size) for path, size in self.held.items()
+                if path.startswith(tuple(f"{root}/" for root in storages.values()))]
+
+    def remove(self, paths):
+        self.removed += paths
+        self.held = {path: size for path, size in self.held.items() if path in self.stuck}
+        return "rm: Permission denied" if self.stuck else ""
+
+
+HELD = {"/storage/emulated/0/ROMs/snes/._a.sfc": 4096, "/storage/6AA3-1574/.Spotlight-V100": 9000}
+
+
+def test_a_device_s_are_listed_and_kept_without_yes(capsys):
+    device = Device(HELD)
+    assert clean_device(device, "", confirmed=False) == 1
+    out = capsys.readouterr().out
+    assert "Nova (6624e18) holds 2 things macOS left behind, 13.1 KB:" in out
+    assert all(f"  {path}" in out.splitlines() for path in HELD)
+    assert "Add --yes to remove them." in out and device.removed == []
+
+
+def test_a_device_s_are_removed_with_yes(capsys):
+    device = Device(HELD)
+    assert clean_device(device, "", confirmed=True) == 0
+    assert device.removed == list(HELD)
+    assert "removed 2 of 2, 13.1 KB" in capsys.readouterr().out
+
+
+def test_what_a_device_would_not_remove_is_named_and_is_exit_1(capsys):
+    device = Device(HELD, stuck={"/storage/6AA3-1574/.Spotlight-V100"})
+    assert clean_device(device, "", confirmed=True) == 1
+    out = capsys.readouterr().out
+    assert "could not remove /storage/6AA3-1574/.Spotlight-V100" in out
+    assert "rm: Permission denied" in out and "removed 1 of 2, 4.1 KB; 1 failed" in out
+
+
+def test_a_clean_device_says_so(capsys):
+    assert clean_device(Device(), "", confirmed=True) == 0
+    assert "nothing macOS left behind" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("under", ["Android", "Android/data", "android/data/an.app", "ANDROID",
+                                   "Android./data"])
+def test_the_apps_own_folder_is_refused_however_it_is_spelled(under):
+    """The storages read each of these as the same folder."""
+    device = Device(HELD)
+    with pytest.raises(DestinationError) as error:
+        clean_device(device, under, confirmed=True)
+    assert "the apps' own files" in str(error.value) and device.removed == []
+
+
+def test_a_name_with_a_character_that_does_not_show_is_refused():
+    """Internal storage can read it as the name without it: here, as the apps' own folder."""
+    device = Device(HELD)
+    with pytest.raises(DestinationError) as error:
+        clean_device(device, "An\u200bdroid/data", confirmed=True)
+    assert r"An\u200bdroid" in str(error.value) and device.removed == []
+
+
+def test_a_folder_to_clean_must_be_on_one_of_the_storages():
+    device = Device()
+    assert clean_device(device, "ROMs", confirmed=False) == 0 and device.asked == ["ROMs"]
+    with pytest.raises(DestinationError) as error:
+        clean_device(device, "nope", confirmed=False)
+    assert "nope" in str(error.value)

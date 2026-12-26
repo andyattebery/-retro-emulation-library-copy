@@ -22,14 +22,19 @@ import time
 from dataclasses import dataclass
 
 from library.errors import LibraryError
-from library.exclusions import find_args, rsync_args
+from library.exclusions import dropping, dropping_args, find_args, rsync_args
 from library.programs import (SSH_OPTIONS, ProgramError, rsync_too_old, run, run_to_its_end, ssh,
                               start)
 from library.units import human
 
 
 class TransportError(LibraryError):
-    """A machine copy-library needs to ask could not be reached."""
+    """A machine copy-library asked did not give an answer it can use."""
+
+
+class UnreachableError(TransportError):
+    """A machine copy-library needs to ask could not be reached, or was lost part-way: the same run
+    can work once it is back."""
 
 
 class DestinationError(LibraryError):
@@ -46,15 +51,57 @@ class Measure:
 
 class _Scripted:
     """What a run asks of a machine, each question one script its shell runs: `Place` here or
-    over ssh, `AdbPlace` through adb. Each says how it runs a script, and what it is called."""
+    over ssh, `AdbPlace` through adb. Each says what runs a script there, and what it is called."""
 
     # What `find` does with each file it lists, to print its size: GNU and BSD `wc -c` read the
     # size from `stat`, without reading the file.
     SIZE = "-exec wc -c {} +"
+    # The last line of an answer that has to be whole. Without it the script stopped short, whatever
+    # the exit code: an `adb shell` whose device goes away part-way is not relied on to say so.
+    END = "end of answer"
     label: str
 
-    def run_script(self, script: str) -> subprocess.CompletedProcess:
+    def _shell(self) -> list[str]:
+        """The command that runs, on this machine, the script it is given on its stdin."""
         raise NotImplementedError
+
+    def _lost(self, code: int) -> bool:
+        """Whether a script that ended with this code, not 0, did so because the machine could not
+        be reached."""
+        raise NotImplementedError
+
+    def run_script(self, script: str) -> subprocess.CompletedProcess:
+        """A script run by the machine's shell, its output captured. A TransportError rather than an
+        empty answer, or half of one, when the machine was not there to run it or it only failed;
+        and when the answer is not UTF-8 text, which one file's name is enough for."""
+        try:
+            result = run(self._shell(), input=script, capture_output=True, text=True)
+        except UnicodeDecodeError as error:
+            # The line it is in: in a listing, the file whose name it is.
+            line = (error.object[:error.start].rpartition(b"\n")[2]
+                    + error.object[error.start:].partition(b"\n")[0])
+            raise TransportError(f"could not read {self.label}: a name there is not UTF-8 text: "
+                                 f"{line.decode(errors='backslashreplace').strip()}") from None
+        if result.returncode != 0 and (not result.stdout or self._lost(result.returncode)):
+            raise self._failure(f"could not read {self.label}", result)
+        return result
+
+    def _failure(self, what: str, result: subprocess.CompletedProcess) -> TransportError:
+        """The error for a script that did not end as it should: an UnreachableError when it is the
+        machine that went, which a script that stopped short without failing also means."""
+        code = result.returncode
+        lost = code == 0 or self._lost(code)
+        why = result.stderr.strip() or (f"exit {code}" if code else "the connection was lost")
+        return (UnreachableError if lost else TransportError)(f"{what}: {why}")
+
+    def _ask(self, script: str, problem: str) -> list[str]:
+        """The lines a script prints, once it is known to have run to its end: half an answer, or
+        none, would be taken for a whole one. `problem` is what the error says went wrong."""
+        result = self.run_script(f'{script}echo "{self.END}"\n')
+        lines = result.stdout.splitlines()
+        if lines[-1:] != [self.END]:
+            raise self._failure(problem, result)
+        return lines[:-1]
 
     def measure(self, paths: list[str]) -> dict[str, Measure | None]:
         """Each path's file count and size, from one `find` and one `du` each, in one round trip;
@@ -97,13 +144,19 @@ class _Scripted:
         return found
 
     def is_dir(self, path: str) -> bool:
-        return self.run_script(f"[ -d {shlex.quote(path)} ] && echo yes || true").stdout.strip() \
-            == "yes"
+        return self._ask(f"[ -d {shlex.quote(path)} ] && echo yes\n",
+                         f"could not look for {path} on {self.label}") == ["yes"]
 
     def free_bytes(self, path: str) -> int:
         """Space available to a non-root user on the filesystem holding `path`."""
-        lines = self.run_script(f"df -Pk {shlex.quote(path)}").stdout.splitlines()
-        return int(lines[-1].split()[3]) * 1024
+        problem = f"could not read what is free at {path} on {self.label}"
+        lines = self._ask(f"df -Pk {shlex.quote(path)} || exit 1\n", problem)
+        # A heading, then the filesystem's line, whose fourth field is what is available. A `df` that
+        # finds no filesystem for the path can print the heading alone, or nothing, and end well.
+        available = lines[-1].split()[3:4] if lines else []
+        if not available or not available[0].isdigit():
+            raise TransportError(f"{problem}: df said {' '.join(lines) or 'nothing'}")
+        return int(available[0]) * 1024
 
     def make_dirs(self, paths: list[str]) -> None:
         """Every folder in `paths`, with its parents, in one go. Made here rather than with rsync's
@@ -127,15 +180,12 @@ class Place(_Scripted):
     def is_here(self) -> bool:
         return self.host is None
 
-    def run_script(self, script: str) -> subprocess.CompletedProcess:
-        """A bash script run here or on the host, its output captured. A host that cannot be
-        reached is a TransportError rather than an empty answer."""
-        command = ["bash", "-s"] if self.host is None else ssh(self.host) + ["bash -s"]
-        result = run(command, input=script, capture_output=True, text=True)
-        if result.returncode != 0 and not result.stdout:
-            raise TransportError(f"could not read {self.label}: "
-                                 f"{result.stderr.strip() or f'exit {result.returncode}'}")
-        return result
+    def _shell(self) -> list[str]:
+        return ["bash", "-s"] if self.host is None else ssh(self.host) + ["bash -s"]
+
+    def _lost(self, code: int) -> bool:
+        """ssh ends with the script's own exit code, or 255 when ssh itself failed."""
+        return self.host is not None and code == 255
 
     def is_dir(self, path: str) -> bool:
         if self.host is None:
@@ -289,6 +339,9 @@ INTERNAL = "/storage/emulated/0"
 # A stream passes through this computer in pieces this big.
 CHUNK = 1 << 20
 
+# How many paths one `rm` on the device is given: well under Android's limit on a command's length.
+REMOVED_AT_ONCE = 200
+
 
 @dataclass(frozen=True)
 class AdbPlace(_Scripted):
@@ -296,29 +349,32 @@ class AdbPlace(_Scripted):
     `Place` sends over ssh. It is never this computer, so none of `Place`'s shortcuts apply."""
 
     label: str = "the Android device"
+    # As adb names them; the model is None for a device whose model adb does not say.
+    serial: str | None = None
+    model: str | None = None
     # toybox's `stat` says a size without reading the file; its `wc -c` reads it all.
     SIZE = "-exec stat -c '%s %n' {} +"
     is_here = False
 
-    def run_script(self, script: str) -> subprocess.CompletedProcess:
-        """A script run by the device's `sh`, its output captured. A device adb cannot reach is a
-        TransportError rather than an empty answer."""
-        result = run(ADB_SHELL + ["sh -s"], input=script, capture_output=True, text=True)
-        if result.returncode != 0 and not result.stdout:
-            raise TransportError(f"could not read {self.label}: "
-                                 f"{result.stderr.strip() or f'exit {result.returncode}'}")
-        return result
+    def _shell(self) -> list[str]:
+        return ADB_SHELL + ["sh -s"]
+
+    def _lost(self, code: int) -> bool:
+        """`adb shell` ends 1 for its own failures as a script may, so adb is asked whether the
+        device is still there."""
+        state = run(["adb", "get-state"], capture_output=True, text=True)
+        return state.stdout.strip() != "device"
 
     def storages(self) -> dict[str, str]:
         """Each storage's root: `internal`, and `sd` when the device has a card. A second
         removable volume -- a USB drive beside the card -- is refused, naming both: which of them
         is the card is not something to guess."""
-        found = self.run_script('for d in /storage/*; do\n'
-                                '  case "${d##*/}" in emulated|self) ;; '
-                                '*) [ -d "$d" ] && echo "$d" ;; esac\n'
-                                'done\n'
-                                f'[ -d {INTERNAL} ] && echo {INTERNAL}\n'
-                                'true\n').stdout.splitlines()
+        found = self._ask('for d in /storage/*; do\n'
+                          '  case "${d##*/}" in emulated|self) ;; '
+                          '*) [ -d "$d" ] && echo "$d" ;; esac\n'
+                          'done\n'
+                          f'[ -d {INTERNAL} ] && echo {INTERNAL}\n',
+                          f"could not read the storages of {self.label}")
         if INTERNAL not in found:
             raise TransportError(f"{self.label} has no {INTERNAL}.")
         removable = [root for root in found if root != INTERNAL]
@@ -327,10 +383,43 @@ class AdbPlace(_Scripted):
                                    f"({', '.join(removable)}); remove all but the SD card.")
         return {"internal": INTERNAL} | ({"sd": removable[0]} if removable else {})
 
+    def droppings(self, storages: dict[str, str], under: str) -> list[tuple[str, int]]:
+        """What macOS left in the folder `under` each storage's root ("" for the root itself), as
+        (path, bytes on disk), a directory whole. Each storage's own `Android` folder is left out:
+        it holds the apps' files, which nothing here copies or removes. A folder that cannot be
+        read is passed over, as `clean` passes over one on this computer; a storage that is no
+        longer there is an error, or a card pulled out would read as a clean one."""
+        script = ""
+        for root in storages.values():
+            folder = shlex.quote(f"{root}/{under}" if under else root)
+            script += (f"[ -d {shlex.quote(root)} ] || "
+                       f"{{ echo {shlex.quote(f'{root} is not there')} >&2; exit 1; }}\n"
+                       f"[ -d {folder} ] && find {folder} -path {shlex.quote(f'{root}/Android')} "
+                       f"-prune -o {dropping_args('-exec du -sk {} +')} 2>/dev/null\n")
+        lines = self._ask(script, f"could not search {self.label} for macOS files")
+        # Checked again here, however `find` was asked: these paths are what `clean` removes. The
+        # storages take `android` for `Android`, so the case does not count.
+        inside = tuple(f"{root}/" for root in storages.values())
+        apps = tuple(f"{root}/Android/".casefold() for root in storages.values())
+        found = []
+        for line in lines:
+            kilobytes, _, path = line.partition("\t")
+            if (path.startswith(inside) and not path.casefold().startswith(apps)
+                    and dropping(path.rpartition("/")[2])):
+                found.append((path, int(kilobytes) * 1024))
+        return found
 
-def adb_device() -> str:
-    """The device adb will copy to -- the one connected, or the one ANDROID_SERIAL names -- as
-    its model and serial, once it is ready; otherwise a TransportError saying what to do."""
+    def remove(self, paths: list[str]) -> str:
+        """Remove these files and directories, and return what `rm` complained of. What could not
+        be removed is still there for `droppings` to find."""
+        script = "".join(f"rm -rf {shlex.join(paths[at:at + REMOVED_AT_ONCE])}\n"
+                         for at in range(0, len(paths), REMOVED_AT_ONCE))
+        return self.run_script(f"{script}true\n").stderr.strip()
+
+
+def adb_device() -> AdbPlace:
+    """The device adb reaches -- the one connected, or the one ANDROID_SERIAL names -- once it is
+    ready; otherwise a TransportError saying what to do."""
     devices: dict[str, tuple[str, str | None]] = {}
     listing = run(["adb", "devices", "-l"], capture_output=True, text=True).stdout
     for line in listing.splitlines()[1:]:
@@ -346,22 +435,41 @@ def adb_device() -> str:
     seen = ", ".join(name(serial) for serial in devices)
     wanted = os.environ.get("ANDROID_SERIAL")
     if wanted and wanted not in devices:
-        raise TransportError(f"ANDROID_SERIAL is {wanted}, which adb does not see"
-                             + (f"; it sees {seen}." if seen else "."))
+        raise UnreachableError(f"ANDROID_SERIAL is {wanted}, which adb does not see"
+                               + (f"; it sees {seen}." if seen else "."))
     if not wanted and not devices:
-        raise TransportError("adb sees no Android device: connect one with USB debugging on, or "
-                             "`adb connect <host>:<port>` one with wireless debugging.")
+        raise UnreachableError("adb sees no Android device: connect one with USB debugging on, "
+                               "or `adb connect <host>:<port>` one with wireless debugging.")
     if not wanted and len(devices) > 1:
         raise TransportError(f"adb sees several devices ({seen}); set ANDROID_SERIAL to the one "
                              "to copy to.")
     serial = wanted or next(iter(devices))
     state = devices[serial][0]
     if state == "unauthorized":
-        raise TransportError(f"{name(serial)} has not authorized this computer: accept the USB "
-                             "debugging prompt on the device.")
+        raise UnreachableError(f"{name(serial)} has not authorized this computer: accept the USB "
+                               "debugging prompt on the device.")
     if state != "device":
-        raise TransportError(f"{name(serial)} is {state}: reconnect it.")
-    return name(serial)
+        raise UnreachableError(f"{name(serial)} is {state}: reconnect it.")
+    return AdbPlace(name(serial), serial, devices[serial][1])
+
+
+def ready_device(tools: str) -> AdbPlace:
+    """`adb_device`, once it is known to be one these scripts can run on: with Android 7's shell
+    protocol, and these toybox tools."""
+    device = adb_device()
+    asked = run(["adb", "features"], capture_output=True, text=True)
+    if asked.returncode != 0:
+        raise device._failure(f"could not read {device.label}", asked)
+    if "shell_v2" not in asked.stdout.split():
+        raise ProgramError(f"{device.label} is older than Android 7: its adb can neither carry a "
+                           "copy's data unaltered nor say how it ended.")
+    missing = device._ask(f"for c in {tools}; do\n"
+                          '  command -v "$c" >/dev/null || echo "$c"\n'
+                          "done\n", f"could not read {device.label}")
+    if missing:
+        raise ProgramError(f"{device.label} has no {', '.join(missing)}; copy-library needs "
+                           f"toybox's {', '.join(tools.split())} there.")
+    return device
 
 
 class AdbCopy:
@@ -395,18 +503,7 @@ class AdbCopy:
         run(["adb", "version"], capture_output=True)
         if not contact:
             return None
-        device = adb_device()
-        self.device = AdbPlace(device)
-        features = run(["adb", "features"], capture_output=True, text=True).stdout.split()
-        if "shell_v2" not in features:
-            raise ProgramError(f"{device} is older than Android 7: its adb can neither carry a "
-                               "copy's data unaltered nor say how it ended.")
-        missing = self.device.run_script("for c in tar find stat du df mkdir; do\n"
-                                         '  command -v "$c" >/dev/null || echo "$c"\n'
-                                         "done\n").stdout.split()
-        if missing:
-            raise ProgramError(f"{device} has no {', '.join(missing)}; an adb copy needs toybox's "
-                               "tar, find, stat, du, df and mkdir there.")
+        self.device = ready_device("tar find stat du df mkdir")
         version = self._source.run_script("tar --version 2>/dev/null | head -n 1\n").stdout
         if "GNU tar" in version:
             self.tar_format = "--format=gnu"
@@ -416,7 +513,7 @@ class AdbCopy:
             where = f"`{self._source.host}`" if self._source.host else "this computer"
             raise ProgramError(f"{where} has {version.strip() or 'no tar'}; an adb copy needs "
                                "GNU tar or bsdtar there.")
-        return device
+        return self.device.label
 
     def commands(self, source: str, destination: str) -> tuple[list[str], list[str]]:
         """The stream's two commands, exactly as they run: the source machine's tar, reading the

@@ -132,7 +132,8 @@ several devices connected, set `ANDROID_SERIAL` to choose one, as for adb itself
 
 `--dry-run` asks the device nothing, so it shows the storages as `<sd>` and `<internal>`.
 `--rsync-dry-run` asks it, and lists every file that would be sent. `leftovers <layout> /
-<selector> --adb` works the same way.
+<selector> --adb` works the same way. A card that has been in a Mac can bring macOS's files with it:
+`copy-library clean / --adb` lists them on the device, and `--yes` removes them.
 
 ### sizes
 
@@ -170,12 +171,15 @@ mistyped folder name otherwise shows up only as a system that never arrives.
 ### clean
 
 ```sh
-copy-library clean <directory> [--yes] [--eject]
+copy-library clean <directory> [--yes] [--eject | --adb]
 ```
 
 This lists every file and folder that macOS leaves on a card (`.DS_Store`, `._*`,
 `.Spotlight-V100` and the like), with their sizes. It removes them only with `--yes`, and with
 `--eject` it ejects the card once it is clean. Nothing else is touched.
+
+With `--adb` it cleans the Android device adb sees instead: `/` for all of both storages, or a
+folder on them. The `Android` folders, which hold the apps' own files, are left alone.
 
 ### systems
 

@@ -7,7 +7,7 @@ import subprocess
 import pytest
 
 from library.programs import SSH_OPTIONS
-from library.transport import Place, TransportError
+from library.transport import Place, TransportError, UnreachableError
 
 
 def test_measure_reports_bytes_and_counts_what_a_copy_would_send(tmp_path):
@@ -53,9 +53,29 @@ def test_a_remote_place_runs_its_script_over_the_shared_ssh_connection(monkeypat
 def test_an_unreachable_host_is_a_message(monkeypatch):
     monkeypatch.setattr(subprocess, "run", lambda command, *a, **k: subprocess.CompletedProcess(
         command, 255, "", "ssh: connect to host nas port 22: Connection refused"))
-    with pytest.raises(TransportError) as error:
+    with pytest.raises(UnreachableError) as error:
         Place("nas").measure(["/roms/x"])
     assert "nas" in str(error.value) and "Connection refused" in str(error.value)
+
+
+@pytest.mark.parametrize("host, code, lost", [("nas", 255, True), ("nas", 2, False),
+                                              (None, 255, False)])
+def test_ssh_s_own_exit_code_tells_a_lost_host_from_a_script_that_failed(monkeypatch, host, code,
+                                                                         lost):
+    """Whatever had already been said: half an answer read as a whole one would report the rest
+    of the sources missing. This computer is never unreachable."""
+    monkeypatch.setattr(subprocess, "run", lambda command, *a, **k: subprocess.CompletedProcess(
+        command, code, "1\t4\t/roms/x\n" if lost else "", "it broke"))
+    with pytest.raises(TransportError) as error:
+        Place(host).measure(["/roms/x", "/roms/y"])
+    assert isinstance(error.value, UnreachableError) is lost
+
+
+def test_a_name_that_is_not_utf_8_is_a_message_naming_it():
+    """It was a traceback, and from any folder a report lists."""
+    with pytest.raises(TransportError) as error:
+        Place(None).run_script("printf ': /roms\\n  3 ./a\\n  7 ./Pok\\351mon.gb\\n  9 ./b\\n'\n")
+    assert str(error.value).endswith(r"not UTF-8 text: 7 ./Pok\xe9mon.gb")
 
 
 def test_make_dirs_here_makes_every_folder_once(tmp_path):

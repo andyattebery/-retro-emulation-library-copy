@@ -280,6 +280,7 @@ def test_ctrl_c_ends_a_run_with_one_line_and_exit_130(run, card, monkeypatch, ar
     ["copy", "esde", "/CARD", "p", "--yes"],                           # another command's flag
     ["copy", "esde", "/", "p", "--adb", "--device", "deck"],           # two destinations
     ["copy", "esde", "/", "p", "--adb", "--esde-dir", "card"],         # no such storage
+    ["clean", "/", "--adb", "--eject"],                                # no card to eject
 ])
 def test_argument_errors_are_argparses(run, argv):
     """Said by argparse, with the usage, and exit 2 -- before any file is read."""
@@ -611,3 +612,37 @@ def test_the_flags_that_stand_in_for_android_yaml_need_adb(run, card, command, f
     code, out, ran = run(*command, *flag)
     assert code == 1 and ran == [] and "they need --adb" in out
 
+
+# --- cleaning a device ------------------------------------------------------------------------
+
+
+def test_clean_over_adb_reads_no_config_and_takes_a_folder_on_each_storage(run, android, source,
+                                                                          monkeypatch):
+    source("bios_subdirs: [\n")
+    monkeypatch.setattr(copy_library, "ready_device", lambda tools: AdbPlace("Nova (6624e18)"))
+    asked = []
+    monkeypatch.setattr(AdbPlace, "droppings", lambda self, found, under: asked.append(under)
+                        or [(f"{SD}/ROMs/._a", 4096)])
+    code, out, _ran = run("clean", "/ROMs/", "--adb")
+    assert code == 1 and asked == ["ROMs"] and f"  {SD}/ROMs/._a" in out.splitlines()
+    code, out, _ran = run("clean", "../x", "--adb")
+    assert code == 1 and "climbs out of the storage" in out
+
+
+def test_clean_over_adb_removes_with_yes(run, monkeypatch):
+    left, needed = [(f"{SD}/ROMs/._a", 4096)], []
+    monkeypatch.setattr(copy_library, "ready_device",
+                        lambda tools: needed.append(tools) or AdbPlace("Nova (6624e18)"))
+    monkeypatch.setattr(AdbPlace, "storages", lambda self: {"internal": INTERNAL, "sd": SD})
+    monkeypatch.setattr(AdbPlace, "droppings", lambda self, found, under: list(left))
+    monkeypatch.setattr(AdbPlace, "remove", lambda self, paths: left.clear() or "")
+    code, out, _ran = run("clean", "/", "--adb", "--yes")
+    assert code == 0 and left == [] and "removed 1 of 1" in out
+    assert needed == ["find du rm"]
+
+
+def test_clean_over_adb_does_not_take_nothing_for_everything(run, monkeypatch):
+    """`clean "$FOLDER" --adb --yes`, with FOLDER unset."""
+    monkeypatch.setattr(copy_library, "ready_device", lambda tools: pytest.fail("asked a device"))
+    code, out, _ran = run("clean", "", "--adb", "--yes")
+    assert code == 1 and "needs a folder" in out

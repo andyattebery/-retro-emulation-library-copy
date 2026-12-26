@@ -94,8 +94,10 @@ def _measured(plan, sizes=None):
 
 
 @pytest.mark.parametrize("destination, expected", [
-    ("/", ""), ("/copylib-test/", "copylib-test"), ("Games/ES", "Games/ES")])
+    ("/", ""), ("/copylib-test/", "copylib-test"), ("Games/ES", "Games/ES"),
+    (".", ""), ("./Games//ES/.", "Games/ES")])
 def test_the_destination_is_a_folder_under_each_storage_s_root(destination, expected):
+    """Spelled one way, however it was written: paths under it are compared, and reported."""
     assert storages.folder(destination) == expected
 
 

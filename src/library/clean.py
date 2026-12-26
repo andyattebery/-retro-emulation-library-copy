@@ -1,7 +1,7 @@
-"""`copy-library clean`: remove what macOS left on a card.
+"""`copy-library clean`: remove what macOS left on a card, mounted here or in an Android device.
 
 Excluding these on copy does not help with the ones already there: Finder writes them every time a
-card is mounted to copy onto.
+card is mounted to copy onto, and they stay on it when it goes into a device.
 
 It deletes exactly the macOS names the copy excludes and `check` ignores (`exclusions`), because
 copying and cleaning must agree about what an Apple dropping is. `systeminfo.txt` is not one of
@@ -17,6 +17,7 @@ import shutil
 
 from library.exclusions import MACOS_DROPPINGS, dropping
 from library.programs import run
+from library.transport import AdbPlace, DestinationError
 from library.units import human
 
 
@@ -64,24 +65,8 @@ def clean(root: str, confirmed: bool, eject: bool = False) -> int:
         print(f"{root}: nothing macOS left behind.")
         return _eject(root) if eject else 0
 
-    by_pattern: dict[str, list[int]] = {}
-    for pattern, _path, size in found:
-        by_pattern.setdefault(pattern, []).append(size)
-    total = sum(size for _pattern, _path, size in found)
-
-    print(f"{root} holds {len(found)} things macOS left behind, {human(total)}:")
-    for pattern in MACOS_DROPPINGS:
-        sizes = by_pattern.get(pattern)
-        if sizes:
-            print(f"  {pattern:<18} {len(sizes):>5}  {human(sum(sizes))}")
-
+    total = _show(root, found, confirmed)
     if not confirmed:
-        # Every path, not a sample: this is the only chance to see what would go, and a
-        # truncated list is how a surprise gets through.
-        print()
-        for _pattern, path, _size in found:
-            print(f"  {path}")
-        print("\nAdd --yes to remove them.")
         return 1
 
     removed = failed = 0
@@ -103,6 +88,70 @@ def clean(root: str, confirmed: bool, eject: bool = False) -> int:
     if failed:
         return 1
     return _eject(root) if eject else 0
+
+
+def clean_device(device: AdbPlace, under: str, confirmed: bool) -> int:
+    """`clean` for the Android device adb reaches: the folder `under` the root of each of its
+    storages ("" for the roots themselves), apart from the apps' own `Android` folders."""
+    if not under.isprintable():
+        # Internal storage can ignore such a character when it looks a name up, so the folder found
+        # would be another than the one this name can be checked as.
+        raise DestinationError(f"{under!r} holds a character that does not show: type it again.")
+    # As the storages read a name: in any case, and without a dot at its end.
+    if under.partition("/")[0].rstrip(".").casefold() == "android":
+        raise DestinationError(f"{under} is in the storages' `Android` folder, which holds the "
+                               "apps' own files: clean leaves it alone.")
+    storages = device.storages()
+    if under and not any(device.is_dir(f"{root}/{under}") for root in storages.values()):
+        raise DestinationError(f"{under} is on neither internal storage nor an SD card of "
+                               f"{device.label}.")
+
+    def search() -> list[tuple[str, str, int]]:
+        return [(dropping(os.path.basename(path)), path, size)
+                for path, size in device.droppings(storages, under)]
+    found = search()
+    if not found:
+        print(f"{device.label}: nothing macOS left behind.")
+        return 0
+    total = _show(device.label, found, confirmed)
+    if not confirmed:
+        return 1
+
+    complaints = device.remove([path for _pattern, path, _size in found])
+    # Searched again rather than counted from `rm`: what is still there was not removed.
+    left = search()
+    for _pattern, path, _size in left:
+        print(f"  could not remove {path}")
+    if left and complaints:
+        print(complaints)
+    gone = total - sum(size for _pattern, _path, size in left)
+    print(f"{device.label}: removed {len(found) - len(left)} of {len(found)}, {human(gone)}"
+          + (f"; {len(left)} failed" if left else ""))
+    return 1 if left else 0
+
+
+def _show(where: str, found: list[tuple[str, str, int]], confirmed: bool) -> int:
+    """Print what was found, by pattern, and unless it is about to be removed each path. Returns
+    its size."""
+    by_pattern: dict[str, list[int]] = {}
+    for pattern, _path, size in found:
+        by_pattern.setdefault(pattern, []).append(size)
+    total = sum(size for _pattern, _path, size in found)
+
+    print(f"{where} holds {len(found)} things macOS left behind, {human(total)}:")
+    for pattern in MACOS_DROPPINGS:
+        sizes = by_pattern.get(pattern)
+        if sizes:
+            print(f"  {pattern:<18} {len(sizes):>5}  {human(sum(sizes))}")
+
+    if not confirmed:
+        # Every path, not a sample: this is the only chance to see what would go, and a
+        # truncated list is how a surprise gets through.
+        print()
+        for _pattern, path, _size in found:
+            print(f"  {path}")
+        print("\nAdd --yes to remove them.")
+    return total
 
 
 def _eject(root: str) -> int:

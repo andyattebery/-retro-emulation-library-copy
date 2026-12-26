@@ -1,7 +1,8 @@
 """One list, three readers: what the copy excludes, `check` does not count, and `clean` deletes."""
 
 from library.check import script
-from library.exclusions import MACOS_DROPPINGS, dropping, find_args, rsync_args
+from library.exclusions import (MACOS_DROPPINGS, dropping, dropping_args, find_args,
+                                rsync_args)
 
 
 def test_the_copier_check_and_clean_share_one_list():
@@ -11,6 +12,7 @@ def test_the_copier_check_and_clean_share_one_list():
         assert f"--exclude={pattern}" in rsync_args(), f"the copier does not exclude {pattern}"
         assert f'-name "{pattern}"' in find_args(), f"check counts {pattern}"
         assert dropping(pattern.replace("*", "x")), f"clean does not match {pattern}"
+        assert f'-name "{pattern}"' in dropping_args("-print"), f"clean --adb misses {pattern}"
     assert find_args() in script(["/anywhere"])
 
 
@@ -25,6 +27,7 @@ def test_systeminfo_is_skipped_on_copy_but_never_deleted():
     assert "--exclude=systeminfo.txt" in rsync_args()
     assert '-name "systeminfo.txt"' in find_args()
     assert dropping("systeminfo.txt") is None
+    assert "systeminfo.txt" not in dropping_args("-print")
 
 
 def test_a_listing_prunes_the_same_names_with_its_own_action():

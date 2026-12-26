@@ -19,7 +19,7 @@ from library.presets import ALL_SYSTEMS, Presets
 from library.selection import Selection, select
 from library.source_config import SourceConfig
 from library.systems import System
-from library.transport import AdbCopy, DestinationError, Place, Rsync
+from library.transport import AdbCopy, DestinationError, Place, Rsync, ready_device
 from library.units import elapsed
 
 SELECTOR_HELP = (f"a preset from config/system_presets.yaml (level-1..level-5, or 1-5 for short), "
@@ -121,11 +121,18 @@ def build_parser() -> argparse.ArgumentParser:
         "check", help="does every directory source_config.yaml names exist, and hold files?")
 
     clean_command = commands.add_parser("clean", help="remove what macOS left on a card")
-    clean_command.add_argument("directory", help="the mounted card, or any local directory")
+    clean_command.add_argument("directory",
+                               help="the mounted card, or any local directory; with --adb, a "
+                                    "folder on each of the device's storages (/ for their roots)")
     clean_command.add_argument("--yes", action="store_true",
                                help="remove what it lists; without it, only list")
-    clean_command.add_argument("--eject", action="store_true",
-                               help="eject the card once it is clean")
+    # There is no card to eject from a device adb reaches, so argparse refuses the pair.
+    card_or_device = clean_command.add_mutually_exclusive_group()
+    card_or_device.add_argument("--eject", action="store_true",
+                                help="eject the card once it is clean")
+    card_or_device.add_argument("--adb", action="store_true",
+                                help="clean the Android device adb reaches, card and internal "
+                                     "storage, apart from the apps' own `Android` folders")
 
     systems_command = commands.add_parser("systems", help="list every system value")
     systems_command.add_argument("--variants", action="store_true",
@@ -378,6 +385,13 @@ def _check(_args: argparse.Namespace) -> int:
 
 def _clean(args: argparse.Namespace) -> int:
     # Reads no config: `clean` uses none, so a mistake in one must not stop it.
+    if args.adb:
+        if not args.directory:
+            # An unset variable in a script, which must not mean all of both storages.
+            raise LibraryError("clean --adb needs a folder on the device's storages, or / for all "
+                               "of both.")
+        under = storages.folder(args.directory)
+        return clean.clean_device(ready_device("find du rm"), under, args.yes)
     return clean.clean(args.directory, args.yes, args.eject)
 
 

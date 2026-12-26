@@ -38,12 +38,13 @@ class Room:
 
 
 def folder(destination: str) -> str:
-    """The destination argument as a folder under each storage's root, without slashes: `/` is
-    the root itself. `..` would climb out of the storage."""
+    """The destination argument as a folder under each storage's root, spelled one way, without a
+    slash at either end: `/` is the root itself, and `./ROMs//snes/` is `ROMs/snes`. `..` would
+    climb out of the storage."""
     if ".." in PurePosixPath(destination).parts:
         raise DestinationError(f"{destination} climbs out of the storage: give a folder under its "
                                "root, or / for the root itself.")
-    return destination.strip("/")
+    return "/".join(PurePosixPath(destination.strip("/")).parts)
 
 
 def where(found: dict[str, str], media_source: str, config: AndroidConfig,

@@ -35,10 +35,16 @@ They import nothing from the package but `errors.py`.
   delete listing, and checks each machine's rsync before anything runs.
 
   For an Android device, `AdbPlace` asks the same questions through adb's shell, and names the
-  device's storages. `AdbCopy` stands where `Rsync` does: it lists both sides of a transfer,
-  streams what the device lacks as a tar archive from the source machine through this computer
-  into the device's tar, counts the failures, produces the delete listing from the two listings,
-  and checks what an adb copy needs. `adb_device` says which device adb will use.
+  device's storages, and finds and removes what macOS left on it. `AdbCopy` stands where `Rsync`
+  does: it lists both sides of a transfer, streams what the device lacks as a tar
+  archive from the source machine through this computer into the device's tar, counts the failures,
+  produces the delete listing from the two listings, and checks what an adb copy needs.
+  `adb_device` says which device adb will use, and `ready_device` that the scripts can run on it.
+
+  A machine that could not be reached is an `UnreachableError`, a kind of `TransportError`. Which of
+  the two it was is decided by an exit code or by asking adb, never by a message's text. A question
+  whose answer has to be whole ends with a line that says it is (`END`): a device that goes away
+  part-way must not read as "no card" or "no files".
 
 It knows hosts and paths, not systems or layouts, and that is why it sits below the plan. The plan
 hands it paths: `copy_plan.py` imports `Rsync` and `AdbCopy` (for `run`) and `Measure` (for
@@ -94,8 +100,8 @@ Each one is checked whole when it loads.
 
 ### Commands
 
-- `sizes.py`, `leftovers.py`, `check.py` and `clean.py` each hold one subcommand. `clean` works
-  only on this computer and reads no config.
+- `sizes.py`, `leftovers.py`, `check.py` and `clean.py` each hold one subcommand. `clean` works on
+  this computer, or with `--adb` on the Android device, and reads no config.
 
 ### CLI
 
@@ -222,8 +228,8 @@ parser.
 
 A test makes up everything it reads: its own source config, presets and layout documents
 (monkeypatching the path constants to point at them), and fakes for ssh, rsync and adb, so no test
-reaches another machine. `conftest.py` fails any test that starts one of the three for real. The one
-real adb stream in `test_adb.py` runs tar at both ends on this computer, with `sh -c` as the
+reaches another machine. `conftest.py` fails any test that starts one of the three for real. The
+adb streams and searches in `test_adb.py` that are real run on this computer, with `sh -c` as the
 device's shell. The scanning tests do the same: `checkouts` runs real git against a
 repository made in the test and served over `file://`, each scanner reads a made-up tree in its
 platform's shape, and the release rules run on fakes. No test reaches a git host. Whether a
