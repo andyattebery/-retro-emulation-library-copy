@@ -1,7 +1,8 @@
 """`copy-library`: BIOS, ROMs and media, from the source machine into a library layout.
 
 The parser and one function per subcommand. Every refusal anywhere below is a `LibraryError`,
-printed here once: a message and exit 1, never a traceback.
+printed here once: a message and exit 1, never a traceback. Ctrl-C ends any of them the same way,
+with one line.
 """
 
 import argparse
@@ -26,6 +27,9 @@ SELECTOR_HELP = (f"a preset from config/system_presets.yaml (level-1..level-5, o
                  "`copy-library presets` lists the presets")
 ROM_VARIANT_HELP = ("take one system's ROMs from a named variant in source_config.yaml, beating "
                     "the preset; repeat for several (e.g. nintendo_gamecube=minimal)")
+
+# The exit code when Ctrl-C ends a run, as a shell gives for a program SIGINT ended.
+STOPPED = 130
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -125,6 +129,11 @@ def main(argv: list[str] | None = None) -> int:
     except LibraryError as error:
         print(error)
         return 1
+    except KeyboardInterrupt:
+        copying = args.command == "copy" and not (args.dry_run or args.rsync_dry_run)
+        print("Stopped." + (" Every file already copied stays; the same command again copies the "
+                            "rest." if copying else ""))
+        return STOPPED
 
 
 def _copy(args: argparse.Namespace) -> int:

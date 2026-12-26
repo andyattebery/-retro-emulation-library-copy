@@ -43,7 +43,7 @@ yes.
 - `copy --dry-run` contacts nothing and copies nothing. To see what a change does, point it at a
   scratch directory.
 - `--rsync-dry-run` connects, but writes nothing.
-- The tests never run adb: `tests/test_cli.py` fails any test that does.
+- The tests never run adb, ssh or rsync: `tests/conftest.py` fails any test that does.
 - If a fake `rsync` on PATH is not executable, the shell skips it and runs the real rsync. Run any
   probe with `--dry-run` or `--rsync-dry-run`, even with a fake in place.
 - `scan-layouts` reads public GitHub and GitLab, caches what it fetches in `var/sources/`, and

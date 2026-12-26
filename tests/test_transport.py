@@ -9,6 +9,7 @@ import sys
 
 import pytest
 
+from library import programs, transport
 from library.programs import SSH_OPTIONS, ProgramError
 from library.transport import Place, Rsync
 
@@ -76,23 +77,22 @@ def test_the_command_is_printed_before_it_runs(monkeypatch):
     monkeypatch.setattr(sys, "stdout", io.TextIOWrapper(underneath, encoding="utf-8"))
     seen_by_rsync = []
 
-    def run(command, *a, **k):
-        seen_by_rsync.append(underneath.getvalue())
-        return subprocess.CompletedProcess(command, 0)
-    monkeypatch.setattr(subprocess, "run", run)
+    monkeypatch.setattr(transport, "run_to_its_end",
+                        lambda command: seen_by_rsync.append(underneath.getvalue()) or 0)
     Rsync("nas", None, verbose=True).copy(AWKWARD, "/CARD/ROMs/gc")
     assert len(seen_by_rsync) == 1
     assert seen_by_rsync[0].startswith(b"rsync ")
 
 
 def test_without_verbose_nothing_is_printed(monkeypatch, capsys):
-    monkeypatch.setattr(subprocess, "run", lambda c, *a, **k: subprocess.CompletedProcess(c, 0))
+    monkeypatch.setattr(transport, "run_to_its_end", lambda command: 0)
     Rsync("nas", None).copy(AWKWARD, "/CARD/ROMs/gc")
     assert capsys.readouterr().out == ""
 
 
 def test_dry_run_executes_nothing(monkeypatch):
-    monkeypatch.setattr(subprocess, "run", lambda *a, **k: pytest.fail("--dry-run executed rsync"))
+    monkeypatch.setattr(transport, "run_to_its_end",
+                        lambda command: pytest.fail("--dry-run executed rsync"))
     Rsync("nas", None, dry_run=True, verbose=True).copy(AWKWARD, "/CARD/ROMs/gc")
 
 
@@ -115,12 +115,53 @@ def test_rsync_s_flags_follow_the_mode(flags, has, lacks):
 
 def test_a_failed_transfer_is_recorded_and_the_next_still_runs(monkeypatch):
     codes = iter([23, 0])
-    monkeypatch.setattr(subprocess, "run",
-                        lambda command, *a, **k: subprocess.CompletedProcess(command, next(codes)))
+    monkeypatch.setattr(transport, "run_to_its_end", lambda command: next(codes))
     rsync = Rsync("nas", None)
     rsync.copy("/roms/a/", "/CARD/a")
     rsync.copy("/roms/b/", "/CARD/b")
     assert rsync.ran == 2 and rsync.failed == [("/CARD/a", "exit 23")]
+
+
+# --- Ctrl-C ----------------------------------------------------------------------------------
+
+
+def test_an_rsync_that_was_told_to_stop_ends_the_run(monkeypatch):
+    """With `ssh -t`, Ctrl-C reaches the rsync on the source host and not this process: taken for a
+    failed transfer, the run would go on to the next, and need a Ctrl-C for each."""
+    monkeypatch.setattr(transport, "run_to_its_end", lambda command: 20)
+    rsync = Rsync("nas", "deck")
+    with pytest.raises(KeyboardInterrupt):
+        rsync.copy("/roms/a/", "/sd/a")
+    assert rsync.failed == []
+
+
+class _Interrupted:
+    """A program whose first wait Ctrl-C interrupts, and that then ends, or does not in time."""
+
+    def __init__(self, ends: bool):
+        self.ends, self.waits, self.terminated = ends, [], False
+
+    def wait(self, timeout=None):
+        self.waits.append(timeout)
+        if len(self.waits) == 1:
+            raise KeyboardInterrupt
+        if not self.ends:
+            raise subprocess.TimeoutExpired("rsync", timeout)
+        return 20
+
+    def terminate(self):
+        self.terminated = True
+
+
+@pytest.mark.parametrize("ends", [True, False])
+def test_on_ctrl_c_a_program_gets_time_to_end_itself(monkeypatch, ends):
+    """Killed at once, rsync leaves its temporary file on the card."""
+    process = _Interrupted(ends)
+    monkeypatch.setattr(programs, "start", lambda command: process)
+    with pytest.raises(KeyboardInterrupt):
+        programs.run_to_its_end(["rsync"])
+    assert process.waits == [None, programs.STOPPING]
+    assert process.terminated is not ends
 
 
 # --- the delete listing --------------------------------------------------------------------

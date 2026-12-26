@@ -7,8 +7,10 @@ computer, with `sh -c` playing the device's shell."""
 import io
 import os
 import shlex
+import signal
 import subprocess
 import sys
+import threading
 
 import pytest
 
@@ -384,3 +386,22 @@ def test_a_stream_lands_every_file_it_sends_and_a_second_pass_sends_nothing(tmp_
 ])
 def test_a_failed_stream_names_the_end_that_stopped_first(reader, writer, expected):
     assert transport._stream(["./a"], ["sh", "-c", reader], ["sh", "-c", writer], 1) == expected
+
+
+def test_ctrl_c_stops_both_ends_of_a_stream(monkeypatch):
+    """A stream whose source has gone quiet, interrupted as the terminal does it."""
+    started = []
+    monkeypatch.setattr(transport, "start",
+                        lambda *a, **k: started.append(start(*a, **k)) or started[-1])
+    # A shell starts what it runs in the background with Ctrl-C ignored, the tests included.
+    before = signal.signal(signal.SIGINT, signal.default_int_handler)
+    timer = threading.Timer(0.3, os.kill, (os.getpid(), signal.SIGINT))
+    timer.start()
+    try:
+        with pytest.raises(KeyboardInterrupt):
+            transport._stream(["./a"], ["sleep", "20"], ["sh", "-c", "exec cat >/dev/null"], 1)
+    finally:
+        timer.cancel()
+        signal.signal(signal.SIGINT, before)
+    assert len(started) == 2
+    assert [process.wait(timeout=5) for process in started] == [-signal.SIGKILL] * 2

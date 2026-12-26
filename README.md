@@ -78,7 +78,8 @@ It prints the plan's header: what is being copied, from where, into which layout
 left out and why. A source folder that is not there is listed as skipped, and is not a failure.
 Then it prints one line per transfer (`[n/m] phase system -> folder`) with rsync's progress, and a
 summary: how many transfers were copied, what was left out, and any rsync that failed. If one
-failed, the exit status is 1. A copy to a mounted card ends by suggesting the `clean` command to
+failed, the exit status is 1. Ctrl-C stops the copy: finished files stay, and the same command
+goes on from there. A copy to a mounted card ends by suggesting the `clean` command to
 run next.
 
 | option | does |

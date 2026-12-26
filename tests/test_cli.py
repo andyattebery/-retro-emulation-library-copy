@@ -80,19 +80,6 @@ def machines(monkeypatch):
     return nas
 
 
-@pytest.fixture(autouse=True)
-def no_adb(monkeypatch):
-    """No test reaches a device: adb run for real fails the test."""
-    def guarded(real):
-        def call(command, *a, **k):
-            if command and command[0] == "adb":
-                pytest.fail(f"ran {command}")
-            return real(command, *a, **k)
-        return call
-    monkeypatch.setattr(subprocess, "run", guarded(subprocess.run))
-    monkeypatch.setattr(subprocess, "Popen", guarded(subprocess.Popen))
-
-
 SD, INTERNAL = "/storage/6AA3-1574", "/storage/emulated/0"
 
 
@@ -141,11 +128,15 @@ def run(monkeypatch, capsys, source, preset_file):
     return run
 
 
-def _returning(code: int):
-    """A `subprocess.run` that runs nothing, and reports this exit code for rsync (anything else,
-    such as measuring the card, succeeds with nothing to say)."""
-    return lambda command, *a, **k: subprocess.CompletedProcess(
-        command, code if command[0] == "rsync" else 0, "", "")
+@pytest.fixture
+def rsyncs(monkeypatch):
+    """Every copying rsync's command, recorded rather than run; each ends with `rsyncs.code`."""
+    class Recorded(list):
+        code = 0
+    commands = Recorded()
+    monkeypatch.setattr(transport, "run_to_its_end",
+                        lambda command: commands.append(command) or commands.code)
+    return commands
 
 
 def _raising(error: OSError):
@@ -230,8 +221,7 @@ def test_what_fits_says_so_before_copying(run, card):
 # --- copy: how it ends ---------------------------------------------------------------------
 
 
-def test_a_run_ends_with_a_summary_and_the_next_step(run, card, monkeypatch):
-    monkeypatch.setattr(subprocess, "run", _returning(0))
+def test_a_run_ends_with_a_summary_and_the_next_step(run, card, rsyncs):
     code, out, _ran = run("copy", "esde", card, "nintendo_snes", record=False)
     assert code == 0
     assert "[1/3] bios nintendo_snes ->" in out
@@ -240,29 +230,42 @@ def test_a_run_ends_with_a_summary_and_the_next_step(run, card, monkeypatch):
 
 
 @pytest.mark.parametrize("flag", [[], ["--rsync-dry-run"]])
-def test_a_source_the_nas_lacks_is_skipped_and_listed_not_failed(run, card, machines,
-                                                                  monkeypatch, flag):
+def test_a_source_the_nas_lacks_is_skipped_and_listed_not_failed(run, card, machines, rsyncs,
+                                                                  flag):
     """ES-DE's artwork tree has no folder for some systems; that is not a failure of the run."""
     machines["missing"] = {"/art/esde/snes/"}
-    sent = []
-    monkeypatch.setattr(subprocess, "run", lambda command, *a, **k: sent.append(command)
-                        or subprocess.CompletedProcess(command, 0, "", ""))
     code, out, _ran = run("copy", "esde", card, "nintendo_snes", *flag, record=False)
     assert code == 0 and "failed" not in out
     assert "media missing on the source (1): nintendo_snes" in out
-    assert not any("/art/esde/snes/" in " ".join(c) for c in sent if c[0] == "rsync")
+    assert rsyncs and not any("/art/esde/snes/" in " ".join(command) for command in rsyncs)
     assert "of 2 transfers" in out
 
 
-def test_a_failed_rsync_is_reported_and_the_run_exits_1(run, card, monkeypatch):
+def test_a_failed_rsync_is_reported_and_the_run_exits_1(run, card, rsyncs):
     """Every transfer still runs -- one missing source should not cost the other systems -- and
     the failures are listed at the end."""
-    monkeypatch.setattr(subprocess, "run", _returning(23))
+    rsyncs.code = 23
     code, out, _ran = run("copy", "esde", card, "nintendo_snes", record=False)
     assert code == 1
     assert "0 of 3 transfers copied." in out
     assert "3 of 3 rsync commands failed" in out
     assert f"\n  exit 23: {card}/ROMs/snes\n" in out
+
+
+@pytest.mark.parametrize("argv, expected", [
+    (("copy", "esde", "CARD", "p"),
+     "Stopped. Every file already copied stays; the same command again copies the rest."),
+    (("copy", "esde", "CARD", "p", "--rsync-dry-run"), "Stopped."),
+    (("check",), "Stopped."),
+])
+def test_ctrl_c_ends_a_run_with_one_line_and_exit_130(run, card, monkeypatch, argv, expected):
+    def stop(*_args, **_kwargs):
+        raise KeyboardInterrupt
+    monkeypatch.setattr(copy_plan, "run", stop)
+    monkeypatch.setattr(copy_library.check, "check", stop)
+    argv = tuple(card if a == "CARD" else a for a in argv)
+    code, out, _ran = run(*argv, record=False)
+    assert code == 130 and out.splitlines()[-1] == expected
 
 
 # --- a bad input is a message ----------------------------------------------------------------
@@ -441,6 +444,7 @@ def test_a_device_is_named_in_the_header_and_reached_over_ssh(run, card, monkeyp
     asked = []
     monkeypatch.setattr(Place, "is_dir", lambda self, path: asked.append((self.host, path))
                         or True)
+    monkeypatch.setattr(Place, "make_dirs", lambda self, paths: None)
     _code, out, _ran = run("copy", "esde", "/storage/roms", "p", "--device", "rgb30", "--dry-run")
     assert out.startswith("p from nas into ES-DE at /storage/roms on rgb30:")
     assert asked == []
@@ -459,11 +463,9 @@ def test_a_colon_in_a_destination_is_just_part_of_the_path(run, tmp_path):
 def test_folders_are_made_before_the_first_transfer(run, card, monkeypatch):
     order = []
     monkeypatch.setattr(Place, "make_dirs", lambda self, paths: order.append(("mkdir", len(paths))))
-    monkeypatch.setattr(subprocess, "run", lambda command, *a, **k: order.append(command[0])
-                        or subprocess.CompletedProcess(command, 0, "", ""))
+    monkeypatch.setattr(transport, "run_to_its_end", lambda command: order.append(command[0]) or 0)
     run("copy", "esde", card, "nintendo_snes", record=False)
-    rsyncs = [i for i, step in enumerate(order) if step == "rsync"]
-    assert order.index(("mkdir", 3)) < rsyncs[0]
+    assert order == [("mkdir", 3), "rsync", "rsync", "rsync"]
 
 
 # --- an Android device over adb ---------------------------------------------------------------

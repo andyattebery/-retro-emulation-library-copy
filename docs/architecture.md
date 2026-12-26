@@ -22,8 +22,9 @@ They import nothing from the package but `errors.py`.
 - `units.py`: sizes in decimal units and elapsed time, as printed.
 - `exclusions.py`: the one list of names that are never copied and never counted, and that `clean`
   removes (the macOS ones only). It is rendered for rsync, for `find` and for `clean`.
-- `programs.py`: running a program, with a missing one turned into a message; the ssh options
-  that share one connection per host; and which rsync is new enough to run a copy.
+- `programs.py`: running a program, with a missing one turned into a message, and one that has the
+  terminal given time to end itself on Ctrl-C; the ssh options that share one connection per host;
+  and which rsync is new enough to run a copy.
 
 ### Machines
 
@@ -99,8 +100,8 @@ Each one is checked whole when it loads.
 ### CLI
 
 - `copy_library.py` holds the parser, one function per subcommand, and `main`, which catches
-  `LibraryError` in one place. `copy` has no module of its own: it is the order of the steps under
-  "A copy, in order" below.
+  `LibraryError` and Ctrl-C in one place. `copy` has no module of its own: it is the order of the
+  steps under "A copy, in order" below.
 - `scan.py` is `scan-layouts`: `releases`, `scan`, `accept` and `folders`, and the report's
   layout.
 
@@ -221,9 +222,9 @@ parser.
 
 A test makes up everything it reads: its own source config, presets and layout documents
 (monkeypatching the path constants to point at them), and fakes for ssh, rsync and adb, so no test
-reaches another machine. `test_cli.py` fails any test that runs adb for real. The one real adb
-stream in `test_adb.py` runs tar at both ends on this computer, with `sh -c` as the device's
-shell. The scanning tests do the same: `checkouts` runs real git against a
+reaches another machine. `conftest.py` fails any test that starts one of the three for real. The one
+real adb stream in `test_adb.py` runs tar at both ends on this computer, with `sh -c` as the
+device's shell. The scanning tests do the same: `checkouts` runs real git against a
 repository made in the test and served over `file://`, each scanner reads a made-up tree in its
 platform's shape, and the release rules run on fakes. No test reaches a git host. Whether a
 scanner reads a platform's real source correctly is checked live, by `scan-layouts scan

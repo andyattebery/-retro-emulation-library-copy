@@ -23,7 +23,8 @@ from dataclasses import dataclass
 
 from library.errors import LibraryError
 from library.exclusions import find_args, rsync_args
-from library.programs import SSH_OPTIONS, ProgramError, rsync_too_old, run, ssh, start
+from library.programs import (SSH_OPTIONS, ProgramError, rsync_too_old, run, run_to_its_end, ssh,
+                              start)
 from library.units import human
 
 
@@ -155,6 +156,10 @@ class Place(_Scripted):
         super().make_dirs(paths)
 
 
+# rsync's exit code when a signal told it to stop.
+RSYNC_STOPPED = 20
+
+
 class Rsync:
     """Copies directories with rsync between the source machine and the destination's, keeping
     count of what ran and what failed."""
@@ -226,9 +231,13 @@ class Rsync:
         if self._dry_run:
             return
         self.ran += 1
-        result = run(command)
-        if result.returncode != 0:
-            self.failed.append((destination, f"exit {result.returncode}"))
+        code = run_to_its_end(command)
+        if code == RSYNC_STOPPED:
+            # Ctrl-C reached rsync and not this process: with `ssh -t`, the terminal is the source
+            # host's. Going on to the next transfer would take a Ctrl-C for each.
+            raise KeyboardInterrupt
+        if code != 0:
+            self.failed.append((destination, f"exit {code}"))
 
     def deletions(self, source: str, destination: str) -> list[str]:
         """The files a `--delete` would remove from `destination` -- what it holds that `source`

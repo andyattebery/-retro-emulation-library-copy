@@ -22,6 +22,9 @@ SSH_OPTIONS = ("-o", "ControlMaster=auto", "-o", "ControlPath=/tmp/copy-library-
 # end runs `rsync --server` and needs only to be an rsync.
 MINIMUM_RSYNC = (3, 1, 0)
 
+# How long, in seconds, a program that has the terminal gets to end after Ctrl-C.
+STOPPING = 10
+
 
 def run(command: list[str], **kwargs) -> subprocess.CompletedProcess:
     """`subprocess.run`, with a program that is missing, not executable or past its `timeout`
@@ -30,9 +33,25 @@ def run(command: list[str], **kwargs) -> subprocess.CompletedProcess:
         return subprocess.run(command, check=False, **kwargs)
 
 
+def run_to_its_end(command: list[str]) -> int:
+    """A program that has the terminal: its exit code. On Ctrl-C it is given time to end itself --
+    the terminal sends it the Ctrl-C too -- before this process stops: `subprocess.run` kills it
+    after a quarter of a second, and an rsync killed while a slow card is still writing leaves its
+    temporary file there."""
+    process = start(command)
+    try:
+        return process.wait()
+    except KeyboardInterrupt:
+        try:
+            process.wait(timeout=STOPPING)
+        except subprocess.TimeoutExpired:
+            process.terminate()
+        raise
+
+
 def start(command: list[str], **kwargs) -> subprocess.Popen:
-    """`subprocess.Popen`, for the two ends of an adb copy's stream, with a program that is
-    missing or not executable named as `run` names it."""
+    """`subprocess.Popen`, with a program that is missing or not executable named as `run` names
+    it."""
     with _named(command):
         return subprocess.Popen(command, **kwargs)
 

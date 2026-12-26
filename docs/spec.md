@@ -230,6 +230,18 @@ listing the files that would move; over adb it lists the files each transfer wou
 together where they can be acted on. BIOS goes to every folder because some platforms read the
 same files from several places.
 
+### Ctrl-C stops a copy, and the next run goes on from there
+
+**What.** Ctrl-C ends any command with one line and exit 130. The files a copy has finished stay.
+The file it was writing is left short, under its own name, and the same command run again sends
+that file whole, and then the rest. rsync is given time to end itself, up to 10 seconds, so that it
+leaves no temporary file. An rsync that says it was told to stop (its exit 20) ends the run.
+
+**Why.** Copying a library takes hours, and stopping it must cost no more than the file it was on.
+rsync writes to a hidden temporary file and puts it in place when it is told to stop. Killed at
+once, it leaves that file on the card, where no later run uses it. When rsync runs on the source
+host, Ctrl-C reaches it there and not copy-library, which would otherwise go on to the next folder.
+
 ### Re-runs are cheap, and nothing is deleted
 
 **What.** rsync runs with `-a --partial --size-only` and never `--delete`. A file already on the
