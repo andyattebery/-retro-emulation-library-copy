@@ -23,8 +23,8 @@ from library.transport import AdbCopy, DestinationError, Place, Rsync
 from library.units import elapsed
 
 SELECTOR_HELP = (f"a preset from config/system_presets.yaml (level-1..level-5, or 1-5 for short), "
-                 f"`{ALL_SYSTEMS}` for every system, or one system (e.g. nintendo_snes); "
-                 "`copy-library presets` lists the presets")
+                 f"`{ALL_SYSTEMS}` for every system, or one or more systems, separated by commas "
+                 "(e.g. nintendo_snes,sega_saturn); `copy-library presets` lists the presets")
 ROM_VARIANT_HELP = ("take one system's ROMs from a named variant in source_config.yaml, beating "
                     "the preset; repeat for several (e.g. nintendo_gamecube=minimal)")
 

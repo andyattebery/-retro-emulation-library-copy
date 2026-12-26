@@ -583,3 +583,10 @@ def test_a_destination_that_climbs_out_of_the_storage_is_refused_before_the_devi
     code, out, ran = run("copy", "esde", "../x", "p", "--adb")
     assert code == 1 and ran == [] and android["asked"] == []
     assert "climbs out of the storage" in out
+
+
+def test_several_systems_are_copied_in_one_run(run, android):
+    code, out, ran = run("copy", "esde", "/", "sega_saturn,nintendo_snes", "--adb")
+    assert code == 0 and ran == [PHASES]
+    assert out.splitlines()[1].startswith("sega_saturn,nintendo_snes from nas into ES-DE at /")
+    assert ": 2 systems, 5 transfers." in out

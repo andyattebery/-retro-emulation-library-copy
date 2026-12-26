@@ -39,14 +39,19 @@ them, and a slip in them must not block a copy.
 ### Choosing what to copy: selectors and presets
 
 **What.** A selector is `all` (every system), a preset from `config/system_presets.yaml`, or one
-system's name. `all` matches in any case; a preset by its lower-cased name, with `N` and `level_N`
-also meaning `level-N`; a system by its exact name. A preset is a list of systems; `extends:`
+system's name, or several separated by commas (`nintendo_snes,sony_playstation_2`). `all` matches
+in any case; a preset by its lower-cased name, with `N` and `level_N` also meaning `level-N`; a
+system by its exact name. Several systems are copied in the order given, each once; `all` or a
+preset among them is refused. A preset is a list of systems; `extends:`
 builds one on another, the parent's systems first. A preset can choose smaller ROM variants for
 some systems, so a selection fits a card. `copy-library presets` lists the presets with their
 descriptions; `copy-library systems` lists the system names.
 
 **Why.** A named set decides what goes on a card, so the same choice can be repeated and grown.
-Order is kept because systems are copied in it. `all` is not a preset because a hand-written list
+Order is kept because systems are copied in it. Systems are listed on the command line for a caller
+that already knows which it wants, such as the program that set the device up: a preset would be a
+second list, kept the same by hand. Presets are not combined, because two of them can choose
+different variants for one system. `all` is not a preset because a hand-written list
 of every system would go stale whenever a system is added.
 
 ### ROM variants

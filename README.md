@@ -58,7 +58,8 @@ copy-library clean /Volumes/SDCARD --yes --eject                # remove what ma
 ```
 
 A **selector** says what to copy: `all` (every system), a preset (`copy-library presets` lists
-them), or one system's name (`copy-library systems` lists them). `3`, `level_3` and `LEVEL-3` all
+them), one system's name (`copy-library systems` lists them), or several names separated by commas,
+such as `nintendo_snes,sega_saturn`. `3`, `level_3` and `LEVEL-3` all
 mean the preset `level-3`.
 
 `copy-library <command> --help` lists each command's arguments.

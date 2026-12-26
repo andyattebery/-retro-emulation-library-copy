@@ -83,6 +83,29 @@ def test_selections_are_not_shared_state(presets, source):
     assert System.NINTENDO_SWITCH not in again.variants
 
 
+def test_several_systems_are_one_selector_in_the_order_given(presets, source):
+    """Each once: the order is the one they are copied in."""
+    selection = select("sony_playstation, nintendo_snes,sega_saturn,atari_lynx,sony_playstation,"
+                       "nintendo_gamecube,sega_cd", ["sony_playstation=minimal"], presets, source)
+    assert selection.systems == [System.SONY_PLAYSTATION, System.NINTENDO_SNES,
+                                 System.SEGA_SATURN, System.ATARI_LYNX, System.NINTENDO_GAMECUBE,
+                                 System.SEGA_CD]
+    assert selection.variants == {System.SONY_PLAYSTATION: "minimal"}
+
+
+@pytest.mark.parametrize("selector, expected", [
+    ("nintendo_snes,nintendo_gamecub", "Did you mean `nintendo_gamecube`"),
+    ("nintendo_snes,", "names ``"),
+    # Presets are chosen alone: which variants would two of them, or one and a system, take?
+    ("nintendo_snes,p", "names `p`, which is not a system"),
+    ("all,nintendo_snes", "names `all`, which is not a system"),
+])
+def test_only_systems_can_be_listed_together(presets, source, selector, expected):
+    with pytest.raises(SelectionError) as error:
+        select(selector, None, presets, source)
+    assert expected in str(error.value)
+
+
 # --- the flag ------------------------------------------------------------------------
 
 

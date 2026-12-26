@@ -1,7 +1,7 @@
 """Which systems a run covers, and which ROM variant each one takes.
 
-A selector names `all`, a preset or one system. `--rom-variant` flags choose a variant for a
-selected system, beating the preset's choice, which beats the `default:` in source_config.yaml.
+A selector names `all`, a preset, or one or more systems. `--rom-variant` flags choose a variant for
+a selected system, beating the preset's choice, which beats the `default:` in source_config.yaml.
 Everything here is checked before a run copies anything.
 """
 
@@ -66,6 +66,10 @@ def _systems_for(selector: str, presets: Presets) -> tuple[list[System], dict[Sy
     preset = presets.match(selector)
     if preset is not None:
         return list(preset.systems), dict(preset.rom_variants)
+    if "," in selector:
+        # Each once, in the order given: it is the order they are copied in.
+        return list(dict.fromkeys(parse_system(name.strip(), "the selector", SelectionError)
+                                  for name in selector.split(","))), {}
     try:
         return [System(selector)], {}
     except ValueError:
