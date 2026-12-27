@@ -519,8 +519,7 @@ def test_what_is_removed_is_checked_again_whatever_the_search_said(monkeypatch):
 
 def test_a_stream_lands_every_file_it_sends_and_a_second_pass_sends_nothing(tmp_path,
                                                                             monkeypatch):
-    """tar at both ends on this computer, `sh -c` standing in for the device's shell. This
-    computer's `stat` has no `-c`, so the device's listing uses wc here, as the source's does."""
+    """tar at both ends on this computer, `sh -c` standing in for the device's shell."""
     source = tmp_path / "Sega CD (Director's Cut)"
     (source / "sub dir").mkdir(parents=True)
     files = {"a game.chd": 3000, "sub dir/inner.bin": 7, "Pokémon.txt": 11,
@@ -531,7 +530,6 @@ def test_a_stream_lands_every_file_it_sends_and_a_second_pass_sends_nothing(tmp_
     destination = tmp_path / "card" / "ROMs" / "segacd"
     destination.mkdir(parents=True)
     monkeypatch.setattr(transport, "ADB_SHELL", ["sh", "-c"])
-    monkeypatch.setattr(AdbPlace, "SIZE", Place.SIZE)
     version = subprocess.run(["tar", "--version"], capture_output=True, text=True).stdout
     copier = AdbCopy(None)
     copier.tar_format = "--format=gnutar" if "bsdtar" in version else "--format=gnu"

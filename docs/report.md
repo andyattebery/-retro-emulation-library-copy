@@ -73,6 +73,8 @@ A field that is not `on` a kind is left out, not null.
   the disk that holds the library is not mounted, the source machine still answers, and every folder
   is missing from it, media included.
 - **`files` 0** is a source folder that is there and empty.
+- **A file the source machine cannot read** is counted like any other: no file is opened to list it.
+  The copy is what fails on it.
 - **Several transfers can have the same kind and system**: a layout can name more than one folder
   for a system. The `android` layout names one of each kind.
 - **A file on the device that the source does not have** is not reported. `leftovers` lists those.

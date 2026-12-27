@@ -234,6 +234,9 @@ and how many macOS files are on the device. [report.md](report.md) gives every f
   or is inside one that cannot be entered, is in the report, as a copy lists it (A missing source is
   skipped, not failed); so when the source machine answers and the library is not mounted, the
   report says that everything is missing.
+- It opens no file, on either side, and neither does the listing a copy makes: the sizes come from
+  `stat` (from `wc -c`, which does open each file, only where `stat` cannot print one). So a file
+  that cannot be read is listed like any other, and it is the copy that fails on it.
 
 **Why.** Another program can then set a device up and have copy-library fill it, without reading
 text written for a person (the owner's choice). It takes a copy's own arguments and reads the same
@@ -241,7 +244,9 @@ plan and the same comparison, so what it says is still to send is what a copy se
 copy with less room is that program's decision, and it needs the sizes of what was left out to make
 it. An unreachable machine is the refusal that needs nothing changed, only another try, so a caller
 has to be able to tell it from the rest. A listing cut short would read as files the device lacks,
-or as a source with nothing in it.
+or as a source with nothing in it. That program asks on every run, so the answer has to be quick
+(the owner's choice): `wc -c` opened every file and read the end of many, which on a real library
+took minutes where `stat` takes seconds.
 
 ### Copying
 

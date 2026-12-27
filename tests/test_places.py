@@ -120,6 +120,37 @@ def test_files_of_one_file_is_that_file(tmp_path):
     assert Place(None).files(str(tmp_path)) == {"./only.bin": 5}
 
 
+def test_a_listing_opens_no_file(tmp_path):
+    """One nobody may read is listed all the same. Opening a hundred thousand files, and reading the
+    end of many, took a report minutes."""
+    (tmp_path / "shut.bin").write_bytes(b"x" * 8192)
+    (tmp_path / "shut.bin").chmod(0)
+    assert Place(None).files(str(tmp_path)) == {"./shut.bin": 8192}
+
+
+# Each answers its own option and formats and no other, as that `stat` does.
+SAYS_SIZES = 'shift 2; for f; do echo "$(($(wc -c < "$f"))) $f"; done'
+STATS = {"GNU, toybox, BusyBox": f'case "$1 $2" in "-c %s") ;; "-c %s %n") {SAYS_SIZES} ;; '
+                                 '*) exit 1 ;; esac',
+         "BSD, macOS": f'case "$1 $2" in "-f %z") ;; "-f %z %N") {SAYS_SIZES} ;; *) exit 1 ;; esac',
+         "neither": "exit 1"}
+
+
+@pytest.mark.parametrize("kind", STATS)
+def test_a_listing_is_the_same_whichever_stat_the_machine_has(tmp_path, monkeypatch, kind):
+    """Its options differ from one system to the next; a machine whose `stat` takes neither form
+    still has `wc`."""
+    tools, folder = tmp_path / "bin", tmp_path / "Director's Cut"
+    tools.mkdir()
+    folder.mkdir()
+    (tools / "stat").write_text(f"#!/bin/sh\n{STATS[kind]}\n")
+    (tools / "stat").chmod(0o755)
+    (folder / "a game.chd").write_bytes(b"x" * 3000)
+    (folder / "total").write_bytes(b"x" * 5)
+    monkeypatch.setenv("PATH", f"{tools}:/usr/bin:/bin")
+    assert Place(None).files(str(folder)) == {"./a game.chd": 3000, "./total": 5}
+
+
 def test_files_of_a_folder_that_is_not_there_is_empty(tmp_path):
     """A folder a copy has yet to make holds nothing; it is not an error."""
     assert Place(None).files(str(tmp_path / "absent")) == {}

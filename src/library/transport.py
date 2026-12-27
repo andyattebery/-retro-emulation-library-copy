@@ -53,9 +53,13 @@ class _Scripted:
     """What a run asks of a machine, each question one script its shell runs: `Place` here or
     over ssh, `AdbPlace` through adb. Each says what runs a script there, and what it is called."""
 
-    # What `find` does with each file it lists, to print its size: GNU and BSD `wc -c` read the
-    # size from `stat`, without reading the file.
-    SIZE = "-exec wc -c {} +"
+    # Sets the command that prints each file's size and name: `stat`, which does not open the file.
+    # GNU's, toybox's and BusyBox's take `-c`, BSD's and macOS's `-f`. Where it takes neither, `wc
+    # -c`, which opens every file, and in GNU's case reads the end of each whose size is a whole
+    # number of pages.
+    SIZES = ("if stat -c %s / >/dev/null 2>&1; then set -- stat -c '%s %n'\n"
+             "elif stat -f %z / >/dev/null 2>&1; then set -- stat -f '%z %N'\n"
+             "else set -- wc -c; fi\n")
     # The last line of an answer that has to be whole. Without it the script stopped short, whatever
     # the exit code: an `adb shell` whose device goes away part-way is not relied on to say so.
     END = "end of answer"
@@ -137,11 +141,12 @@ class _Scripted:
             return {}
         # A list of words, not a here-document: a shell keeps one of those in a temporary file, and
         # where it cannot make one it goes on without the loop, as if no directory were there.
+        sized = find_args('-exec "$@" {} +')
         result = self.run_script(
-            f"for d in {shlex.join(dict.fromkeys(directories))}; do\n"
+            f"{self.SIZES}for d in {shlex.join(dict.fromkeys(directories))}; do\n"
             '  if [ -d "$d" ]; then\n'
             '    printf ": %s\\n" "$d"\n'
-            f'    (cd "$d" && find . {find_args(self.SIZE)}) || exit 1\n'
+            f'    (cd "$d" && find . {sized}) || exit 1\n'
             "  fi\n"
             "done\n"
             f'echo "{self.END}"\n')
@@ -153,8 +158,8 @@ class _Scripted:
                 here = line[2:]
                 found[here] = {}
                 continue
-            # `wc` pads its counts, and ends each batch of several files with a `total` line.
-            # Every name starts `./`, so a bare `total` is only ever wc's.
+            # `wc`, where it is used, pads its counts, and ends each batch of several files with a
+            # `total` line. Every name starts `./`, so a bare `total` is only ever wc's.
             size, _, name = line.lstrip(" ").partition(" ")
             if name.startswith("./"):
                 found[here][name] = int(size)
@@ -372,8 +377,6 @@ class AdbPlace(_Scripted):
     # As adb names them; the model is None for a device whose model adb does not say.
     serial: str | None = None
     model: str | None = None
-    # toybox's `stat` says a size without reading the file; its `wc -c` reads it all.
-    SIZE = "-exec stat -c '%s %n' {} +"
     is_here = False
 
     def _shell(self) -> list[str]:
